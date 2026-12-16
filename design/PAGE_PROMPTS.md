@@ -1,168 +1,200 @@
 # Reference image prompts
 
-One prompt per screen. Paste the **shared preamble** first, then one block.
-Ask for a flat vector UI mockup, not a photo and not a 3D render.
+Paste the **shared preamble**, then one screen block. Ask for a flat vector UI
+mockup, not a photo or 3D render.
+
+Numbers in these prompts are taken from a real proof run on 16 Dec 2026, so a
+generated mockup can be compared against the running app.
 
 ---
 
 ## Shared preamble (always include)
 
-> Design a flat vector UI mockup for **Boomerang**, a webhook delivery tool
-> that retries failed events and proves retries never charge twice.
+> Design a flat vector UI mockup for **Boomerang**, a webhook delivery tool.
 >
-> Strict design system, follow exactly:
-> - Background `#FAF9F5` (paper). Primary text `#182A36` (ink).
-> - Accent `#087F78` (transit teal) for routes and active controls.
-> - Secondary `#75818A` (slate) for labels and rules.
-> - `#187A45` green **only** for success. `#C62828` red **only** for failure
->   or a duplicate charge. These two colours appear nowhere decoratively.
-> - Headings and UI in **Barlow Semi Condensed**. Event ids, amounts, HTTP
->   codes, times and delays in **IBM Plex Mono**.
-> - Flat only: no gradients, no glow, no drop shadows, no cards inside cards.
->   Separate sections with 1px hairlines, not boxes.
-> - Every status shows an icon **and** a word, never colour alone.
+> What it does: it stores every incoming event, retries failed deliveries with
+> exponential backoff, and proves whether those retries ever caused the same
+> payment to be charged twice.
+>
+> **Critical, do not get this wrong:** Boomerang guarantees *at-least-once*
+> delivery, never exactly-once. The duplicate check is performed by the
+> **receiving application**, not by Boomerang. Any gate, id check or
+> "duplicate blocked" marker must be drawn **at the receiver**, labelled as the
+> receiver's check. Never place it inside Boomerang, and never imply Boomerang
+> prevents duplicates by itself.
+>
+> Design system, follow exactly:
+> - Background `#FAF9F5` paper. Text `#182A36` ink.
+> - `#087F78` transit teal for routes and active controls.
+> - `#75818A` slate for labels and hairlines.
+> - `#187A45` green **only** for success. `#C62828` red **only** for failure or
+>   a duplicate charge. Never decorative.
+> - **Barlow Semi Condensed** for headings and UI. **IBM Plex Mono** for event
+>   ids, amounts, HTTP codes, times and delays.
+> - Flat: no gradients, glows, shadows, or cards inside cards. 1px hairlines
+>   separate sections.
+> - Every status shows an icon **and** a word. Never colour alone.
 > - Spacing scale 4, 8, 12, 16, 24, 32, 48.
-> - The visual metaphor is **transit wayfinding**: a metro line where each
->   payment is a journey between Sender, Boomerang and Receiver.
+> - Dense with real data. The numbers are the content.
 >
-> Render crisp UI at 1440px wide unless told otherwise. Use realistic data,
-> never lorem ipsum.
+> Render at 1440px wide unless told otherwise. Never use lorem ipsum.
 
 ---
 
-## 1. Landing / empty state
+## 1. Delivery Proof — THE hero screen
 
-> The dashboard before any event exists.
->
-> Header: tram icon in a teal rounded square, "Boomerang" wordmark, tagline
-> "Failed events come back, duplicates don't." Right side: "Sample data" button.
->
-> Centre: an empty metro line, Sender — Boomerang — Receiver, drawn in pale
-> grey to show the route exists but nothing has travelled it. Beneath it, one
-> line: "No journeys yet. Send a payment to begin."
->
-> Below: the send form (Type, Event ID with a New button, Order ID, Amount) and
-> a primary dark pill button "Send event".
->
-> Make the emptiness feel deliberate and calm, like an out-of-hours station.
+Design this one first. It is the whole argument.
 
----
-
-## 2. Main dashboard, happy path
-
-> Headline as a sentence: "Payment ₹500 delivered after 3 retries." with
-> "after 3 retries." highlighted in a pale green block.
+> A report screen titled "Proof run", with a one-line explanation: "Clears the
+> ledger, runs four delivery scenarios against the real backend, then counts
+> the business effects actually stored."
 >
-> To its right, a metadata row with small uppercase slate labels and monospace
-> values: EVENT ID `evt_9f3a2b7c`, ORDER ID `ORD-1001`, EXPECTED `₹500`,
-> CHARGED `₹500`, DUPLICATES `0`.
+> A green chip reads "✓ 4 of 4 scenarios passed". A quiet "Download report"
+> text link sits to the right, not a button.
 >
-> The map: Sender (hollow circle, sublabel "Payment service") — a teal line —
-> Boomerang (rounded pill, sublabel "Capture · Retry · Replay") — teal line —
-> a hatched gate glyph — Receiver (solid green circle with a white tick,
-> sublabel "Your app").
+> A table, columns: Scenario, Idempotent, Expected, Charged, Attempts, Result.
+> Rows, using exactly these values:
+> 1. "Healthy receiver" — ON — ₹500 — ₹500 — 1 — green ✓ Pass
+> 2. "Receiver rejects (4xx)" — ON — ₹0 — ₹0 — 1 — green ✓ Pass
+> 3. "Reply lost, receiver idempotent" — ON — ₹500 — ₹500 — **2** — ✓ Pass
+> 4. "Reply lost, receiver NOT idempotent" — OFF — ₹1,000 — ₹1,000 — **2** — ✓ Pass
 >
-> A dashed grey detour drops below the line between Boomerang and the gate,
-> carrying three small hollow stops labelled "Retry 1 +2s", "Retry 2 +4s",
-> "Retry 3 +8s" in monospace.
+> Each scenario name has a small slate sub-line explaining it, e.g. "Two
+> deliveries, but the receiver refuses the second, so one charge."
 >
-> Below: a segmented control "Receiver mode" with Healthy / Offline / Slow /
-> Rejects / Reply Lost, Healthy filled teal. Right: "Duplicate protection"
-> with a green toggle switched ON.
->
-> Then an attempts table: #, Time (IST), Result, HTTP, Delay, Note.
+> **Make rows 3 and 4 visually rhyme**, because they differ only in the
+> Idempotent column: same mode, same 2 attempts, double the money. Draw the eye
+> to that contrast — it is the point of the product. Row 4's ₹1,000 in red.
 
 ---
 
-## 3. Delivery states
+## 2. The duplicate explainer
 
-> One sheet, four stacked rows, each a small metro line with a label chip left.
->
-> A. **Success (1 attempt)** — straight line, green tick receiver, no detour.
-> B. **Failed with retries, then delivered** — dashed detour with stops R1 +2s
->    and R2 +4s, a red cross node before the receiver, then a green tick.
-> C. **Waiting in depot** — the line stops after Boomerang and runs dashed into
->    a depot building icon labelled "Depot — 1 event waiting".
-> D. **Rejected** — line ends at a red cross with "No retry: 400".
->
-> Keep all four rows on one baseline grid so they read as a comparison.
+A teaching graphic, not a screen. This is what you show first in a demo.
 
----
-
-## 4. Duplicate protection, on versus off
-
-> The sheet that explains the whole product. Two stacked comparisons.
+> One sheet, two stacked rows, identical layout so only the outcome differs.
 >
-> A. **Protection ON — second event blocked.** A metro line where a second
->    train is stopped at a hatched gate before the receiver. A red-outlined
->    annotation chip reads "BLOCKED · DUPLICATE — no second charge". Receiver
->    still shows one green tick. Caption: "Charged total: ₹500."
+> Each row is a short metro line: Sender → Boomerang (rounded pill) → Receiver.
+> A small hatched gate sits **at the receiver**, labelled "Receiver checks
+> event id".
 >
-> B. **Protection OFF — second event charged.** The same line with the gate
->    open, both trains reaching the receiver. A red annotation chip reads
->    "2nd charge: +₹500". Caption in red: "Charged total: ₹1,000."
+> **Row A — receiver is idempotent.** Two trains travel the line. The first
+> reaches the receiver and a green tick appears. The second is stopped at the
+> receiver's gate with a red-outlined chip "Already processed — no second
+> charge". Caption: "2 delivery attempts · 1 charge · ₹500".
 >
-> Use a pale green tint behind A's heading and a pale red tint behind B's.
-> The two rows must be identical in layout so only the outcome differs.
+> **Row B — receiver is not idempotent.** The same two trains both reach the
+> receiver. A red chip reads "Charged again: +₹500". Caption in red:
+> "2 delivery attempts · 2 charges · ₹1,000".
+>
+> Above both, one line of explanation: "The reply was lost, so Boomerang could
+> not know the first delivery succeeded. It retried, correctly."
+>
+> Pale green tint behind row A's heading, pale red behind row B's.
 
 ---
 
-## 5. Event details
+## 3. Event Explorer — the main working screen
 
-> Two columns under a heading "Event Journey" and a monospace id.
+> A three-part working screen.
 >
-> Left: a definition list with hairline rules — Order ID, Type, Amount,
-> Final status (green "Delivered ✓"), Attempts, Duplicates.
+> Top: headline as a sentence, "Payment ₹500 delivered after 4 retries." with
+> "after 4 retries." highlighted in pale green. To its right a metadata row of
+> small uppercase slate labels over monospace values: EVENT ID `evt_9f3a2b7c`,
+> ORDER ID `ORD-1001`, EXPECTED `₹500`, CHARGED `₹500`, DUPLICATES `0`.
 >
-> Right: "Journey timeline", a vertical line of four nodes top to bottom.
-> Node 1 red cross "Attempt 1 · 14:32:10 · HTTP 500 · Internal Server Error".
-> Nodes 2 and 3 hollow grey "Retrying · next in 2s" and "next in 4s".
-> Node 4 green tick "Attempt 4 · 14:32:24 · HTTP 200 · OK (143 ms)".
+> Middle, split in two. **Left (55%)**: a compact metro map — Sender (hollow
+> circle, sublabel "Payment service") → teal line → Boomerang (pill, sublabel
+> "Capture · Retry · Replay") → line → hatched gate labelled "Receiver checks
+> id" → Receiver (solid green circle, white tick, sublabel "Your app"). A
+> dashed grey detour below carries four small hollow stops labelled
+> "Retry 1 +1s", "Retry 2 +2s", "Retry 3 +3s", "Retry 4 +4s" in monospace.
+> **Right (45%)**: the "Expected against charged" table with a slate note
+> explaining that a business effect is one row the receiver stored.
 >
-> Times and codes monospace, descriptions in the sans.
+> Bottom: an event list on the left and, on the right, a vertical journey
+> timeline with one node per attempt, times and HTTP codes in monospace.
+>
+> The map must not dominate. It explains the data; it is not the product.
+
+---
+
+## 4. Simulation Lab — the controls
+
+> A control strip and form for provoking failures.
+>
+> A segmented control labelled "Receiver mode" with five options: Healthy,
+> Offline, Slow, Rejects, Reply Lost. "Reply Lost" is selected and filled teal.
+> Below it a slate line: "Does the work, then drops the reply."
+>
+> On the right, "Duplicate protection" with a green toggle switch set to ON and
+> a monospace "ON". Beneath, a slate note: "The receiver stores a dedupe key
+> and refuses the same work twice."
+>
+> Below, a form: Type (select, `payment.completed`), Event ID (monospace, with
+> a small "New" button), Order ID, Amount. A dark pill button "Send event".
+> Under the id field a hint: "Send the same id twice to see deduplication."
+>
+> To the right, three quiet outline buttons: "Storm 50 sends",
+> "Storm 50 deliveries", "Reset". A monospace result line reads
+> "1 charged, 49 turned away".
+
+---
+
+## 5. Depot and failure states
+
+> A sheet of four small states, stacked, each one short metro line with a label
+> chip on the left.
+>
+> A. **Delivered first time** — straight line, green tick, no detour.
+> B. **Retried then delivered** — dashed detour with two stops "R1 +2s",
+>    "R2 +4s", then a green tick.
+> C. **Waiting in the depot** — line stops after Boomerang and runs dashed into
+>    a depot building icon labelled "Depot — 1 event waiting". A small dashed
+>    circle with "in 6s" shows the next scheduled attempt.
+> D. **Rejected, not retried** — line ends at a red cross at the receiver, with
+>    "HTTP 400 · final, no retry · nothing charged".
+>
+> State C must make clear the next attempt has **not happened yet**: dashed
+> outline and a countdown, never a solid completed stop.
 
 ---
 
 ## 6. Mobile, 390px
 
-> The same dashboard on a phone. The map turns **vertical**: Sender at the
-> top, Boomerang below it, Receiver at the bottom, with retry stops on a
-> dashed branch to the right, labels beside each stop rather than beneath.
+> The Event Explorer on a phone, 390px wide.
 >
-> The headline wraps to two lines. The metadata row becomes three columns:
-> Expected, Charged, Duplicates. Receiver mode and protection stack as full
-> width rows. Attempts collapse to an expandable "Attempts (4) ›".
+> The map turns **vertical**: Sender at top, Boomerang below, Receiver at the
+> bottom, retry stops on a dashed branch to the right with labels beside each
+> stop, not beneath. The headline wraps to two lines. Metadata collapses to
+> three columns: Expected, Charged, Duplicates. Receiver mode and the
+> protection toggle stack full width. The attempt table collapses to
+> "Attempts (5) ›".
 >
-> Touch targets at least 44px. Show a realistic status bar at 9:41.
+> Touch targets at least 44px. Status bar at 9:41.
 
 ---
 
-## 7. Proof run report
+## 7. Architecture diagram — for the README
 
-> A one-page report produced by pressing "Run proof". A heading "Proof run",
-> a timestamp, and a pass/fail summary chip.
->
-> A table with columns: Scenario, Protection, Expected charge, Actual charge,
-> Attempts, Result. Eight rows covering healthy, offline then recover, offline
-> throughout, rejects, slow, reply lost ON, reply lost OFF, duplicate id.
-> Result column uses a green tick "Pass" or a red cross "Fail" with the word.
->
-> One row must honestly show a failure, to prove the report is not decorative.
-> Bottom right: a quiet "Download report" link, not a button.
+Not a UI mockup. A technical diagram, same palette and type.
 
----
-
-## 8. Component sheet
-
-> A design-system reference sheet, four labelled groups on hairline-separated
-> panels.
+> A system diagram on paper background.
 >
-> **Stations**: Sender hollow circle, Boomerang pill, Receiver green tick,
-> Depot building icon.
-> **Status markers**: Delivered, Failed, Retrying, Blocked — each an icon plus
-> its word.
-> **Line types**: main route solid teal, retry detour dashed grey, queue dotted,
-> duplicate gate hatched.
-> **Spacing scale**: stacked bars showing 4, 8, 12, 16, 24, 32, 48px.
+> Left: "Browser — Cloudflare Pages" box. An arrow labelled "REST, polls every
+> 1s" points right to a large rounded container labelled "Railway, one
+> instance" holding three stacked boxes: "Express API", "Delivery worker
+> (claims one due event, leased)", and "Receiver simulator".
 >
-> Label every element with its name and its meaning in one short phrase.
+> A curved arrow from the worker to the receiver simulator, labelled
+> "HTTP POST /receiver/webhook — real network call over 127.0.0.1".
+>
+> From the container, an arrow down to a cylinder labelled "MongoDB" listing
+> four collections: events, attempts, effects, settings. Mark `events.eventId`
+> and `effects.dedupeKey` as "unique index".
+>
+> Annotate the receiver simulator box: "Idempotency is enforced here, by the
+> receiver, using a unique index on dedupeKey."
+>
+> Add a small legend: "Boomerang guarantees at-least-once delivery. Exactly-once
+> is not claimed."
