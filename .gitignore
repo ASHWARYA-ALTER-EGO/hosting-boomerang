@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# environment — never commit real secrets
+.env
+.env.*
+!.env.example
+
+# build output
+dist/
+build/
+
+# logs
+*.log
+npm-debug.log*
+
+# test coverage
+coverage/
+
+# editor / OS
+.DS_Store
+Thumbs.db
