@@ -1,6 +1,19 @@
 import { useState } from 'react';
 import { createEvent } from '../api/events.js';
 
+/**
+ * Field names come from each event's schema, which is written for machines.
+ * These are the human readings; an unknown field falls back to its raw name
+ * rather than being hidden.
+ */
+const FIELD_LABELS = {
+  orderId: 'Order ID',
+  amountPaise: 'Amount (paise — 50000 is ₹500)',
+  item: 'Item',
+  recipient: 'Recipient',
+  message: 'Message',
+};
+
 const TYPES = {
   'payment.completed': { orderId: 'ORD-1001', amountPaise: 50000 },
   'order.placed': { orderId: 'ORD-1001', item: 'Blue mug' },
@@ -98,7 +111,7 @@ export default function SendEvent({ onSent }) {
 
       {Object.entries(fields).map(([key, value]) => (
         <label key={key} className="mt-2 block text-[14px]" style={{ color: RULE }}>
-          {key}
+          {FIELD_LABELS[key] ?? key}
           <input
             value={value}
             onChange={(e) => setFields({ ...fields, [key]: e.target.value })}

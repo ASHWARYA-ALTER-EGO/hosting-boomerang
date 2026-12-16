@@ -40,11 +40,11 @@ export default function EventTable({ events, selectedId, onSelect }) {
             style={{ borderColor: RULE, color: SLATE }}
           >
             <th className="py-2 pr-3 font-semibold">Event ID</th>
-            <th className="pr-3 font-semibold">Order ID</th>
+            <th className="hidden pr-3 font-semibold sm:table-cell">Order ID</th>
             <th className="pr-3 text-right font-semibold">Amount</th>
             <th className="pr-3 font-semibold">Status</th>
             <th className="pr-3 text-right font-semibold">Tries</th>
-            <th className="font-semibold">Created</th>
+            <th className="hidden font-semibold md:table-cell">Created</th>
           </tr>
         </thead>
         <tbody>
@@ -64,13 +64,13 @@ export default function EventTable({ events, selectedId, onSelect }) {
                   <button
                     onClick={() => onSelect(event.eventId)}
                     aria-pressed={active}
-                    className="mono text-left font-semibold underline-offset-2 hover:underline"
+                    className="mono inline-flex min-h-11 items-center text-left font-semibold underline-offset-2 hover:underline md:min-h-0"
                     style={{ color: active ? TEAL : INK }}
                   >
                     {event.eventId}
                   </button>
                 </td>
-                <td className="mono pr-3">
+                <td className="mono hidden pr-3 sm:table-cell">
                   <CopyId value={event.payload?.orderId ?? '—'} />
                 </td>
                 <td className="mono pr-3 text-right">{rupees(event.payload?.amountPaise)}</td>
@@ -78,7 +78,7 @@ export default function EventTable({ events, selectedId, onSelect }) {
                   <StatusBadge status={event.status} />
                 </td>
                 <td className="mono pr-3 text-right">{event.attemptCount}</td>
-                <td className="mono text-[13px]" style={{ color: SLATE }}>
+                <td className="mono hidden text-[13px] md:table-cell" style={{ color: SLATE }}>
                   {when(event.createdAt)}
                 </td>
               </tr>

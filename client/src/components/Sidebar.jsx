@@ -64,7 +64,7 @@ export default function Sidebar({ route, onNavigate, connected, loading }) {
   return (
     <nav
       aria-label="Sections"
-      className="flex shrink-0 gap-1 overflow-x-auto border-b px-3 py-2 md:w-[232px] md:flex-col md:gap-0.5 md:overflow-visible md:border-b-0 md:border-r md:px-3 md:py-5"
+      className="flex w-full min-w-0 shrink-0 gap-1 overflow-x-auto border-b px-3 py-2 md:w-[232px] md:flex-col md:gap-0.5 md:overflow-visible md:border-b-0 md:border-r md:px-3 md:py-5"
       style={{ borderColor: RULE }}
     >
       {ITEMS.map((item) => {

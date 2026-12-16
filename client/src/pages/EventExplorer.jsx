@@ -56,7 +56,7 @@ export default function EventExplorer({
         style={{ borderColor: RULE }}
       >
         <TransitMap event={event} attempts={attempts} settings={settings ?? {}} stale={stale} />
-        <div className="lg:border-l lg:pl-8" style={{ borderColor: RULE }}>
+        <div className="min-w-0 lg:border-l lg:pl-8" style={{ borderColor: RULE }}>
           <ProofPanel row={ledgerRow} />
         </div>
       </div>
@@ -65,7 +65,7 @@ export default function EventExplorer({
         className="mt-8 grid gap-x-8 gap-y-8 border-t pt-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
         style={{ borderColor: RULE }}
       >
-        <section>
+        <section className="min-w-0">
           <h2 className="m-0 text-[20px] font-bold" style={{ color: INK }}>
             Events
           </h2>
@@ -75,7 +75,7 @@ export default function EventExplorer({
           <EventTable events={events} selectedId={selectedId} onSelect={onSelect} />
         </section>
 
-        <section className="lg:border-l lg:pl-8" style={{ borderColor: RULE }}>
+        <section className="min-w-0 lg:border-l lg:pl-8" style={{ borderColor: RULE }}>
           <h2 className="m-0 text-[20px] font-bold" style={{ color: INK }}>
             Journey{' '}
             <span className="font-normal" style={{ color: SLATE }}>
