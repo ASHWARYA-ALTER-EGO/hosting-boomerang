@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 
 /** Writes are rate limited; reads are left alone so polling still works. */
 export const writeLimiter = rateLimit({

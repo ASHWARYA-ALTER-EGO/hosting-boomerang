@@ -5,11 +5,13 @@ import cors from 'cors';
 import { dbState } from './config/db.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { eventsRouter } from './routes/events.js';
+import { settingsRouter } from './routes/settings.js';
+import { createReceiverRouter } from './receiver/index.js';
 
 /**
  * Builds the Express app without listening, so tests can drive it directly.
  */
-export function createApp({ clientOrigin }) {
+export function createApp({ clientOrigin, receiverSecret = 'test-secret', slowDelayMs = 5000 }) {
   const app = express();
 
   // Railway terminates TLS in front of us, so trust its proxy headers.
@@ -26,6 +28,8 @@ export function createApp({ clientOrigin }) {
   });
 
   app.use('/api/events', eventsRouter);
+  app.use('/api/settings', settingsRouter);
+  app.use('/receiver', createReceiverRouter({ secret: receiverSecret, slowDelayMs }));
 
   app.use(notFound);
   app.use(errorHandler);
