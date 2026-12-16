@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { buildRoute, announce } from '../map/buildRoute.js';
 import { useOrientation } from '../hooks/useOrientation.js';
 
@@ -31,6 +32,8 @@ function stopColour(outcome) {
 export default function TransitMap({ event, attempts = [], settings = {}, stale = false }) {
   const [openStop, setOpenStop] = useState(null);
   const orientation = useOrientation();
+  // Reduced motion replaces travel with an instant change of state.
+  const reduceMotion = useReducedMotion();
 
   const route = buildRoute(event, attempts, settings, { orientation });
   const vertical = orientation === 'vertical';
@@ -143,8 +146,11 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
         </g>
 
         {route.stops.map((stop) => (
-          <g
+          <motion.g
             key={stop.id}
+            initial={reduceMotion ? false : { scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.25 }}
             onClick={() => setOpenStop(stop)}
             tabIndex={0}
             role="button"
@@ -159,12 +165,12 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
             <text x={stop.x} y={stop.y + 26} textAnchor="middle" fontSize="10" fill={INK}>
               {stop.httpStatus ?? 'no reply'}
             </text>
-          </g>
+          </motion.g>
         ))}
 
         {route.ghostStop && (
           <g>
-            <circle
+            <motion.circle
               cx={route.ghostStop.x}
               cy={route.ghostStop.y}
               r="9"
@@ -172,6 +178,8 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
               stroke={MUTED}
               strokeWidth="2"
               strokeDasharray="3 3"
+              animate={reduceMotion ? {} : { opacity: [0.4, 1, 0.4] }}
+              transition={{ duration: 2, repeat: Infinity }}
             />
             <text
               x={route.ghostStop.x}
@@ -187,9 +195,13 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
 
         {/* The train. Square when parked, so shape carries meaning too. */}
         {route.marker && !stale && (
-          <rect
-            x={route.marker.x - 10}
-            y={route.marker.y - 8}
+          <motion.rect
+            // Keyed by the event, not by the poll, so position animates
+            // smoothly rather than restarting once a second.
+            key={`${route.eventId}-train`}
+            animate={{ x: route.marker.x - 10, y: route.marker.y - 8 }}
+            initial={false}
+            transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 60, damping: 18 }}
             width="20"
             height="16"
             rx={route.marker.at === 'depot' ? 0 : 8}
