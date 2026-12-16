@@ -6,25 +6,47 @@
  * themselves, so what you see on the map can always be traced to stored data.
  */
 
-export const STATIONS = {
-  sender: { id: 'sender', label: 'Sender', x: 90, y: 100 },
-  boomerang: { id: 'boomerang', label: 'Boomerang', x: 400, y: 100 },
-  receiver: { id: 'receiver', label: 'Receiver', x: 710, y: 100 },
+/**
+ * Two layouts, same data. Desktop runs the line left to right; below 768px
+ * it runs top to bottom, because a wide map on a phone is unreadable.
+ */
+export const LAYOUTS = {
+  horizontal: {
+    viewBox: '0 0 800 260',
+    stations: {
+      sender: { id: 'sender', label: 'Sender', x: 90, y: 100 },
+      boomerang: { id: 'boomerang', label: 'Boomerang', x: 400, y: 100 },
+      receiver: { id: 'receiver', label: 'Receiver', x: 710, y: 100 },
+    },
+    stopAt: (index) => ({ x: 440 + index * 60, y: 190 }),
+    depot: { x: 400, y: 240 },
+    inTransit: { x: 555, y: 100 },
+  },
+  vertical: {
+    viewBox: '0 0 300 620',
+    stations: {
+      sender: { id: 'sender', label: 'Sender', x: 80, y: 50 },
+      boomerang: { id: 'boomerang', label: 'Boomerang', x: 80, y: 280 },
+      receiver: { id: 'receiver', label: 'Receiver', x: 80, y: 560 },
+    },
+    stopAt: (index) => ({ x: 225, y: 318 + index * 38 }),
+    depot: { x: 35, y: 330 },
+    inTransit: { x: 80, y: 420 },
+  },
 };
 
-const DETOUR_Y = 190;
-const DETOUR_START_X = 440;
-const DETOUR_GAP = 60;
-
 /** Where the train sits for a given status. */
-function markerFor(status, lastOutcome) {
-  if (status === 'delivered') return { at: 'receiver', x: STATIONS.receiver.x, y: 100 };
-  if (status === 'delivering') return { at: 'in-transit', x: 555, y: 100 };
-  if (status === 'failed') return { at: 'depot', x: STATIONS.boomerang.x, y: DETOUR_Y + 50 };
+function markerFor(status, lastOutcome, layout) {
+  const { stations } = layout;
+  if (status === 'delivered') return { at: 'receiver', ...pointOf(stations.receiver) };
+  if (status === 'delivering') return { at: 'in-transit', ...layout.inTransit };
+  if (status === 'failed') return { at: 'depot', ...layout.depot };
   // Pending with attempts behind it is waiting on the detour, not at the start.
-  if (lastOutcome === 'retrying') return { at: 'detour', x: STATIONS.boomerang.x, y: DETOUR_Y };
-  return { at: 'sender', x: STATIONS.sender.x, y: 100 };
+  if (lastOutcome === 'retrying') return { at: 'detour', ...layout.stopAt(0) };
+  return { at: 'sender', ...pointOf(stations.sender) };
 }
+
+const pointOf = (station) => ({ x: station.x, y: station.y });
 
 /** The track to the receiver reflects what the receiver is actually doing. */
 function segmentState(receiverMode, status) {
@@ -50,9 +72,19 @@ function describeAttempt(attempt) {
   return attempt.error ? 'Retrying after no reply' : 'Retrying';
 }
 
-export function buildRoute(event, attempts = [], settings = {}, now = Date.now()) {
+export function buildRoute(event, attempts = [], settings = {}, options = {}) {
+  const { now = Date.now(), orientation = 'horizontal' } = options;
+  const layout = LAYOUTS[orientation] ?? LAYOUTS.horizontal;
+
   if (!event) {
-    return { empty: true, stations: Object.values(STATIONS), segments: [], stops: [], marker: null };
+    return {
+      empty: true,
+      layout,
+      stations: Object.values(layout.stations),
+      segments: [],
+      stops: [],
+      marker: null,
+    };
   }
 
   const ordered = [...attempts].sort((a, b) => a.number - b.number);
@@ -62,8 +94,7 @@ export function buildRoute(event, attempts = [], settings = {}, now = Date.now()
   const stops = ordered.map((attempt, index) => ({
     id: attempt._id ?? `${event.eventId}-${attempt.number}`,
     number: attempt.number,
-    x: DETOUR_START_X + index * DETOUR_GAP,
-    y: DETOUR_Y,
+    ...layout.stopAt(index),
     outcome: attempt.outcome,
     httpStatus: attempt.httpStatus,
     error: attempt.error,
@@ -82,8 +113,7 @@ export function buildRoute(event, attempts = [], settings = {}, now = Date.now()
     ghostStop = {
       id: `${event.eventId}-ghost-${ordered.length + 1}`,
       number: ordered.length + 1,
-      x: DETOUR_START_X + ordered.length * DETOUR_GAP,
-      y: DETOUR_Y,
+      ...layout.stopAt(ordered.length),
       ghost: true,
       dueAt,
       secondsRemaining: Math.max(0, Math.ceil((dueAt - now) / 1000)),
@@ -97,14 +127,15 @@ export function buildRoute(event, attempts = [], settings = {}, now = Date.now()
     empty: false,
     eventId: event.eventId,
     status: event.status,
-    stations: Object.values(STATIONS),
+    layout,
+    stations: Object.values(layout.stations),
     segments: [
       { id: 'sender-boomerang', from: 'sender', to: 'boomerang', state: 'open' },
       { id: 'boomerang-receiver', from: 'boomerang', to: 'receiver', state: toReceiver },
     ],
     stops,
     ghostStop,
-    marker: markerFor(event.status, last?.outcome),
+    marker: markerFor(event.status, last?.outcome, layout),
     // The gate turns a second train away only while protection is on.
     gate: { open: settings.protection !== true, label: settings.protection ? 'Checking ids' : 'Open' },
     attemptCount: ordered.length,

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { buildRoute, announce } from '../map/buildRoute.js';
+import { useOrientation } from '../hooks/useOrientation.js';
 
 const INK = '#1b2a41';
 const TEAL = '#0f766e';
@@ -29,8 +30,11 @@ function stopColour(outcome) {
 
 export default function TransitMap({ event, attempts = [], settings = {}, stale = false }) {
   const [openStop, setOpenStop] = useState(null);
+  const orientation = useOrientation();
 
-  const route = buildRoute(event, attempts, settings);
+  const route = buildRoute(event, attempts, settings, { orientation });
+  const vertical = orientation === 'vertical';
+  const { stations } = route.layout;
   const sentence = stale ? 'Connection lost. The map is frozen.' : announce(route, event, attempts);
 
   if (route.empty) {
@@ -46,32 +50,49 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
   return (
     <figure className="m-0" style={{ background: '#faf8f4' }}>
       <svg
-        viewBox="0 0 800 260"
+        viewBox={route.layout.viewBox}
         className="w-full"
         role="img"
         aria-label={sentence}
         style={{ opacity: stale ? 0.5 : 1 }}
       >
         {/* Sender to Boomerang is always open: the event is already stored. */}
-        <line x1="90" y1="100" x2="400" y2="100" stroke={TEAL} strokeWidth="4" />
+        <line
+          x1={stations.sender.x}
+          y1={stations.sender.y}
+          x2={stations.boomerang.x}
+          y2={stations.boomerang.y}
+          stroke={TEAL}
+          strokeWidth="4"
+        />
 
         <line
-          x1="400"
-          y1="100"
-          x2="710"
-          y2="100"
+          x1={stations.boomerang.x}
+          y1={stations.boomerang.y}
+          x2={stations.receiver.x}
+          y2={stations.receiver.y}
           stroke={toReceiver.stroke}
           strokeWidth="4"
           strokeDasharray={toReceiver.dash ?? undefined}
         />
-        <text x="555" y="86" textAnchor="middle" fontSize="12" fill={toReceiver.stroke}>
+        <text
+          x={vertical ? stations.boomerang.x + 70 : 555}
+          y={vertical ? (stations.boomerang.y + stations.receiver.y) / 2 : 86}
+          textAnchor="middle"
+          fontSize="12"
+          fill={toReceiver.stroke}
+        >
           {toReceiver.label}
         </text>
 
         {/* The detour: where retries wait. Drawn only when one has happened. */}
         {(route.stops.length > 0 || route.ghostStop) && (
           <path
-            d="M 400 100 L 400 190 L 700 190"
+            d={
+              vertical
+                ? `M ${stations.boomerang.x} ${stations.boomerang.y} L 200 ${stations.boomerang.y} L 200 ${stations.receiver.y - 40}`
+                : `M ${stations.boomerang.x} ${stations.boomerang.y} L ${stations.boomerang.x} 190 L 700 190`
+            }
             fill="none"
             stroke={MUTED}
             strokeWidth="2"
@@ -89,7 +110,13 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
               stroke={INK}
               strokeWidth="3"
             />
-            <text x={station.x} y={station.y - 24} textAnchor="middle" fontSize="13" fill={INK}>
+            <text
+              x={vertical ? station.x + 24 : station.x}
+              y={vertical ? station.y + 5 : station.y - 24}
+              textAnchor={vertical ? 'start' : 'middle'}
+              fontSize="13"
+              fill={INK}
+            >
               {station.label}
             </text>
           </g>
@@ -97,8 +124,20 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
 
         {/* The gate sits before the receiver and turns duplicates away. */}
         <g>
-          <rect x="648" y="78" width="4" height="44" fill={route.gate.open ? MUTED : RED} />
-          <text x="650" y="138" textAnchor="middle" fontSize="11" fill={route.gate.open ? MUTED : RED}>
+          <rect
+            x={vertical ? stations.receiver.x - 22 : 648}
+            y={vertical ? stations.receiver.y - 50 : 78}
+            width={vertical ? 44 : 4}
+            height={vertical ? 4 : 44}
+            fill={route.gate.open ? MUTED : RED}
+          />
+          <text
+            x={vertical ? stations.receiver.x + 52 : 650}
+            y={vertical ? stations.receiver.y - 28 : 138}
+            textAnchor="middle"
+            fontSize="11"
+            fill={route.gate.open ? MUTED : RED}
+          >
             {route.gate.open ? 'Gate open' : 'Gate checking'}
           </text>
         </g>

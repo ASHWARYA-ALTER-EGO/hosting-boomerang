@@ -49,7 +49,7 @@ test('shows the next attempt as a ghost stop with a countdown', () => {
     event({ status: 'pending', attemptCount: 1, nextAttemptAt: new Date(now + 5000) }),
     [attempt(1, 'retrying', { httpStatus: 503 })],
     { receiverMode: 'offline', protection: true },
-    now
+    { now }
   );
 
   assert.equal(route.ghostStop.ghost, true);
@@ -65,7 +65,7 @@ test('never reports a negative countdown once the time has passed', () => {
     event({ status: 'pending', attemptCount: 1, nextAttemptAt: new Date(now - 9000) }),
     [attempt(1, 'retrying')],
     {},
-    now
+    { now }
   );
 
   assert.equal(route.ghostStop.secondsRemaining, 0);
@@ -114,6 +114,21 @@ test('announcements describe only what really happened', () => {
     announce(buildRoute(queued, [], {}), queued, []),
     'Event evt_1 is queued and has not been tried yet.'
   );
+});
+
+test('lays the map out vertically when asked', () => {
+  const route = buildRoute(
+    event({ status: 'delivered' }),
+    [attempt(1, 'delivered')],
+    {},
+    { orientation: 'vertical' }
+  );
+
+  // Vertical means the stations differ in y, not x.
+  const [sender, , receiver] = route.stations;
+  assert.equal(sender.x, receiver.x);
+  assert.ok(receiver.y > sender.y);
+  assert.equal(route.layout.viewBox, '0 0 300 620');
 });
 
 test('returns an empty route when there is no event', () => {
