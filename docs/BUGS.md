@@ -85,3 +85,46 @@ ghost stop impossible to observe.
 overwrote anything passed in.
 
 **Fix.** Each timing variable now falls back to `process.env` first.
+
+---
+
+## Bug 6 — a hardcoded port made the smoke test report a failure that was not real
+
+**Found:** 16 December 2026, while gathering output for the test report.
+
+**Symptom.** `npm run smoke` reported:
+
+```
+FAIL  reply lost with protection on charges once — attempts=2 duplicates=1
+4/5 smoke checks passed
+```
+
+The same check had passed before, and nothing in the delivery path had
+changed. The obvious reading was a regression in duplicate protection.
+
+**Cause.** `scripts/smoke.js` hardcoded `const PORT = 4555`. A development
+server started earlier was already listening on 4555. The server the smoke
+script spawned therefore failed to bind, and every HTTP request in the script
+reached the *other* process, which had a different in-memory database holding
+leftovers from an earlier proof run — including a deliberate duplicate.
+
+So the script tested a server it had not started, against data it had not
+created, and reported the result as if it were about this code.
+
+**Fix.** Ask the operating system for a free port and pass that to the child:
+
+```js
+probe.listen(0, '127.0.0.1', () => {
+  const { port } = probe.address();
+  probe.close(() => resolve(port));
+});
+```
+
+After the fix: `5/5 smoke checks passed`, with `duplicates=0`.
+
+**What this cost and what it teaches.** Nearly a wrong entry in the test
+report. A failing test is evidence about *something*, but not necessarily
+about the code it names — the first question is whether the test measured what
+it claims to measure. A fixed port is a shared global: it makes a test depend
+on what else happens to be running, which is exactly the hidden coupling the
+rest of this project avoids by giving every test its own database.

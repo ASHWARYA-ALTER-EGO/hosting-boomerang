@@ -5,11 +5,31 @@
  * Run with: npm run smoke
  */
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
-const PORT = 4555;
-const BASE = `http://127.0.0.1:${PORT}`;
 const SECRET = 'smoke-secret-value';
+
+/**
+ * Asks the operating system for a free port instead of hardcoding one.
+ *
+ * A fixed port silently ruins this test: if anything else already holds it,
+ * the server we spawn cannot bind, and every request below reaches the other
+ * process and its different database. The run then reports failures that have
+ * nothing to do with the code. Letting the OS choose makes that impossible.
+ */
+function findFreePort() {
+  return new Promise((resolve, reject) => {
+    const probe = createServer();
+    probe.on('error', reject);
+    probe.listen(0, '127.0.0.1', () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+}
+
+let BASE = '';
 
 const api = async (path, options) => {
   const response = await fetch(`${BASE}${path}`, {
@@ -40,11 +60,13 @@ const check = (name, pass, detail) => {
 
 async function main() {
   const mongo = await MongoMemoryServer.create();
+  const port = await findFreePort();
+  BASE = `http://127.0.0.1:${port}`;
 
   const server = spawn(process.execPath, ['src/index.js'], {
     env: {
       ...process.env,
-      PORT: String(PORT),
+      PORT: String(port),
       MONGO_URI: mongo.getUri(),
       CLIENT_ORIGIN: 'http://localhost:5173',
       RECEIVER_SECRET: SECRET,
