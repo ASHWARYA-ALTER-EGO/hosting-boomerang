@@ -12,7 +12,12 @@ export function usePolling(fetcher, intervalMs = 1000, deps = []) {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const savedFetcher = useRef(fetcher);
-  savedFetcher.current = fetcher;
+
+  // Written in an effect, not during render: a ref must not be touched while
+  // rendering, and this only needs to be current by the time a poll fires.
+  useEffect(() => {
+    savedFetcher.current = fetcher;
+  });
 
   const refresh = useCallback(async () => {
     try {

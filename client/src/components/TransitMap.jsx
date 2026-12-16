@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { buildRoute, announce } from '../map/buildRoute.js';
 import { useOrientation } from '../hooks/useOrientation.js';
 
-const INK = '#0b1f2a';
+const INK = '#182a36';
 const ROUTE = '#087f78';
 const RULE = '#75818a';
 const OK = '#187a45';
@@ -151,13 +151,22 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
         />
         <text
           x={vertical ? layout.sender.x + 26 : layout.sender.x}
-          y={vertical ? layout.sender.y + 5 : layout.sender.y - 28}
+          y={vertical ? layout.sender.y + 1 : layout.sender.y - 34}
           textAnchor={vertical ? 'start' : 'middle'}
           fontSize="15"
           fontWeight="600"
           fill={INK}
         >
           Sender
+        </text>
+        <text
+          x={vertical ? layout.sender.x + 26 : layout.sender.x}
+          y={vertical ? layout.sender.y + 17 : layout.sender.y - 18}
+          textAnchor={vertical ? 'start' : 'middle'}
+          fontSize="12"
+          fill={RULE}
+        >
+          Payment service
         </text>
 
         {/* Boomerang, drawn as a pill because it holds the event. */}
@@ -173,13 +182,16 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
         />
         <text
           x={layout.relay.x}
-          y={layout.relay.y + 6}
+          y={layout.relay.y - 2}
           textAnchor="middle"
-          fontSize="17"
+          fontSize="16"
           fontWeight="600"
           fill={INK}
         >
           Boomerang
+        </text>
+        <text x={layout.relay.x} y={layout.relay.y + 13} textAnchor="middle" fontSize="11" fill={RULE}>
+          Capture · Retry · Replay
         </text>
 
         {/* The junction: a gate while protection is on, a stop when refused. */}
@@ -217,13 +229,22 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
         <ReceiverNode x={layout.receiver.x} y={layout.receiver.y} status={route.status} />
         <text
           x={vertical ? layout.receiver.x + 26 : layout.receiver.x}
-          y={vertical ? layout.receiver.y + 5 : layout.receiver.y - 28}
+          y={vertical ? layout.receiver.y + 1 : layout.receiver.y - 34}
           textAnchor={vertical ? 'start' : 'middle'}
           fontSize="15"
           fontWeight="600"
           fill={INK}
         >
           Receiver
+        </text>
+        <text
+          x={vertical ? layout.receiver.x + 26 : layout.receiver.x}
+          y={vertical ? layout.receiver.y + 17 : layout.receiver.y - 18}
+          textAnchor={vertical ? 'start' : 'middle'}
+          fontSize="12"
+          fill={RULE}
+        >
+          Your app
         </text>
 
         {/* One stop per retry that really happened. */}

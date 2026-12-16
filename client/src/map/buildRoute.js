@@ -16,7 +16,7 @@ export const LAYOUTS = {
     orientation: 'horizontal',
     sender: { x: 60, y: 110 },
     // Boomerang is a pill, not a dot: it is the thing that holds the event.
-    relay: { x: 390, y: 110, width: 190, height: 44 },
+    relay: { x: 390, y: 110, width: 200, height: 52 },
     junction: { x: 760, y: 110 },
     receiver: { x: 920, y: 110 },
     detourY: 225,
@@ -33,7 +33,7 @@ export const LAYOUTS = {
     viewBox: '0 0 340 640',
     orientation: 'vertical',
     sender: { x: 70, y: 50 },
-    relay: { x: 70, y: 210, width: 150, height: 40 },
+    relay: { x: 70, y: 210, width: 160, height: 48 },
     junction: { x: 70, y: 540 },
     receiver: { x: 70, y: 600 },
     detourY: 230,

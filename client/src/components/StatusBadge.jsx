@@ -6,9 +6,9 @@ const STATES = {
   delivered: { label: 'Delivered', glyph: '✓', fg: '#187a45', bg: '#e8f5ec', border: '#bfe3cc' },
   failed: { label: 'Failed', glyph: '✕', fg: '#c62828', bg: '#fdeceb', border: '#f3c9c7' },
   delivering: { label: 'Delivering', glyph: '→', fg: '#087f78', bg: '#e6f2f1', border: '#bcdedb' },
-  pending: { label: 'Waiting', glyph: '⟳', fg: '#0b1f2a', bg: '#f0efe9', border: '#ddd9cf' },
+  pending: { label: 'Waiting', glyph: '⟳', fg: '#182a36', bg: '#f0efe9', border: '#ddd9cf' },
   retrying: { label: 'Retrying', glyph: '⟳', fg: '#087f78', bg: '#e6f2f1', border: '#bcdedb' },
-  blocked: { label: 'Blocked', glyph: '⊘', fg: '#0b1f2a', bg: '#f0efe9', border: '#ddd9cf' },
+  blocked: { label: 'Blocked', glyph: '⊘', fg: '#182a36', bg: '#f0efe9', border: '#ddd9cf' },
 };
 
 export default function StatusBadge({ status, size = 'md' }) {

@@ -1,23 +1,23 @@
-/** The mark: a boomerang drawn as a returning loop with an arrowhead. */
-export function Logo({ size = 34 }) {
+const TEAL = '#087f78';
+
+/** The mark: a tram, because every event here travels a route. */
+export function Logo({ size = 44, plain = false }) {
+  const tram = (
+    <g stroke={plain ? TEAL : '#faf9f5'} strokeWidth="2.4" fill="none" strokeLinecap="round">
+      <rect x="13" y="10" width="18" height="21" rx="5" />
+      <line x1="13" y1="19" x2="31" y2="19" />
+      <circle cx="18" cy="25" r="1.6" fill={plain ? TEAL : '#faf9f5'} stroke="none" />
+      <circle cx="26" cy="25" r="1.6" fill={plain ? TEAL : '#faf9f5'} stroke="none" />
+      <line x1="16" y1="31" x2="13" y2="35" />
+      <line x1="28" y1="31" x2="31" y2="35" />
+      <line x1="22" y1="5" x2="22" y2="10" />
+    </g>
+  );
+
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <circle cx="20" cy="20" r="19" fill="#e6f2f1" />
-      <path
-        d="M27 13a10 10 0 1 0 2.5 9"
-        fill="none"
-        stroke="#0b1f2a"
-        strokeWidth="3.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M22 8.5 L28.5 13 L22.5 17"
-        fill="none"
-        stroke="#0b1f2a"
-        strokeWidth="3.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true">
+      {!plain && <rect x="0" y="0" width="44" height="44" rx="12" fill={TEAL} />}
+      {tram}
     </svg>
   );
 }
@@ -25,13 +25,8 @@ export function Logo({ size = 34 }) {
 export function Wordmark() {
   return (
     <div className="flex items-center gap-3">
-      <Logo />
-      <div>
-        <div className="text-[26px] font-bold leading-none tracking-tight">Boomerang</div>
-        <div className="text-[14px] leading-tight" style={{ color: '#75818a' }}>
-          Failed events come back, duplicates don&apos;t.
-        </div>
-      </div>
+      <Logo size={38} />
+      <div className="text-[30px] font-bold leading-none tracking-tight">Boomerang</div>
     </div>
   );
 }

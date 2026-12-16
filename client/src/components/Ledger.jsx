@@ -30,7 +30,7 @@ export default function Ledger({ ledger, receipts }) {
               <td className="mono">{row.expectedLabel.replace(/ (charged|shipped|sent)$/, '')}</td>
               <td
                 className="mono font-semibold"
-                style={{ color: row.inSync ? '#0b1f2a' : '#c62828' }}
+                style={{ color: row.inSync ? '#182a36' : '#c62828' }}
               >
                 {row.actualLabel.replace(/ (charged|shipped|sent)$/, '')}
               </td>

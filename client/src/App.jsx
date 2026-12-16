@@ -14,37 +14,10 @@ import EventDetail from './components/EventDetail.jsx';
 import Scenarios from './components/Scenarios.jsx';
 import DemoTools from './components/DemoTools.jsx';
 import TransitMap from './components/TransitMap.jsx';
-import StatRow from './components/StatRow.jsx';
+import JourneyHeader from './components/JourneyHeader.jsx';
+import DepotCard from './components/DepotCard.jsx';
 
 const HAIR = '#e6e2d9';
-
-/** The headline above the map: what this journey is actually about. */
-function JourneyHeading({ event, ledger }) {
-  if (!event) {
-    return <h1 className="m-0 text-[28px] font-bold">No journey selected</h1>;
-  }
-
-  const row = ledger?.find((r) => r.type === event.type);
-  const title =
-    event.type === 'payment.completed'
-      ? `Payment ₹${(event.payload.amountPaise / 100).toLocaleString('en-IN')}`
-      : event.type === 'order.placed'
-        ? `Order ${event.payload.item}`
-        : 'Notification';
-
-  return (
-    <div>
-      <h1 className="m-0 text-[30px] font-bold leading-tight">{title}</h1>
-      <p className="mono m-0 mt-1 text-[14px]" style={{ color: '#75818a' }}>
-        {event.eventId}
-        {event.payload.orderId ? ` · ${event.payload.orderId}` : ''}
-      </p>
-      <div className="mt-4">
-        <StatRow event={event} ledgerRow={row} />
-      </div>
-    </div>
-  );
-}
 
 export default function App() {
   const [selectedId, setSelectedId] = useState(null);
@@ -93,9 +66,13 @@ export default function App() {
       )}
 
       <main className="mt-6">
-        <JourneyHeading event={event} ledger={ledger.data?.ledger} />
+        <JourneyHeader
+          event={event}
+          ledgerRow={ledger.data?.ledger?.find((row) => row.type === event?.type)}
+          retries={(event?.attempts ?? []).filter((a) => a.outcome === 'retrying').length}
+        />
 
-        <div className="mt-5">
+        <div className="mt-6">
           <TransitMap
             event={event}
             attempts={event?.attempts ?? []}
@@ -104,13 +81,20 @@ export default function App() {
           />
         </div>
 
-        <div
-          className="mt-8 grid gap-8 border-t pt-6 md:grid-cols-2 lg:grid-cols-3"
-          style={{ borderColor: HAIR }}
-        >
-          <SendEvent onSent={refreshAll} />
+        <div className="mt-6 border-y py-4" style={{ borderColor: HAIR }}>
           <Controls settings={settings.data?.settings} onChange={refreshAll} />
-          <Ledger ledger={ledger.data?.ledger} receipts={ledger.data?.receipts} />
+        </div>
+
+        <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <SendEvent onSent={refreshAll} />
+          <div className="grid gap-6">
+            <DepotCard
+              waiting={(events.data?.events ?? []).filter(
+                (e) => e.status === 'pending' && e.attemptCount > 0
+              )}
+            />
+            <Ledger ledger={ledger.data?.ledger} receipts={ledger.data?.receipts} />
+          </div>
         </div>
 
         <div

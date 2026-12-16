@@ -31,7 +31,7 @@ export default function StatRow({ event, ledgerRow }) {
           </div>
           <div
             className="mono mt-1 text-2xl font-semibold"
-            style={{ color: cell.alarm ? '#c62828' : '#0b1f2a' }}
+            style={{ color: cell.alarm ? '#c62828' : '#182a36' }}
           >
             {cell.value}
           </div>

@@ -65,7 +65,7 @@ export default function SendEvent({ onSent }) {
           value={type}
           onChange={(e) => changeType(e.target.value)}
           className={input}
-          style={{ borderColor: HAIR, color: '#0b1f2a' }}
+          style={{ borderColor: HAIR, color: '#182a36' }}
         >
           {Object.keys(TYPES).map((name) => (
             <option key={name} value={name}>
@@ -82,13 +82,13 @@ export default function SendEvent({ onSent }) {
             value={eventId}
             onChange={(e) => setEventId(e.target.value)}
             className="mono block min-h-11 w-full border px-2 text-[13px]"
-            style={{ borderColor: HAIR, color: '#0b1f2a' }}
+            style={{ borderColor: HAIR, color: '#182a36' }}
           />
           <button
             type="button"
             onClick={() => setEventId(newEventId())}
             className="min-h-11 shrink-0 rounded-full border px-3 text-[14px]"
-            style={{ borderColor: HAIR, color: '#0b1f2a' }}
+            style={{ borderColor: HAIR, color: '#182a36' }}
           >
             New
           </button>
@@ -103,7 +103,7 @@ export default function SendEvent({ onSent }) {
             value={value}
             onChange={(e) => setFields({ ...fields, [key]: e.target.value })}
             className={input}
-            style={{ borderColor: HAIR, color: '#0b1f2a' }}
+            style={{ borderColor: HAIR, color: '#182a36' }}
           />
         </label>
       ))}
@@ -112,7 +112,7 @@ export default function SendEvent({ onSent }) {
         type="submit"
         disabled={busy}
         className="mt-3 min-h-11 w-full rounded-full px-4 font-semibold disabled:opacity-50"
-        style={{ background: '#0b1f2a', color: '#faf9f5' }}
+        style={{ background: '#182a36', color: '#faf9f5' }}
       >
         {busy ? 'Sending…' : 'Send event'}
       </button>

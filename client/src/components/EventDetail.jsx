@@ -1,5 +1,6 @@
 import { replayEvent } from '../api/events.js';
 import StatusBadge from './StatusBadge.jsx';
+import JourneyTimeline from './JourneyTimeline.jsx';
 
 const RULE = '#75818a';
 const HAIR = '#e6e2d9';
@@ -40,7 +41,7 @@ export default function EventDetail({ event, onChanged }) {
           <button
             onClick={handleReplay}
             className="min-h-11 rounded-full border px-4 font-semibold"
-            style={{ borderColor: '#0b1f2a' }}
+            style={{ borderColor: '#182a36' }}
           >
             Replay
           </button>
@@ -65,7 +66,12 @@ export default function EventDetail({ event, onChanged }) {
         {JSON.stringify(event.payload, null, 2)}
       </pre>
 
-      <h3 className="mt-4 mb-1 text-[15px] font-semibold uppercase tracking-wide">
+      <h3 className="mt-5 mb-2 text-[15px] font-semibold uppercase tracking-wide">
+        Journey timeline
+      </h3>
+      <JourneyTimeline attempts={attempts} />
+
+      <h3 className="mt-5 mb-1 text-[15px] font-semibold uppercase tracking-wide">
         Attempt history
       </h3>
       {attempts.length === 0 ? (
