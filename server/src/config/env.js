@@ -38,7 +38,7 @@ function loadEnv() {
   // that is still being delivered, which is exactly the duplicate we prevent.
   if (env.LEASE_MS <= env.DELIVERY_TIMEOUT_MS) {
     console.error(
-      `Invalid environment configuration:\n  - LEASE_MS (${env.LEASE_MS}) must be greater than DELIVERY_TIMEOUT_MS (${env.DELIVERY_TIMEOUT_MS})`
+      `Invalid environment configuration:\n  - LEASE_MS (${env.LEASE_MS}) must be greater than DELIVERY_TIMEOUT_MS (${env.DELIVERY_TIMEOUT_MS})`,
     );
     process.exit(1);
   }

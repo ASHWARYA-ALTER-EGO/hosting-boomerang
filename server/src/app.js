@@ -4,6 +4,7 @@ import cors from 'cors';
 
 import { dbState } from './config/db.js';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { eventsRouter } from './routes/events.js';
 
 /**
  * Builds the Express app without listening, so tests can drive it directly.
@@ -23,6 +24,8 @@ export function createApp({ clientOrigin }) {
       data: { status: 'ok', db: dbState(), uptimeSeconds: Math.round(process.uptime()) },
     });
   });
+
+  app.use('/api/events', eventsRouter);
 
   app.use(notFound);
   app.use(errorHandler);
