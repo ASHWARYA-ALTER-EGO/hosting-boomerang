@@ -1,120 +1,124 @@
 import { useCallback, useState } from 'react';
 
 import { usePolling } from './hooks/usePolling.js';
+import { useHashRoute } from './hooks/useHashRoute.js';
 import { listEvents, getEvent } from './api/events.js';
 import { getSettings } from './api/settings.js';
 import { getLedger } from './api/ledger.js';
+import { getHealth } from './api/health.js';
 
-import { Wordmark } from './components/Brand.jsx';
-import SendEvent from './components/SendEvent.jsx';
-import Controls from './components/Controls.jsx';
-import Ledger from './components/Ledger.jsx';
-import EventList from './components/EventList.jsx';
-import EventDetail from './components/EventDetail.jsx';
-import Scenarios from './components/Scenarios.jsx';
-import DemoTools from './components/DemoTools.jsx';
-import TransitMap from './components/TransitMap.jsx';
-import JourneyHeader from './components/JourneyHeader.jsx';
-import DepotCard from './components/DepotCard.jsx';
+import TopBar from './components/TopBar.jsx';
+import Sidebar from './components/Sidebar.jsx';
+import Overview from './pages/Overview.jsx';
+import EventExplorer from './pages/EventExplorer.jsx';
+import SimulationLab from './pages/SimulationLab.jsx';
 import ProofRun from './components/ProofRun.jsx';
-
-const HAIR = '#e6e2d9';
+import SettingsPage from './pages/SettingsPage.jsx';
+import { BAD, RULE } from './theme.js';
 
 export default function App() {
+  const [route, navigate] = useHashRoute();
   const [selectedId, setSelectedId] = useState(null);
 
-  // One poll a second. Each panel reads its own slice of the result.
+  // One poll a second for each slice. Every page reads from these, so the
+  // whole interface shows the same moment in time.
   const events = usePolling(() => listEvents({ limit: 25 }), 1000);
   const settings = usePolling(getSettings, 1000);
   const ledger = usePolling(getLedger, 1000);
+  const health = usePolling(getHealth, 5000);
+
+  const list = events.data?.events ?? [];
+
+  // Nothing picked yet means "the newest one", derived rather than stored.
+  // Writing a default into state during render would start a second render
+  // and would fight the user the moment they chose something else.
+  const activeId = selectedId ?? list[0]?.eventId ?? null;
 
   const fetchSelected = useCallback(
-    () => (selectedId ? getEvent(selectedId) : Promise.resolve(null)),
-    [selectedId]
+    () => (activeId ? getEvent(activeId) : Promise.resolve(null)),
+    [activeId]
   );
-  const selected = usePolling(fetchSelected, 1000, [selectedId]);
+  const selected = usePolling(fetchSelected, 1000, [activeId]);
 
-  const refreshAll = useCallback(() => {
-    events.refresh();
-    settings.refresh();
-    ledger.refresh();
-    selected.refresh();
+  // Awaited, so a control can wait for fresh data before it reports success.
+  const refreshAll = useCallback(async () => {
+    await Promise.all([events.refresh(), settings.refresh(), ledger.refresh(), selected.refresh()]);
   }, [events, settings, ledger, selected]);
 
   const disconnected = events.stale && settings.stale;
-  const event = selected.data?.event ?? null;
+  const connecting = events.loading && !events.data;
+  const shown = selected.data?.event ?? null;
+
+  const ledgerRow = ledger.data?.ledger?.find(
+    (row) => row.type === (shown?.type ?? 'payment.completed')
+  );
 
   return (
-    <div className="mx-auto max-w-[1180px] px-5 pb-16">
-      <header
-        className="flex flex-wrap items-center justify-between gap-3 border-b py-4"
-        style={{ borderColor: HAIR }}
-      >
-        <Wordmark />
-        <DemoTools onChanged={refreshAll} />
-      </header>
+    <div className="min-h-screen">
+      <TopBar connected={!disconnected} loading={connecting} />
 
-      {events.loading && !events.data && <p className="mt-6">Connecting to server…</p>}
-
-      {disconnected && (
-        <p
-          role="alert"
-          className="mt-4 border-l-4 px-3 py-2"
-          style={{ borderColor: '#c62828', background: '#fdeceb', color: '#c62828' }}
-        >
-          Connection lost. Showing the last data received; nothing is updating.
-        </p>
-      )}
-
-      <main className="mt-6">
-        <JourneyHeader
-          event={event}
-          ledgerRow={ledger.data?.ledger?.find((row) => row.type === event?.type)}
-          retries={(event?.attempts ?? []).filter((a) => a.outcome === 'retrying').length}
+      <div className="flex flex-col md:flex-row">
+        <Sidebar
+          route={route}
+          onNavigate={navigate}
+          connected={!disconnected}
+          loading={connecting}
         />
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-          <TransitMap
-            event={event}
-            attempts={event?.attempts ?? []}
-            settings={settings.data?.settings ?? {}}
-            stale={disconnected}
-          />
-          <Ledger ledger={ledger.data?.ledger} receipts={ledger.data?.receipts} />
-        </div>
+        <main className="min-w-0 flex-1">
+          {disconnected && (
+            <p
+              role="alert"
+              className="m-5 mb-0 border-l-4 px-3 py-2 text-[14px]"
+              style={{ borderColor: BAD, background: '#fdeceb', color: BAD }}
+            >
+              Connection lost. Showing the last data received; nothing is updating.
+            </p>
+          )}
 
-        <div className="mt-6 border-y py-4" style={{ borderColor: HAIR }}>
-          <Controls settings={settings.data?.settings} onChange={refreshAll} />
-        </div>
+          {connecting && (
+            <p className="px-5 py-8 text-[15px]" style={{ color: RULE }}>
+              Connecting to the backend…
+            </p>
+          )}
 
-        <div className="mt-8 border-t pt-6" style={{ borderColor: HAIR }}>
-          <ProofRun onFinished={refreshAll} />
-        </div>
+          {route === 'overview' && (
+            <Overview ledger={ledger.data?.ledger} events={list} onNavigate={navigate} />
+          )}
 
-        <div className="mt-8 grid gap-8 border-t pt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" style={{ borderColor: HAIR }}>
-          <SendEvent onSent={refreshAll} />
-          <DepotCard
-            waiting={(events.data?.events ?? []).filter(
-              (e) => e.status === 'pending' && e.attemptCount > 0
-            )}
-          />
-        </div>
+          {route === 'explorer' && (
+            <EventExplorer
+              events={list}
+              event={shown}
+              ledgerRow={ledgerRow}
+              settings={settings.data?.settings}
+              selectedId={activeId}
+              onSelect={setSelectedId}
+              stale={disconnected}
+              loading={connecting}
+              onChanged={refreshAll}
+            />
+          )}
 
-        <div
-          className="mt-8 grid gap-8 border-t pt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]"
-          style={{ borderColor: HAIR }}
-        >
-          <div>
-            <h2 className="m-0 mb-2 text-[15px] font-semibold uppercase tracking-wide">Events</h2>
-            <EventList events={events.data?.events} selectedId={selectedId} onSelect={setSelectedId} />
-          </div>
-          <EventDetail event={event} onChanged={refreshAll} />
-        </div>
+          {route === 'lab' && (
+            <SimulationLab settings={settings.data?.settings} onChanged={refreshAll} />
+          )}
 
-        <div className="mt-8">
-          <Scenarios />
-        </div>
-      </main>
+          {route === 'proof' && (
+            <div className="px-5 py-6">
+              <ProofRun onFinished={refreshAll} />
+            </div>
+          )}
+
+          {route === 'settings' && (
+            <SettingsPage
+              health={health.data}
+              settings={settings.data?.settings}
+              connected={!disconnected}
+            />
+          )}
+        </main>
+      </div>
     </div>
   );
 }

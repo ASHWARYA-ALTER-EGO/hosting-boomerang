@@ -9,6 +9,7 @@
   --color-paper: #faf9f5;
   --color-route: #087f78;
   --color-rule: #75818a;
+  --color-hair: #d8dad5;
   --color-ok: #187a45;
   --color-bad: #c62828;
 
@@ -46,5 +47,52 @@ body {
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* ---- Interaction details ---------------------------------------------- */
+
+/* One focus ring for the whole product. focus-visible, not focus, so a mouse
+   click does not leave a ring behind but keyboard navigation always shows
+   where it is. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #087f78;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* Figures are compared down columns throughout, so digits must share a width.
+   Without this, 1,000 is narrower than 8,888 and the columns bend. */
+.mono,
+table :where(td, th) {
+  font-variant-numeric: tabular-nums;
+}
+
+button:not(:disabled) {
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+button:not(:disabled):active {
+  transform: translateY(0.5px);
+}
+
+::selection {
+  background: #cfe6e4;
+  color: #182a36;
+}
+
+/* Honour the system setting. Every transition here is decoration on top of a
+   state change that is already visible without it. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }

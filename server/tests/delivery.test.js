@@ -6,6 +6,7 @@ import { Effect } from '../src/models/Effect.js';
 import { Attempt } from '../src/models/Attempt.js';
 import { Settings, getSettings } from '../src/models/Settings.js';
 import { claimDueEvent, deliverEvent, decideOutcome } from '../src/services/delivery.js';
+import { replayEvent } from '../src/services/events.js';
 import { startTestDb, stopTestDb, clearDb } from './setup.js';
 
 const SECRET = 'test-secret-value';
@@ -215,5 +216,64 @@ describe('receiver secret', () => {
       .send({ eventId: 'evt_1', type: 'payment.completed', payload: {}, attempt: 1 });
 
     expect(res.status).toBe(401);
+  });
+});
+
+/** Claims and delivers until the event reaches a terminal state. */
+async function drive(limit = 10) {
+  for (let i = 0; i < limit; i += 1) {
+    await Event.updateMany({ status: 'pending' }, { $set: { nextAttemptAt: new Date(0) } });
+    const claimed = await claimDueEvent({ leaseMs: config.leaseMs });
+    if (!claimed) return;
+    await deliverEvent({ event: claimed, receiverUrl, secret: SECRET, config });
+  }
+}
+
+describe('replay', () => {
+  it('keeps the attempt count and the attempt rows in agreement', async () => {
+    await setMode('rejects', true);
+    await seedEvent();
+    await drive();
+
+    const failed = await Event.findOne({ eventId: 'evt_1' });
+    expect(failed.status).toBe('failed');
+    expect(failed.attemptCount).toBe(1);
+
+    await setMode('healthy', true);
+    await replayEvent('evt_1');
+    await drive();
+
+    const replayed = await Event.findOne({ eventId: 'evt_1' });
+    const rows = await Attempt.find({ eventId: 'evt_1' });
+
+    // attemptCount is the lifetime total, so it must equal the number of
+    // stored attempts. Resetting it to zero made the event claim fewer
+    // attempts than it had rows for, and gave two attempts the same number.
+    expect(replayed.status).toBe('delivered');
+    expect(replayed.attemptCount).toBe(2);
+    expect(rows).toHaveLength(2);
+
+    const numbers = rows.map((row) => row.number);
+    expect(new Set(numbers).size).toBe(numbers.length);
+  });
+
+  it('gives a replayed event a fresh allowance of retries', async () => {
+    await setMode('offline', true);
+    await seedEvent();
+    await drive();
+
+    const exhausted = await Event.findOne({ eventId: 'evt_1' });
+    expect(exhausted.status).toBe('failed');
+    expect(exhausted.attemptCount).toBe(config.maxAttempts);
+
+    // Without the replay offset this would fail on its first attempt, because
+    // the lifetime count already sits at the cap.
+    await setMode('healthy', true);
+    await replayEvent('evt_1');
+    await drive();
+
+    const after = await Event.findOne({ eventId: 'evt_1' });
+    expect(after.status).toBe('delivered');
+    expect(after.attemptCount).toBe(config.maxAttempts + 1);
   });
 });

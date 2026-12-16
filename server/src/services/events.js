@@ -26,8 +26,12 @@ export async function getEventWithAttempts(eventId) {
 
 /**
  * Queues a finished event for another round.
- * Attempt numbering restarts, but past attempts stay in the collection so the
- * timeline keeps the full history.
+ *
+ * attemptCount is NOT reset. It is the lifetime number of deliveries tried,
+ * and resetting it made the event claim fewer attempts than it had rows for,
+ * and made two different attempts share a number. Instead the current count
+ * is recorded in replayOffset, and the retry cap is measured from there, so
+ * the replay gets a full allowance while the history stays intact.
  */
 export async function replayEvent(eventId) {
   const event = await Event.findOne({ eventId });
@@ -39,7 +43,7 @@ export async function replayEvent(eventId) {
   }
 
   event.status = 'pending';
-  event.attemptCount = 0;
+  event.replayOffset = event.attemptCount;
   event.nextAttemptAt = new Date();
   event.leaseUntil = null;
   event.leaseToken = null;

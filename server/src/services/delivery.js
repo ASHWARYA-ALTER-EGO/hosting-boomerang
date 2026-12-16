@@ -74,15 +74,22 @@ export async function callReceiver({ event, receiverUrl, secret, timeoutMs }) {
   }
 }
 
-/** 2xx is done. 4xx is the receiver's final answer. Everything else retries. */
-export function decideOutcome({ httpStatus, attemptNumber, maxAttempts }) {
+/**
+ * 2xx is done. 4xx is the receiver's final answer. Everything else retries
+ * until the cap.
+ *
+ * attemptInRound counts attempts since the last replay; it falls back to
+ * attemptNumber for an event that has never been replayed, so the cap means
+ * the same thing in both cases.
+ */
+export function decideOutcome({ httpStatus, attemptNumber, maxAttempts, attemptInRound }) {
   if (httpStatus !== null && httpStatus >= 200 && httpStatus < 300) {
     return 'delivered';
   }
   if (httpStatus !== null && httpStatus >= 400 && httpStatus < 500) {
     return 'failed';
   }
-  return attemptNumber >= maxAttempts ? 'failed' : 'retrying';
+  return (attemptInRound ?? attemptNumber) >= maxAttempts ? 'failed' : 'retrying';
 }
 
 /**
@@ -94,10 +101,14 @@ export function decideOutcome({ httpStatus, attemptNumber, maxAttempts }) {
  */
 export async function recordAttempt({ event, result, trigger, config }) {
   const attemptNumber = event.attemptCount + 1;
+  // Attempts made since the last replay. Without the offset a replayed event
+  // would be at its cap immediately and fail on the first try.
+  const attemptInRound = attemptNumber - (event.replayOffset ?? 0);
   const outcome = decideOutcome({
     httpStatus: result.httpStatus,
     attemptNumber,
     maxAttempts: config.maxAttempts,
+    attemptInRound,
   });
 
   const update = {

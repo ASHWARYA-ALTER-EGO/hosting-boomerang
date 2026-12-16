@@ -29,6 +29,8 @@ export async function buildLedger() {
         expected: { $sum: '$expected' },
         duplicates: { $sum: { $subtract: ['$count', 1] } },
         eventCount: { $sum: 1 },
+        // Every effect row the receiver stored, duplicates included.
+        effects: { $sum: '$count' },
       },
     },
   ]);
@@ -46,6 +48,7 @@ export async function buildLedger() {
       actual,
       duplicates: row?.duplicates ?? 0,
       eventCount: row?.eventCount ?? 0,
+      effects: row?.effects ?? 0,
       expectedLabel: eventTypes[type].describe(expected),
       actualLabel: eventTypes[type].describe(actual),
       inSync: expected === actual,
