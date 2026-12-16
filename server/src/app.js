@@ -6,12 +6,19 @@ import { dbState } from './config/db.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { eventsRouter } from './routes/events.js';
 import { settingsRouter } from './routes/settings.js';
+import { ledgerRouter } from './routes/ledger.js';
+import { createDemoRouter } from './routes/demo.js';
 import { createReceiverRouter } from './receiver/index.js';
 
 /**
  * Builds the Express app without listening, so tests can drive it directly.
  */
-export function createApp({ clientOrigin, receiverSecret = 'test-secret', slowDelayMs = 5000 }) {
+export function createApp({
+  clientOrigin,
+  receiverSecret = 'test-secret',
+  slowDelayMs = 5000,
+  receiverUrl = null,
+}) {
   const app = express();
 
   // Railway terminates TLS in front of us, so trust its proxy headers.
@@ -29,6 +36,14 @@ export function createApp({ clientOrigin, receiverSecret = 'test-secret', slowDe
 
   app.use('/api/events', eventsRouter);
   app.use('/api/settings', settingsRouter);
+  app.use('/api/ledger', ledgerRouter);
+  app.use(
+    '/api/demo',
+    createDemoRouter({
+      receiverUrl: receiverUrl ?? `http://127.0.0.1:${process.env.PORT ?? 4000}/receiver/webhook`,
+      secret: receiverSecret,
+    }),
+  );
   app.use('/receiver', createReceiverRouter({ secret: receiverSecret, slowDelayMs }));
 
   app.use(notFound);
