@@ -1,4 +1,25 @@
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
+const configured = import.meta.env.VITE_API_URL;
+
+/**
+ * Where the API lives.
+ *
+ * In development an unset value means "the usual local server". In a
+ * production build it means the deployment was built without VITE_API_URL,
+ * which is a configuration mistake: the variable is read at BUILD time, so
+ * setting it on the host afterwards changes nothing. Falling back to
+ * localhost there would send a visitor's browser to their own machine and
+ * fail in a way that looks like a backend outage, so the mistake is reported
+ * instead of hidden.
+ */
+export const apiMisconfigured = !configured && import.meta.env.PROD;
+
+const BASE_URL = configured ?? (import.meta.env.PROD ? '' : 'http://localhost:4000');
+
+if (apiMisconfigured) {
+  console.error(
+    'VITE_API_URL was not set when this build was made. Rebuild with VITE_API_URL pointing at the API.'
+  );
+}
 
 /**
  * One fetch wrapper for the whole app. Unwraps { data } and turns

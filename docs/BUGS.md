@@ -128,3 +128,61 @@ about the code it names — the first question is whether the test measured what
 it claims to measure. A fixed port is a shared global: it makes a test depend
 on what else happens to be running, which is exactly the hidden coupling the
 rest of this project avoids by giving every test its own database.
+
+---
+
+## Bug 7 — replay reset the attempt count while the attempt rows stayed
+
+**Found:** 16 December 2026, by `npm run verify` scenario 9.
+
+**Symptom.** After replaying a failed event the verifier reported
+`before=1 after=1 status=delivered rows=2`: the event claimed one attempt while
+two attempt records existed for it.
+
+**Cause.** `replayEvent` set `attemptCount = 0` so the event could be retried
+again, but the `Attempt` rows were deliberately kept to preserve history. The
+two then disagreed. Worse, attempt *numbering* restarted, so two different
+attempts both called themselves number 1 — which also gave the timeline two
+React children with the same key.
+
+**Fix.** `attemptCount` is now the lifetime total and never decreases. A new
+`replayOffset` field records the count at the moment of replay, and the retry
+cap is measured from there:
+
+```js
+const attemptInRound = attemptNumber - (event.replayOffset ?? 0);
+```
+
+Without the offset a replayed event would sit at its cap and fail on its first
+new attempt. Two tests cover both halves: that the count equals the number of
+stored rows with no repeated numbers, and that a replayed event gets a fresh
+allowance.
+
+**What it teaches.** A derived field and the records it describes are two
+copies of one fact, and any write that updates only one of them will eventually
+make the system contradict itself. The interface would have shown "1 attempt"
+beside a list of two — the kind of small inconsistency that destroys trust in
+every other number on the screen.
+
+---
+
+## Bug 8 — a four-second sleep made a verification flaky
+
+**Found:** 16 December 2026, running the full gate twice and getting 10/10 then
+9/10 from unchanged code.
+
+**Symptom.** Scenario 2 (*offline, then recovers*) failed intermittently with
+`whileOffline=5 final=failed`.
+
+**Cause.** The script slept a fixed four seconds with the receiver offline
+before restoring it. With a 400 ms base backoff, all five attempts could be
+spent inside that window, so the event was already permanently failed when the
+receiver came back. The system was behaving correctly; the test was racing it.
+
+**Fix.** Poll until a real failed attempt is recorded, then restore the
+receiver immediately. Three consecutive runs reported 10/10.
+
+**What it teaches.** `sleep` in a test is an assumption about timing written in
+a way that never gets checked. Waiting for the condition you actually care
+about costs one loop and removes the race. An intermittent failure is also
+worse than a consistent one: it trains you to re-run until it passes.

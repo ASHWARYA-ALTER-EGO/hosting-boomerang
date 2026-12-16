@@ -189,11 +189,29 @@ Client (`client/.env`): `VITE_API_URL` — read at **build** time, not runtime.
 | `cd server && npm run dev:memory` | The same, with a temporary database |
 | `cd server && npm test` | 37 tests against a real in-memory MongoDB |
 | `cd server && npm run smoke` | Boots the real server and drives it over HTTP |
+| `cd server && npm run verify` | The ten scenarios an evaluator is expected to try |
+| `cd server && npm run preflight` | Production checks: CORS, headers, restart recovery |
 | `cd client && npm run dev` | Vite dev server |
 | `cd client && npm test` | 12 tests for the map-building function |
 | `cd client && npm run build` | Production build into `dist/` |
 
 ---
+
+## The interface
+
+Five sections, in a left rail:
+
+- **Overview** — the claim, the live figures, and the duplicate explainer.
+- **Event Explorer** — one event's journey, its attempts, and what it cost.
+- **Simulation Lab** — receiver modes, the protection switch, sending and storms.
+- **Proof run** — four scenarios executed against the backend, with a report.
+- **Settings** — which API the client is talking to, and the current mode.
+
+Routing is by URL hash, hand written rather than taken from a library. It needs
+no dependency, and because a hash is never sent to the server, refreshing or
+deep linking works on any static host without rewrite rules.
+
+A full walkthrough for an evaluator is in [docs/DEMO.md](docs/DEMO.md).
 
 ## Try it yourself
 
@@ -216,8 +234,8 @@ backoff and recovery; **Rejects** to confirm a 4xx is never retried;
 
 ## Testing
 
-**37 server tests, 12 client tests, 5/5 end-to-end smoke checks**, with lint
-clean on both halves. Full breakdown, including what is *not* covered, in
+**39 server tests, 12 client tests, 5/5 smoke checks, 10/10 demo scenarios and
+7/7 production preflight checks**, with lint clean on both halves. Full breakdown, including what is *not* covered, in
 [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 Server tests run against a real MongoDB via `mongodb-memory-server`, so unique
@@ -241,6 +259,13 @@ Stated plainly, because an unstated limitation is a defect.
   a poll fails.
 - **Ordering is not guaranteed.** Events are delivered independently; a retried
   event can arrive after a later one.
+- **An offline event gives up after 5 attempts.** That is deliberate, but during
+  a demo it means leaving the receiver offline for about half a minute marks the
+  event failed. Replay recovers it, keeping the original failures on the record.
+- **`VITE_API_URL` is read when the client is built**, not when it is served.
+  Changing it on the host after a build has no effect; the site must be rebuilt.
+  A build made without it says so on screen rather than quietly calling
+  localhost.
 
 ---
 
@@ -249,8 +274,9 @@ Stated plainly, because an unstated limitation is a defect.
 - [docs/DECISIONS.md](docs/DECISIONS.md) — every significant decision, the
   alternatives rejected, and the cost of being wrong
 - [docs/TEST_REPORT.md](docs/TEST_REPORT.md) — real output, and coverage gaps
-- [docs/BUGS.md](docs/BUGS.md) — six real bugs, including two caused by my own
-  tooling and one failing test that was not about the code
+- [docs/DEMO.md](docs/DEMO.md) — a walkthrough an evaluator can follow unaided
+- [docs/BUGS.md](docs/BUGS.md) — eight real bugs, including two caused by my own
+  tooling, one failing test that was not about the code, and one flaky test
 - [docs/CODE0_LOG.md](docs/CODE0_LOG.md) — how AI was used, and where it was wrong
 - [design/](design/) — the design system and reference-image prompts
 

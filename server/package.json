@@ -15,7 +15,8 @@
     "format": "prettier --write \"**/*.{js,json,md}\"",
     "smoke": "node scripts/smoke.js",
     "dev:memory": "node scripts/dev-db.js",
-    "verify": "node scripts/verify-scenarios.js"
+    "verify": "node scripts/verify-scenarios.js",
+    "preflight": "node scripts/preflight.js"
   },
   "license": "MIT",
   "dependencies": {

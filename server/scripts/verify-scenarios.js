@@ -92,9 +92,20 @@ async function main() {
   const e2 = id('offline');
   await set({ receiverMode: 'offline', protection: true });
   await send(e2);
-  await sleep(4000);
-  const during = (await api(`/api/events/${e2}`)).body.data.event;
-  const retried = during.attemptCount >= 1 && during.status !== 'delivered';
+
+  // Wait for a real failed attempt, then restore the receiver immediately.
+  // A fixed sleep raced the retry cap: with a short backoff all five attempts
+  // can be spent inside the wait, leaving the event permanently failed before
+  // the receiver is restored. That is correct behaviour, but it is not the
+  // scenario being tested here.
+  let during = null;
+  for (let i = 0; i < 60; i += 1) {
+    during = (await api(`/api/events/${e2}`)).body.data.event;
+    if (during.attemptCount >= 1 && during.status === 'pending') break;
+    if (during.status === 'failed') break;
+    await sleep(150);
+  }
+  const retried = during.attemptCount >= 1 && during.status === 'pending';
   await set({ receiverMode: 'healthy' });
   event = await settle(e2);
   book = await ledger();

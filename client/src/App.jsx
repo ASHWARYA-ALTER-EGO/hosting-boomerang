@@ -6,6 +6,7 @@ import { listEvents, getEvent } from './api/events.js';
 import { getSettings } from './api/settings.js';
 import { getLedger } from './api/ledger.js';
 import { getHealth } from './api/health.js';
+import { apiMisconfigured } from './api/client.js';
 
 import TopBar from './components/TopBar.jsx';
 import Sidebar from './components/Sidebar.jsx';
@@ -66,7 +67,18 @@ export default function App() {
         />
 
         <main className="min-w-0 flex-1">
-          {disconnected && (
+          {apiMisconfigured && (
+            <p
+              role="alert"
+              className="m-5 mb-0 border-l-4 px-3 py-2 text-[14px]"
+              style={{ borderColor: BAD, background: '#fdeceb', color: BAD }}
+            >
+              This build has no API address. It was built without VITE_API_URL, which is read when
+              the site is built, not when it is served. Rebuild with that variable set.
+            </p>
+          )}
+
+          {disconnected && !apiMisconfigured && (
             <p
               role="alert"
               className="m-5 mb-0 border-l-4 px-3 py-2 text-[14px]"
