@@ -213,6 +213,44 @@ deep linking works on any static host without rewrite rules.
 
 A full walkthrough for an evaluator is in [docs/DEMO.md](docs/DEMO.md).
 
+## Screenshots
+
+Every figure in these images was produced by the running application against a
+real MongoDB. Nothing is mocked up or drawn.
+
+**The claim.** A retry costs nothing; a second charge costs a customer. The two
+panels differ only in whether the receiver checks the event id.
+
+![Overview](docs/screenshots/01-overview.jpg)
+
+**Four scenarios a reviewer can run from the page itself.** Each states what it
+expects before it runs, then clears the ledger, configures the receiver, sends a
+real payment and reports what was actually stored.
+
+![Guided demo](docs/screenshots/05-guided-demo.jpg)
+
+**One event's journey.** The reply to the first delivery was lost, so the event
+was retried. The map shows the detour, and the attempt history shows attempt 1
+failing with no reply and attempt 2 returning HTTP 200. The receiver recognised
+the id, so the payment was charged once.
+
+![Event Explorer](docs/screenshots/02-event-explorer.jpg)
+
+**Breaking it on purpose.** Receiver modes, the duplicate-protection switch, and
+concurrency storms that fire 50 identical sends or 50 concurrent deliveries.
+
+![Simulation Lab](docs/screenshots/03-simulation-lab.jpg)
+
+**The evidence.** Four scenarios run end to end against the real backend, with
+expected and actual money compared per scenario and a downloadable report.
+
+![Proof run](docs/screenshots/04-proof-run.jpg)
+
+**At 390px.** This capture shows the unprotected case: ₹1,500 expected against
+₹2,000 charged, and one duplicate, in red.
+
+<img src="docs/screenshots/06-mobile.jpg" alt="Mobile view" width="330" />
+
 ## Try it yourself
 
 The scenario worth seeing takes about thirty seconds:

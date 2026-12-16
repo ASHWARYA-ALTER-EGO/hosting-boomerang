@@ -1,5 +1,7 @@
 const OK = '#187a45';
 const BAD = '#c62828';
+const RULE = '#d8dad5';
+const SLATE = '#75818a';
 
 /**
  * The headline states the outcome as a sentence, because that is the thing a
@@ -41,9 +43,16 @@ export default function JourneyHeader({ event, ledgerRow, retries = 0 }) {
     tone === 'ok' ? '#e8f5ec' : tone === 'bad' ? '#fdeceb' : 'transparent';
   const highlightInk = tone === 'ok' ? OK : tone === 'bad' ? BAD : '#182a36';
 
-  const meta = [
+  // Two groups, deliberately separated. The first describes this one event;
+  // the second is the running total for every event of its type. They were
+  // once a single row of identical cells, which made a headline about a ₹500
+  // delivery sit beside a ₹2,000 total and read as a contradiction.
+  const identity = [
     { label: 'Event ID', value: event?.eventId ?? '—', mono: true, truncate: true },
     { label: 'Order ID', value: event?.payload?.orderId ?? '—', mono: true },
+  ];
+
+  const totals = [
     {
       label: 'Expected',
       value: ledgerRow?.expectedLabel?.replace(/ (charged|shipped|sent)$/, '') ?? '—',
@@ -63,6 +72,21 @@ export default function JourneyHeader({ event, ledgerRow, retries = 0 }) {
     },
   ];
 
+  const cell = (item) => (
+    <div key={item.label} className="min-w-[88px]">
+      <dt className="eyebrow m-0">{item.label}</dt>
+      <dd
+        className={`m-0 mt-1 text-[19px] font-semibold ${item.mono ? 'figure' : ''} ${
+          item.truncate ? 'max-w-[170px] truncate' : ''
+        }`}
+        style={{ color: item.alarm ? BAD : '#182a36' }}
+        title={String(item.value)}
+      >
+        {item.value}
+      </dd>
+    </div>
+  );
+
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-5">
       <h1 className="display m-0 max-w-[20ch] text-[40px] md:text-[52px]">
@@ -77,22 +101,16 @@ export default function JourneyHeader({ event, ledgerRow, retries = 0 }) {
         )}
       </h1>
 
-      <dl className="m-0 flex flex-wrap gap-x-8 gap-y-3">
-        {meta.map((cell) => (
-          <div key={cell.label} className="min-w-[88px]">
-            <dt className="eyebrow m-0">{cell.label}</dt>
-            <dd
-              className={`m-0 mt-1 text-[19px] font-semibold ${cell.mono ? 'figure' : ''} ${
-                cell.truncate ? 'max-w-[170px] truncate' : ''
-              }`}
-              style={{ color: cell.alarm ? BAD : '#182a36' }}
-              title={String(cell.value)}
-            >
-              {cell.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div className="flex flex-wrap items-start gap-x-7 gap-y-5">
+        <dl className="m-0 flex flex-wrap gap-x-8 gap-y-3">{identity.map(cell)}</dl>
+
+        <div className="pl-7" style={{ borderLeft: `1px solid ${RULE}` }}>
+          <p className="eyebrow m-0 mb-2" style={{ color: SLATE }}>
+            Every {event?.type ?? 'event'} so far
+          </p>
+          <dl className="m-0 flex flex-wrap gap-x-8 gap-y-3">{totals.map(cell)}</dl>
+        </div>
+      </div>
     </div>
   );
 }
