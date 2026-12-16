@@ -1,4 +1,5 @@
 import DuplicateExplainer from '../components/DuplicateExplainer.jsx';
+import GuidedDemo from '../components/GuidedDemo.jsx';
 import { INK, SLATE, RULE, TEAL, OK, BAD, PAPER } from '../theme.js';
 
 const rupees = (paise) => `₹${((paise ?? 0) / 100).toLocaleString('en-IN')}`;
@@ -28,7 +29,7 @@ function Stat({ label, value, tone, note }) {
  *
  * The two panels are the argument. Everything else on this page supports them.
  */
-export default function Overview({ ledger, events, onNavigate }) {
+export default function Overview({ ledger, events, onNavigate, onChanged }) {
   const payments = ledger?.find((row) => row.type === 'payment.completed');
   const total = events?.length ?? 0;
   const delivered = (events ?? []).filter((e) => e.status === 'delivered').length;
@@ -110,6 +111,10 @@ export default function Overview({ ledger, events, onNavigate }) {
           tone={duplicates ? BAD : OK}
           note={duplicates ? 'someone paid twice' : 'none so far'}
         />
+      </div>
+
+      <div className="rule-heavy mt-12 pt-7">
+        <GuidedDemo onChanged={onChanged} />
       </div>
 
       <div className="mt-12">

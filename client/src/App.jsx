@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 
 import { usePolling } from './hooks/usePolling.js';
 import { useHashRoute } from './hooks/useHashRoute.js';
+import { useCollapsed } from './hooks/useCollapsed.js';
 import { listEvents, getEvent } from './api/events.js';
 import { getSettings } from './api/settings.js';
 import { getLedger } from './api/ledger.js';
@@ -19,6 +20,7 @@ import { BAD, RULE } from './theme.js';
 
 export default function App() {
   const [route, navigate] = useHashRoute();
+  const [collapsed, toggleCollapsed] = useCollapsed();
   const [selectedId, setSelectedId] = useState(null);
 
   // One poll a second for each slice. Every page reads from these, so the
@@ -64,6 +66,8 @@ export default function App() {
           onNavigate={navigate}
           connected={!disconnected}
           loading={connecting}
+          collapsed={collapsed}
+          onToggle={toggleCollapsed}
         />
 
         <main className="min-w-0 flex-1">
@@ -95,7 +99,12 @@ export default function App() {
           )}
 
           {route === 'overview' && (
-            <Overview ledger={ledger.data?.ledger} events={list} onNavigate={navigate} />
+            <Overview
+              ledger={ledger.data?.ledger}
+              events={list}
+              onNavigate={navigate}
+              onChanged={refreshAll}
+            />
           )}
 
           {route === 'explorer' && (

@@ -172,3 +172,57 @@ body::before {
 .lift:hover {
   transform: translateY(-1px);
 }
+
+
+/* ---- The mark ----------------------------------------------------------
+   One rotation on hover: thrown, and back where it started. The transform
+   origin sits slightly off centre so it wheels rather than pivots. */
+.boomerang-mark {
+  transform-origin: 54% 52%;
+  transition: transform 700ms cubic-bezier(0.34, 1.2, 0.4, 1);
+}
+
+header:hover .boomerang-mark,
+.boomerang-mark:hover {
+  transform: rotate(360deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boomerang-mark {
+    transition: none;
+  }
+
+  header:hover .boomerang-mark,
+  .boomerang-mark:hover {
+    transform: none;
+  }
+}
+
+
+/* ---- The navigation rail -----------------------------------------------
+   Width is animated on one element. The main column is a flex sibling with
+   min-width 0, so it reflows against the same curve without its own rule and
+   without the two drifting out of step. On a phone the rail is a full width
+   strip and collapsing does not apply. */
+@media (min-width: 768px) {
+  nav[data-collapsed] {
+    transition: width 280ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  /* Both widths are stated outright rather than through a custom property set
+     inline. Driving the width with a variable made the recalculation land a
+     render late, so the rail animated to the previous state on every click. */
+  nav[data-collapsed='false'] {
+    width: 240px;
+  }
+
+  nav[data-collapsed='true'] {
+    width: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  nav[data-collapsed] {
+    transition: none;
+  }
+}

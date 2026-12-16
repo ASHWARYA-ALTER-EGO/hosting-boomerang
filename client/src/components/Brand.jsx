@@ -32,22 +32,59 @@ export function Wordmark() {
 }
 
 /**
- * The mark used in the header: two linked loops drawn as one continuous
- * stroke. It reads as a boomerang returning on itself, which is the product in
- * one glyph, and it stays legible down to 16px because it is a single path at
- * an even weight.
+ * The mark: a boomerang mid-flight, with the arc it travelled behind it.
+ *
+ * The shape is a quarter annulus — two concentric arcs sharing a centre, 20
+ * units out and 12.5 units in. That is what gives it two arms of equal length
+ * meeting at an elbow. An earlier attempt drew it as one freehand curve and it
+ * read as a shark fin, because a boomerang is defined by the notch between the
+ * arms, not by its outline.
+ *
+ * It spins once on hover, and holds still for anyone who asked the system for
+ * reduced motion.
  */
-export function Mark({ size = 30, light = false }) {
+export function Mark({ size = 30, light = false, spin = true }) {
+  const tint = light ? '#faf9f5' : TEAL;
+
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <path
-        d="M11.6 9.2c3.1 0 5 2.2 5.6 4.6.7 2.8 2.6 5.4 5.9 5.4 2.6 0 4.4-1.9 4.4-4.4s-1.8-4.4-4.4-4.4c-3.3 0-5.2 2.6-5.9 5.4-.6 2.4-2.5 4.6-5.6 4.6-2.6 0-4.5-1.9-4.5-4.4s1.9-4.8 4.5-4.8z"
-        fill="none"
-        stroke={light ? '#faf9f5' : TEAL}
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      aria-hidden="true"
+      className={spin ? 'boomerang-mark' : undefined}
+    >
+      {/* The flight path, trailing the throw. */}
+      <g opacity="0.33">
+        <path
+          d="M7.5 27.2a13.5 13.5 0 0 0 12.2 1.6"
+          fill="none"
+          stroke={tint}
+          strokeWidth="1.9"
+          strokeLinecap="round"
+        />
+        <path
+          d="M3.4 22.6a17 17 0 0 0 2.1 3.6"
+          fill="none"
+          stroke={tint}
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          opacity="0.55"
+        />
+      </g>
+
+      {/* The boomerang: outer arc out, inner arc back, rotated off the axis so
+          it reads as thrown rather than as a corner bracket. */}
+      <g transform="rotate(-18 16 16)">
+        <path
+          d="M5.4 26.6A20.6 20.6 0 0 1 26 6l0 6.6A14 14 0 0 0 12 26.6Z"
+          fill={tint}
+          stroke={tint}
+          strokeWidth="2.6"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+      </g>
     </svg>
   );
 }
