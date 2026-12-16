@@ -11,6 +11,7 @@ import Ledger from './components/Ledger.jsx';
 import EventList from './components/EventList.jsx';
 import EventDetail from './components/EventDetail.jsx';
 import Scenarios from './components/Scenarios.jsx';
+import TransitMap from './components/TransitMap.jsx';
 import DemoTools from './components/DemoTools.jsx';
 
 export default function App() {
@@ -50,6 +51,15 @@ export default function App() {
           Connection lost. Showing the last data received, nothing is being updated.
         </p>
       )}
+
+      <div className="mt-4 border-b pb-4">
+        <TransitMap
+          event={selected.data?.event}
+          attempts={selected.data?.event?.attempts ?? []}
+          settings={settings.data?.settings ?? {}}
+          stale={disconnected}
+        />
+      </div>
 
       <div className="mt-4 grid gap-6 md:grid-cols-2">
         <SendEvent onSent={refreshAll} />
