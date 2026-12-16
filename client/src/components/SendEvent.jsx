@@ -125,7 +125,7 @@ export default function SendEvent({ onSent }) {
         type="submit"
         disabled={busy}
         className="lift mt-4 min-h-11 w-full rounded-[6px] px-4 text-[15px] font-semibold disabled:opacity-50"
-        style={{ background: '#182a36', color: '#faf9f5' }}
+        style={{ background: '#182a36', color: '#fbfcfb' }}
       >
         {busy ? 'Sending…' : 'Send event'}
       </button>

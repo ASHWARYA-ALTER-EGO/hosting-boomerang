@@ -13,8 +13,8 @@ const STEP = 52;
 function Chevron({ collapsed }) {
   return (
     <svg
-      width="16"
-      height="16"
+      width="17"
+      height="17"
       viewBox="0 0 24 24"
       fill="none"
       stroke={SLATE}
@@ -53,6 +53,16 @@ export default function Sidebar({ route, onNavigate, connected, loading, collaps
       style={{ borderColor: RULE }}
       data-collapsed={collapsed ? 'true' : 'false'}
     >
+      <button
+        onClick={onToggle}
+        aria-expanded={!collapsed}
+        aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
+        title={collapsed ? 'Expand' : 'Collapse'}
+        className="absolute right-2 top-2 hidden h-8 w-8 items-center justify-center rounded-[6px] hover:bg-black/[0.055] md:flex"
+      >
+        <Chevron collapsed={collapsed} />
+      </button>
+
       <span
         aria-hidden
         className="absolute hidden md:block"
@@ -150,23 +160,6 @@ export default function Sidebar({ route, onNavigate, connected, loading, collaps
           </div>
         </div>
 
-        <button
-          onClick={onToggle}
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
-          className="mt-4 flex h-11 w-full items-center gap-2 pl-[30px] text-[13px] font-semibold hover:bg-black/[0.03]"
-          style={{ color: SLATE }}
-        >
-          <Chevron collapsed={collapsed} />
-          <span
-            style={{
-              opacity: collapsed ? 0 : 1,
-              transition: collapsed ? 'opacity 110ms ease' : 'opacity 240ms ease 110ms',
-            }}
-          >
-            Collapse
-          </span>
-        </button>
       </div>
     </nav>
   );

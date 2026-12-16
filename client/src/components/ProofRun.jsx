@@ -75,7 +75,7 @@ export default function ProofRun({ onFinished }) {
           onClick={start}
           disabled={busy}
           className="lift min-h-11 shrink-0 rounded-[6px] px-6 text-[15px] font-semibold disabled:opacity-50"
-          style={{ background: '#182a36', color: '#faf9f5' }}
+          style={{ background: '#182a36', color: '#fbfcfb' }}
         >
           {busy ? 'Running…' : 'Run proof'}
         </button>

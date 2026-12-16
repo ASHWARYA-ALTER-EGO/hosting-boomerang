@@ -53,7 +53,7 @@ function ReceiverNode({ x, y, status }) {
       </g>
     );
   }
-  return <circle cx={x} cy={y} r="15" fill="#faf9f5" stroke={INK} strokeWidth="4.5" />;
+  return <circle cx={x} cy={y} r="15" fill="#fbfcfb" stroke={INK} strokeWidth="4.5" />;
 }
 
 export default function TransitMap({ event, attempts = [], settings = {}, stale = false }) {
@@ -157,7 +157,7 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
           cx={layout.sender.x}
           cy={layout.sender.y}
           r="15"
-          fill="#faf9f5"
+          fill="#fbfcfb"
           stroke={INK}
           strokeWidth="4.5"
         />
@@ -189,7 +189,7 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
           width={layout.relay.width}
           height={layout.relay.height}
           rx={layout.relay.height / 2}
-          fill="#faf9f5"
+          fill="#fbfcfb"
           stroke={INK}
           strokeWidth="3"
         />
@@ -235,7 +235,7 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
                 y={layout.junction.y - 18}
                 width="14"
                 height="36"
-                fill="#faf9f5"
+                fill="#fbfcfb"
                 stroke={INK}
                 strokeWidth="2"
               />
@@ -287,7 +287,7 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
               cx={stop.x}
               cy={stop.y}
               r="11"
-              fill="#faf9f5"
+              fill="#fbfcfb"
               stroke={INK}
               strokeWidth="2.5"
             />
@@ -352,7 +352,7 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
               width="32"
               height="24"
               rx="2"
-              fill="#faf9f5"
+              fill="#fbfcfb"
               stroke={RULE}
               strokeWidth="2"
             />

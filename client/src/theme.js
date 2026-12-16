@@ -4,7 +4,7 @@
  * such as inline SVG attributes.
  */
 export const INK = '#182a36';
-export const PAPER = '#faf9f5';
+export const PAPER = '#fbfcfb';
 export const TEAL = '#087f78';
 export const SLATE = '#75818a';
 export const OK = '#187a45';

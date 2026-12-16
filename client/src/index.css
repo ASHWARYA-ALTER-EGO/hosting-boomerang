@@ -6,7 +6,11 @@
  */
 @theme {
   --color-ink: #182a36;
-  --color-paper: #faf9f5;
+
+  /* A pastel eucalyptus, cool enough to sit under the teal without competing
+     with it. Panels and station fills stay near white so they lift off it. */
+  --color-paper: #eef3f0;
+  --color-surface: #fbfcfb;
   --color-route: #087f78;
   --color-rule: #75818a;
   --color-hair: #d8dad5;
@@ -17,31 +21,36 @@
   --color-bad-wash: #fdeceb;
   --color-route-wash: #e6f2f1;
 
-  --font-sans: 'Barlow Semi Condensed', system-ui, sans-serif;
+  --font-sans: 'Satoshi', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   /* Three faces, three jobs, never mixed up:
-     serif  — page titles and hero figures, for editorial authority
-     sans   — interface, labels, navigation, signage
-     mono   — anything a machine produced: ids, amounts, codes, timings */
-  --font-display: 'Instrument Serif', Georgia, serif;
+     display — page titles and hero figures, Satoshi at its heaviest
+     sans    — interface, labels, navigation
+     mono    — anything a machine produced: ids, amounts, codes, timings
+
+     One family carrying display and interface, separated by weight rather
+     than by a second typeface. Satoshi runs 300 to 900, so the contrast
+     between a page title and its body text is five steps of the same voice
+     instead of two voices arguing. */
+  --font-display: 'Satoshi', system-ui, sans-serif;
 }
 
 /* ---- Type scale ------------------------------------------------------- */
 
-/* A page title. Large, serif, tight, and never more than one per screen. */
+/* A page title. Heavy, tight, and never more than one per screen. */
 .display {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 0.95;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 0.96;
 }
 
 /* The small uppercase labels that name a section or a column. */
 .eyebrow {
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--color-rule);
 }
@@ -59,7 +68,10 @@ html {
 
 body {
   font-family: var(--font-sans);
+  font-weight: 400;
   color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   margin: 0;
 }
 
@@ -131,17 +143,19 @@ button:not(:disabled):active {
 
 
 /* ---- Paper -------------------------------------------------------------
-   A faint grain, so the background reads as stock rather than as #FAF9F5.
-   It is one inline SVG, costs no request, and sits under everything at an
-   opacity low enough that it is felt rather than seen. */
+   A dot grid rather than noise. Dots at a steady 26px give the page an
+   underlying measure, the way graph paper does, and they are set low enough
+   in contrast to be felt rather than counted. Fixed, so the grid stays put
+   while the content scrolls over it. */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.4;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  background-image: radial-gradient(circle at center, rgba(24, 42, 54, 0.13) 1.3px, transparent 1.4px);
+  background-size: 26px 26px;
+  background-position: 0 0;
 }
 
 #root {

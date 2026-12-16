@@ -3,11 +3,11 @@ const TEAL = '#087f78';
 /** The mark: a tram, because every event here travels a route. */
 export function Logo({ size = 44, plain = false }) {
   const tram = (
-    <g stroke={plain ? TEAL : '#faf9f5'} strokeWidth="2.4" fill="none" strokeLinecap="round">
+    <g stroke={plain ? TEAL : '#fbfcfb'} strokeWidth="2.4" fill="none" strokeLinecap="round">
       <rect x="13" y="10" width="18" height="21" rx="5" />
       <line x1="13" y1="19" x2="31" y2="19" />
-      <circle cx="18" cy="25" r="1.6" fill={plain ? TEAL : '#faf9f5'} stroke="none" />
-      <circle cx="26" cy="25" r="1.6" fill={plain ? TEAL : '#faf9f5'} stroke="none" />
+      <circle cx="18" cy="25" r="1.6" fill={plain ? TEAL : '#fbfcfb'} stroke="none" />
+      <circle cx="26" cy="25" r="1.6" fill={plain ? TEAL : '#fbfcfb'} stroke="none" />
       <line x1="16" y1="31" x2="13" y2="35" />
       <line x1="28" y1="31" x2="31" y2="35" />
       <line x1="22" y1="5" x2="22" y2="10" />
@@ -44,7 +44,7 @@ export function Wordmark() {
  * reduced motion.
  */
 export function Mark({ size = 30, light = false, spin = true }) {
-  const tint = light ? '#faf9f5' : TEAL;
+  const tint = light ? '#fbfcfb' : TEAL;
 
   return (
     <svg

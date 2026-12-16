@@ -42,7 +42,7 @@ export default function Controls({ settings, onChange }) {
                   className="min-h-11 rounded-full px-3 text-[14px] font-medium"
                   style={{
                     background: active ? '#087f78' : 'transparent',
-                    color: active ? '#faf9f5' : '#182a36',
+                    color: active ? '#fbfcfb' : '#182a36',
                   }}
                 >
                   {label}
