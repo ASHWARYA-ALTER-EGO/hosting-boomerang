@@ -1,1 +1,50 @@
 @import 'tailwindcss';
+
+/**
+ * Design tokens. Red and green are reserved for failure and success only,
+ * and never used decoratively.
+ */
+@theme {
+  --color-ink: #0b1f2a;
+  --color-paper: #faf9f5;
+  --color-route: #087f78;
+  --color-rule: #75818a;
+  --color-ok: #187a45;
+  --color-bad: #c62828;
+
+  --color-ok-wash: #e8f5ec;
+  --color-bad-wash: #fdeceb;
+  --color-route-wash: #e6f2f1;
+
+  --font-sans: 'Barlow Semi Condensed', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-paper);
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  margin: 0;
+}
+
+/* Ids, amounts, HTTP statuses and times are always monospace. */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus must stay visible for keyboard users. */
+:focus-visible {
+  outline: 2px solid var(--color-route);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

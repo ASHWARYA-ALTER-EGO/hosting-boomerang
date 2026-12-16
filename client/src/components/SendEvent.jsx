@@ -7,9 +7,10 @@ const TYPES = {
   'notification.requested': { recipient: 'sample@example.com', message: 'Your order shipped' },
 };
 
-function newEventId() {
-  return `evt_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-}
+const RULE = '#75818a';
+const HAIR = '#ddd9cf';
+
+const newEventId = () => `evt_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 export default function SendEvent({ onSent }) {
   const [type, setType] = useState('payment.completed');
@@ -25,8 +26,8 @@ export default function SendEvent({ onSent }) {
     setError(null);
   }
 
-  async function submit(event) {
-    event.preventDefault();
+  async function submit(formEvent) {
+    formEvent.preventDefault();
     setBusy(true);
     setError(null);
     setNotice(null);
@@ -41,27 +42,30 @@ export default function SendEvent({ onSent }) {
       setNotice(
         result.duplicate
           ? `Already stored. Duplicate count is now ${result.event.duplicateCount}.`
-          : 'Event accepted and queued for delivery.'
+          : 'Accepted and queued for delivery.'
       );
       onSent?.();
     } catch (err) {
       const detail = err.details?.issues?.map((i) => `${i.path}: ${i.message}`).join('; ');
-      setError(detail ? `${err.message} (${detail})` : err.message);
+      setError(detail ? `${err.message} — ${detail}` : err.message);
     } finally {
       setBusy(false);
     }
   }
 
-  return (
-    <form onSubmit={submit} className="space-y-3">
-      <h2 className="font-semibold">1. Send an event</h2>
+  const input = 'mono mt-1 block w-full min-h-11 border px-2 text-[14px]';
 
-      <label className="block text-sm">
+  return (
+    <form onSubmit={submit}>
+      <h2 className="m-0 text-[15px] font-semibold uppercase tracking-wide">Send an event</h2>
+
+      <label className="mt-2 block text-[14px]" style={{ color: RULE }}>
         Type
         <select
           value={type}
           onChange={(e) => changeType(e.target.value)}
-          className="mt-1 block w-full min-h-11 border border-slate-300 px-2"
+          className={input}
+          style={{ borderColor: HAIR, color: '#0b1f2a' }}
         >
           {Object.keys(TYPES).map((name) => (
             <option key={name} value={name}>
@@ -71,34 +75,35 @@ export default function SendEvent({ onSent }) {
         </select>
       </label>
 
-      <label className="block text-sm">
+      <label className="mt-2 block text-[14px]" style={{ color: RULE }}>
         Event id
-        <div className="mt-1 flex gap-2">
+        <span className="mt-1 flex gap-2">
           <input
             value={eventId}
             onChange={(e) => setEventId(e.target.value)}
-            className="block w-full min-h-11 border border-slate-300 px-2 font-mono text-xs"
+            className="mono block min-h-11 w-full border px-2 text-[13px]"
+            style={{ borderColor: HAIR, color: '#0b1f2a' }}
           />
           <button
             type="button"
             onClick={() => setEventId(newEventId())}
-            className="min-h-11 shrink-0 border border-slate-300 px-3 text-sm"
+            className="min-h-11 shrink-0 rounded-full border px-3 text-[14px]"
+            style={{ borderColor: HAIR, color: '#0b1f2a' }}
           >
-            New id
+            New
           </button>
-        </div>
-        <span className="text-xs text-slate-500">
-          Send the same id twice to see duplicate detection.
         </span>
+        <span className="mt-1 block text-[13px]">Send the same id twice to see deduplication.</span>
       </label>
 
       {Object.entries(fields).map(([key, value]) => (
-        <label key={key} className="block text-sm">
+        <label key={key} className="mt-2 block text-[14px]" style={{ color: RULE }}>
           {key}
           <input
             value={value}
             onChange={(e) => setFields({ ...fields, [key]: e.target.value })}
-            className="mt-1 block w-full min-h-11 border border-slate-300 px-2"
+            className={input}
+            style={{ borderColor: HAIR, color: '#0b1f2a' }}
           />
         </label>
       ))}
@@ -106,18 +111,26 @@ export default function SendEvent({ onSent }) {
       <button
         type="submit"
         disabled={busy}
-        className="min-h-11 w-full bg-slate-900 px-4 text-white disabled:opacity-50"
+        className="mt-3 min-h-11 w-full rounded-full px-4 font-semibold disabled:opacity-50"
+        style={{ background: '#0b1f2a', color: '#faf9f5' }}
       >
         {busy ? 'Sending…' : 'Send event'}
       </button>
 
       {error && (
-        <p role="alert" className="border-l-4 border-red-700 bg-red-50 p-2 text-sm text-red-800">
+        <p
+          role="alert"
+          className="mt-2 border-l-4 px-2 py-1 text-[14px]"
+          style={{ borderColor: '#c62828', background: '#fdeceb', color: '#c62828' }}
+        >
           Rejected: {error}
         </p>
       )}
       {notice && (
-        <p className="border-l-4 border-green-700 bg-green-50 p-2 text-sm text-green-800">
+        <p
+          className="mt-2 border-l-4 px-2 py-1 text-[14px]"
+          style={{ borderColor: '#187a45', background: '#e8f5ec', color: '#187a45' }}
+        >
           {notice}
         </p>
       )}

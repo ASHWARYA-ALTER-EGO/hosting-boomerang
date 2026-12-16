@@ -13,13 +13,13 @@ const SCENARIOS = [
 
 export default function Scenarios() {
   return (
-    <details className="border p-3">
-      <summary className="cursor-pointer font-semibold">Try these scenarios</summary>
-      <ol className="mt-2 space-y-2 text-sm">
+    <details className="border-t pt-4" style={{ borderColor: '#e6e2d9' }}>
+      <summary className="cursor-pointer text-[15px] font-semibold uppercase tracking-wide">Try these scenarios</summary>
+      <ol className="mt-3 grid gap-2 text-[14px] md:grid-cols-2">
         {SCENARIOS.map(([name, steps, expected]) => (
           <li key={name}>
             <strong>{name}.</strong> {steps}{' '}
-            <span className="text-slate-600">Expected: {expected}</span>
+            <span style={{ color: '#75818a' }}>Expected: {expected}</span>
           </li>
         ))}
       </ol>

@@ -8,8 +8,10 @@ const MODES = [
   ['reply_lost', 'Does the work, then drops the reply'],
 ];
 
+const RULE = '#75818a';
+
 export default function Controls({ settings, onChange }) {
-  if (!settings) return <p>Loading controls…</p>;
+  if (!settings) return <p style={{ color: RULE }}>Loading controls…</p>;
 
   async function update(patch) {
     await patchSettings(patch);
@@ -17,38 +19,59 @@ export default function Controls({ settings, onChange }) {
   }
 
   return (
-    <section className="space-y-3">
-      <h2 className="font-semibold">2. Choose how the receiver behaves</h2>
+    <section>
+      <h2 className="m-0 text-[15px] font-semibold uppercase tracking-wide">Receiver behaviour</h2>
 
-      <fieldset className="space-y-1">
-        <legend className="sr-only">Receiver mode</legend>
-        {MODES.map(([mode, description]) => (
-          <label key={mode} className="flex min-h-11 items-center gap-2 text-sm">
-            <input
-              type="radio"
-              name="receiverMode"
-              checked={settings.receiverMode === mode}
-              onChange={() => update({ receiverMode: mode })}
-            />
-            <span className="font-mono">{mode}</span>
-            <span className="text-slate-500">— {description}</span>
-          </label>
-        ))}
-      </fieldset>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {MODES.map(([mode, description]) => {
+          const active = settings.receiverMode === mode;
+          return (
+            <button
+              key={mode}
+              onClick={() => update({ receiverMode: mode })}
+              title={description}
+              aria-pressed={active}
+              className="mono min-h-11 rounded-full border px-3 text-[14px]"
+              style={{
+                borderColor: active ? '#0b1f2a' : '#ddd9cf',
+                background: active ? '#0b1f2a' : 'transparent',
+                color: active ? '#faf9f5' : '#0b1f2a',
+              }}
+            >
+              {mode}
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-1 text-[14px]" style={{ color: RULE }}>
+        {MODES.find(([m]) => m === settings.receiverMode)?.[1]}
+      </p>
 
-      <label className="flex min-h-11 items-center gap-2 border-t pt-3 text-sm">
-        <input
-          type="checkbox"
-          checked={settings.protection}
-          onChange={(e) => update({ protection: e.target.checked })}
-        />
+      {/* The switch is a real track switch: it changes where the next train goes. */}
+      <div className="mt-4 flex items-center gap-3 border-t pt-4" style={{ borderColor: '#e6e2d9' }}>
+        <button
+          role="switch"
+          aria-checked={settings.protection}
+          onClick={() => update({ protection: !settings.protection })}
+          className="relative h-7 w-14 shrink-0 rounded-full border transition-colors"
+          style={{
+            borderColor: settings.protection ? '#187a45' : '#ddd9cf',
+            background: settings.protection ? '#187a45' : '#f0efe9',
+          }}
+        >
+          <span
+            className="absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all"
+            style={{ left: settings.protection ? 'calc(100% - 1.375rem)' : '0.125rem' }}
+          />
+        </button>
         <span className="font-semibold">
           Duplicate protection: {settings.protection ? 'ON' : 'OFF'}
         </span>
-      </label>
-      <p className="text-xs text-slate-500">
-        On, the receiver stores a dedupe key and refuses to do the same work twice. Off, the key is
-        omitted and a retry can charge again.
+      </div>
+      <p className="mt-1 text-[14px]" style={{ color: RULE }}>
+        {settings.protection
+          ? 'The receiver stores a dedupe key and refuses the same work twice.'
+          : 'The key is omitted, so a retry can charge the customer again.'}
       </p>
     </section>
   );

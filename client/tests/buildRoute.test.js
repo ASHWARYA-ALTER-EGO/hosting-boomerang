@@ -19,6 +19,7 @@ const attempt = (number, outcome, overrides = {}) => ({
   error: null,
   durationMs: 12,
   trigger: 'auto',
+  startedAt: new Date(1_000_000 + number * 1000).toISOString(),
   ...overrides,
 });
 
@@ -30,17 +31,38 @@ test('draws no stops for an event that has never been tried', () => {
   assert.equal(route.marker.at, 'sender');
 });
 
-test('draws exactly one stop per real attempt', () => {
+test('draws a detour stop only for attempts that retried', () => {
   const route = buildRoute(
-    event({ status: 'delivered', attemptCount: 2 }),
-    [attempt(1, 'retrying', { httpStatus: 503 }), attempt(2, 'delivered', { httpStatus: 200 })],
+    event({ status: 'delivered', attemptCount: 3 }),
+    [
+      attempt(1, 'retrying', { httpStatus: 503 }),
+      attempt(2, 'retrying', { httpStatus: 503 }),
+      attempt(3, 'delivered', { httpStatus: 200 }),
+    ],
     { receiverMode: 'healthy', protection: true }
   );
 
+  // Two retries make two detour stops; the delivery is not a detour stop.
   assert.equal(route.stops.length, 2);
-  assert.equal(route.stops[0].label, 'Retrying after 503');
-  assert.equal(route.stops[1].label, 'Delivered');
+  assert.equal(route.retryCount, 2);
+  assert.equal(route.attemptCount, 3);
   assert.equal(route.marker.at, 'receiver');
+});
+
+test('measures the delay before each retry from real timestamps', () => {
+  const route = buildRoute(
+    event({ status: 'pending', attemptCount: 3 }),
+    [
+      attempt(1, 'retrying', { startedAt: new Date(0).toISOString() }),
+      attempt(2, 'retrying', { startedAt: new Date(2000).toISOString() }),
+      attempt(3, 'retrying', { startedAt: new Date(6000).toISOString() }),
+    ],
+    {}
+  );
+
+  assert.equal(route.stops[0].delaySeconds, null); // nothing came before it
+  assert.equal(route.stops[1].delaySeconds, 2);
+  assert.equal(route.stops[2].delaySeconds, 4);
 });
 
 test('shows the next attempt as a ghost stop with a countdown', () => {
@@ -55,7 +77,6 @@ test('shows the next attempt as a ghost stop with a countdown', () => {
   assert.equal(route.ghostStop.ghost, true);
   assert.equal(route.ghostStop.number, 2);
   assert.equal(route.ghostStop.secondsRemaining, 5);
-  // The ghost is never counted as a real stop.
   assert.equal(route.stops.length, 1);
 });
 
@@ -73,17 +94,13 @@ test('never reports a negative countdown once the time has passed', () => {
 
 test('closes the track to the receiver when the receiver is offline', () => {
   const route = buildRoute(event(), [], { receiverMode: 'offline', protection: true });
-  const toReceiver = route.segments.find((s) => s.id === 'boomerang-receiver');
 
-  assert.equal(toReceiver.state, 'closed');
+  assert.equal(route.track.toReceiver, 'closed');
 });
 
 test('shows a stop signal for rejects and a slow track for slow', () => {
-  const rejects = buildRoute(event(), [], { receiverMode: 'rejects' });
-  const slow = buildRoute(event(), [], { receiverMode: 'slow' });
-
-  assert.equal(rejects.segments[1].state, 'signal-stop');
-  assert.equal(slow.segments[1].state, 'slow');
+  assert.equal(buildRoute(event(), [], { receiverMode: 'rejects' }).track.toReceiver, 'signal-stop');
+  assert.equal(buildRoute(event(), [], { receiverMode: 'slow' }).track.toReceiver, 'slow');
 });
 
 test('parks a failed event in the depot and offers a replay', () => {
@@ -95,17 +112,28 @@ test('parks a failed event in the depot and offers a replay', () => {
 
   assert.equal(route.marker.at, 'depot');
   assert.equal(route.canReplay, true);
+  assert.equal(route.junction.state, 'stopped');
 });
 
 test('the gate is closed while protection is on', () => {
-  assert.equal(buildRoute(event(), [], { protection: true }).gate.open, false);
-  assert.equal(buildRoute(event(), [], { protection: false }).gate.open, true);
+  assert.equal(buildRoute(event(), [], { protection: true }).gate.closed, true);
+  assert.equal(buildRoute(event(), [], { protection: false }).gate.closed, false);
+});
+
+test('lays the map out vertically when asked', () => {
+  const route = buildRoute(event(), [], {}, { orientation: 'vertical' });
+
+  assert.equal(route.layout.sender.x, route.layout.receiver.x);
+  assert.ok(route.layout.receiver.y > route.layout.sender.y);
+  assert.equal(route.layout.viewBox, '0 0 340 640');
 });
 
 test('announcements describe only what really happened', () => {
   const delivered = event({ status: 'delivered' });
   assert.equal(
-    announce(buildRoute(delivered, [attempt(1, 'delivered')], {}), delivered, [attempt(1, 'delivered')]),
+    announce(buildRoute(delivered, [attempt(1, 'delivered')], {}), delivered, [
+      attempt(1, 'delivered'),
+    ]),
     'Event evt_1 was delivered after 1 attempt.'
   );
 
@@ -116,23 +144,6 @@ test('announcements describe only what really happened', () => {
   );
 });
 
-test('lays the map out vertically when asked', () => {
-  const route = buildRoute(
-    event({ status: 'delivered' }),
-    [attempt(1, 'delivered')],
-    {},
-    { orientation: 'vertical' }
-  );
-
-  // Vertical means the stations differ in y, not x.
-  const [sender, , receiver] = route.stations;
-  assert.equal(sender.x, receiver.x);
-  assert.ok(receiver.y > sender.y);
-  assert.equal(route.layout.viewBox, '0 0 300 620');
-});
-
 test('returns an empty route when there is no event', () => {
-  const route = buildRoute(null);
-  assert.equal(route.empty, true);
-  assert.equal(route.stops.length, 0);
+  assert.equal(buildRoute(null).empty, true);
 });

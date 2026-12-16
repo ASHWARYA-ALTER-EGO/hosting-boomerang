@@ -1,13 +1,31 @@
 import { replayEvent } from '../api/events.js';
+import StatusBadge from './StatusBadge.jsx';
 
-const OUTCOME_LABEL = {
-  delivered: '✓ delivered',
-  retrying: '↻ retrying',
-  failed: '✕ failed',
-};
+const RULE = '#75818a';
+const HAIR = '#e6e2d9';
+
+const RESULT = { delivered: 'delivered', retrying: 'retrying', failed: 'failed' };
+
+function noteFor(attempt) {
+  if (attempt.error) return attempt.error;
+  if (attempt.outcome === 'delivered') return `OK (${attempt.durationMs} ms)`;
+  if (attempt.outcome === 'retrying') return 'Scheduled retry';
+  return 'No further attempts';
+}
+
+/** Seconds waited before this attempt, measured from the previous one. */
+function delayFor(attempts, index) {
+  if (index === 0) return '–';
+  const gap = new Date(attempts[index].startedAt) - new Date(attempts[index - 1].startedAt);
+  return `${Math.max(0, Math.round(gap / 1000))}s`;
+}
 
 export default function EventDetail({ event, onChanged }) {
-  if (!event) return <p className="text-sm text-slate-500">Select an event to see its journey.</p>;
+  if (!event) {
+    return <p style={{ color: RULE }}>Select an event to inspect its attempts.</p>;
+  }
+
+  const attempts = [...(event.attempts ?? [])].sort((a, b) => a.number - b.number);
 
   async function handleReplay() {
     await replayEvent(event.eventId);
@@ -15,49 +33,77 @@ export default function EventDetail({ event, onChanged }) {
   }
 
   return (
-    <section className="space-y-3">
-      <header className="flex items-center justify-between gap-2">
-        <h3 className="font-mono text-xs">{event.eventId}</h3>
+    <section>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="mono m-0 text-xl font-semibold">{event.eventId}</h2>
         {event.status === 'failed' && (
-          <button onClick={handleReplay} className="min-h-11 border border-slate-900 px-3 text-sm">
+          <button
+            onClick={handleReplay}
+            className="min-h-11 rounded-full border px-4 font-semibold"
+            style={{ borderColor: '#0b1f2a' }}
+          >
             Replay
           </button>
         )}
       </header>
 
-      <dl className="grid grid-cols-2 gap-1 text-sm">
-        <dt className="text-slate-500">Status</dt>
-        <dd>{event.status}</dd>
-        <dt className="text-slate-500">Attempts</dt>
-        <dd>{event.attemptCount}</dd>
-        <dt className="text-slate-500">Duplicates sent</dt>
-        <dd>{event.duplicateCount}</dd>
-        {event.status === 'pending' && event.attemptCount > 0 && (
-          <>
-            <dt className="text-slate-500">Next attempt</dt>
-            <dd>{new Date(event.nextAttemptAt).toLocaleTimeString()}</dd>
-          </>
-        )}
+      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-[15px]">
+        <dt style={{ color: RULE }}>Type</dt>
+        <dd className="mono m-0">{event.type}</dd>
+        <dt style={{ color: RULE }}>Duplicates sent</dt>
+        <dd className="mono m-0">{event.duplicateCount}</dd>
+        <dt style={{ color: RULE }}>Final status</dt>
+        <dd className="m-0">
+          <StatusBadge status={event.status} size="sm" />
+        </dd>
       </dl>
 
-      <pre className="overflow-x-auto border bg-slate-50 p-2 font-mono text-xs">
+      <pre
+        className="mono mt-3 overflow-x-auto border-y p-2 text-[13px]"
+        style={{ borderColor: HAIR }}
+      >
         {JSON.stringify(event.payload, null, 2)}
       </pre>
 
-      <h4 className="font-semibold">Attempts</h4>
-      {event.attempts?.length === 0 && <p className="text-sm text-slate-500">None yet.</p>}
-      <ol className="space-y-1">
-        {event.attempts?.map((attempt) => (
-          <li key={attempt._id} className="border-l-2 border-slate-300 py-1 pl-2 text-sm">
-            <span className="font-semibold">#{attempt.number}</span>{' '}
-            {OUTCOME_LABEL[attempt.outcome] ?? attempt.outcome}{' '}
-            <span className="text-slate-500">
-              {attempt.httpStatus ?? 'no reply'} · {attempt.durationMs}ms · {attempt.trigger}
-            </span>
-            {attempt.error && <div className="text-red-700">{attempt.error}</div>}
-          </li>
-        ))}
-      </ol>
+      <h3 className="mt-4 mb-1 text-[15px] font-semibold uppercase tracking-wide">
+        Attempt history
+      </h3>
+      {attempts.length === 0 ? (
+        <p style={{ color: RULE }}>No attempt has been made yet.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-[14px]">
+            <thead>
+              <tr className="border-b text-left" style={{ borderColor: HAIR, color: RULE }}>
+                <th className="py-1 pr-3 font-medium">#</th>
+                <th className="pr-3 font-medium">Time</th>
+                <th className="pr-3 font-medium">Result</th>
+                <th className="pr-3 font-medium">HTTP</th>
+                <th className="pr-3 font-medium">Delay</th>
+                <th className="font-medium">Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {attempts.map((attempt, index) => (
+                <tr key={attempt._id} className="border-b" style={{ borderColor: HAIR }}>
+                  <td className="mono py-1.5 pr-3">{attempt.number}</td>
+                  <td className="mono pr-3">
+                    {new Date(attempt.startedAt).toLocaleTimeString('en-GB')}
+                  </td>
+                  <td className="pr-3">
+                    <StatusBadge status={RESULT[attempt.outcome] ?? 'pending'} size="sm" />
+                  </td>
+                  <td className="mono pr-3">{attempt.httpStatus ?? '–'}</td>
+                  <td className="mono pr-3">{delayFor(attempts, index)}</td>
+                  <td className="mono" style={{ color: RULE }}>
+                    {noteFor(attempt)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }
