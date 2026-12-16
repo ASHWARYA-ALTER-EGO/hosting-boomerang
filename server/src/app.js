@@ -8,6 +8,7 @@ import { eventsRouter } from './routes/events.js';
 import { settingsRouter } from './routes/settings.js';
 import { ledgerRouter } from './routes/ledger.js';
 import { createDemoRouter } from './routes/demo.js';
+import { proofRouter } from './routes/proof.js';
 import { createReceiverRouter } from './receiver/index.js';
 
 /**
@@ -37,6 +38,7 @@ export function createApp({
   app.use('/api/events', eventsRouter);
   app.use('/api/settings', settingsRouter);
   app.use('/api/ledger', ledgerRouter);
+  app.use('/api/proof', proofRouter);
   app.use(
     '/api/demo',
     createDemoRouter({

@@ -16,6 +16,7 @@ import DemoTools from './components/DemoTools.jsx';
 import TransitMap from './components/TransitMap.jsx';
 import JourneyHeader from './components/JourneyHeader.jsx';
 import DepotCard from './components/DepotCard.jsx';
+import ProofRun from './components/ProofRun.jsx';
 
 const HAIR = '#e6e2d9';
 
@@ -72,29 +73,31 @@ export default function App() {
           retries={(event?.attempts ?? []).filter((a) => a.outcome === 'retrying').length}
         />
 
-        <div className="mt-6">
+        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
           <TransitMap
             event={event}
             attempts={event?.attempts ?? []}
             settings={settings.data?.settings ?? {}}
             stale={disconnected}
           />
+          <Ledger ledger={ledger.data?.ledger} receipts={ledger.data?.receipts} />
         </div>
 
         <div className="mt-6 border-y py-4" style={{ borderColor: HAIR }}>
           <Controls settings={settings.data?.settings} onChange={refreshAll} />
         </div>
 
-        <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="mt-8 border-t pt-6" style={{ borderColor: HAIR }}>
+          <ProofRun onFinished={refreshAll} />
+        </div>
+
+        <div className="mt-8 grid gap-8 border-t pt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" style={{ borderColor: HAIR }}>
           <SendEvent onSent={refreshAll} />
-          <div className="grid gap-6">
-            <DepotCard
-              waiting={(events.data?.events ?? []).filter(
-                (e) => e.status === 'pending' && e.attemptCount > 0
-              )}
-            />
-            <Ledger ledger={ledger.data?.ledger} receipts={ledger.data?.receipts} />
-          </div>
+          <DepotCard
+            waiting={(events.data?.events ?? []).filter(
+              (e) => e.status === 'pending' && e.attemptCount > 0
+            )}
+          />
         </div>
 
         <div

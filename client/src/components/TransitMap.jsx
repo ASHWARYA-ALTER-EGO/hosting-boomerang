@@ -208,6 +208,15 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
         ) : (
           route.gate.closed && (
             <g>
+              <text
+                x={vertical ? layout.junction.x + 26 : layout.junction.x}
+                y={vertical ? layout.junction.y + 4 : layout.junction.y + 42}
+                textAnchor={vertical ? 'start' : 'middle'}
+                fontSize="11"
+                fill={RULE}
+              >
+                Receiver checks id
+              </text>
               <rect
                 x={layout.junction.x - 7}
                 y={layout.junction.y - 18}

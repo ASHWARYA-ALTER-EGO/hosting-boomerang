@@ -13,6 +13,10 @@ export default function Ledger({ ledger, receipts }) {
       <h2 className="m-0 text-[15px] font-semibold uppercase tracking-wide">
         Expected against charged
       </h2>
+      <p className="m-0 mt-1 text-[13px]" style={{ color: RULE }}>
+        A business effect is one row the <strong>receiver</strong> stored. Expected counts one per
+        unique event id; charged sums every row. Any gap is work done twice.
+      </p>
 
       <table className="mt-2 w-full border-collapse text-[15px]">
         <thead>
