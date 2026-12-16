@@ -58,7 +58,7 @@ export default function App() {
     <div className="min-h-screen">
       <TopBar connected={!disconnected} loading={connecting} />
 
-      <div className="flex flex-col md:flex-row">
+      <div className="relative flex flex-col md:flex-row">
         <Sidebar
           route={route}
           onNavigate={navigate}
@@ -117,7 +117,7 @@ export default function App() {
           )}
 
           {route === 'proof' && (
-            <div className="px-5 py-6">
+            <div className="px-5 py-8 md:px-10">
               <ProofRun onFinished={refreshAll} />
             </div>
           )}

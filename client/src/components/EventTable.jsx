@@ -36,8 +36,8 @@ export default function EventTable({ events, selectedId, onSelect }) {
         <caption className="sr-only">Events, most recent first</caption>
         <thead>
           <tr
-            className="border-b text-left text-[11.5px] font-semibold uppercase tracking-[0.08em]"
-            style={{ borderColor: RULE, color: SLATE }}
+            className="eyebrow text-left"
+            style={{ borderBottom: `2px solid ${INK}` }}
           >
             <th className="py-2 pr-3 font-semibold">Event ID</th>
             <th className="hidden pr-3 font-semibold sm:table-cell">Order ID</th>
@@ -53,7 +53,7 @@ export default function EventTable({ events, selectedId, onSelect }) {
             return (
               <tr
                 key={event.eventId}
-                className="border-b hover:bg-black/[0.025]"
+                className="lift border-b hover:bg-black/[0.03]"
                 style={{
                   borderColor: RULE,
                   background: active ? TEAL_TINT : undefined,
@@ -64,21 +64,23 @@ export default function EventTable({ events, selectedId, onSelect }) {
                   <button
                     onClick={() => onSelect(event.eventId)}
                     aria-pressed={active}
-                    className="mono inline-flex min-h-11 items-center text-left font-semibold underline-offset-2 hover:underline md:min-h-0"
+                    className="figure inline-flex min-h-11 max-w-[230px] items-center truncate text-left font-semibold underline-offset-2 hover:underline md:min-h-0"
                     style={{ color: active ? TEAL : INK }}
                   >
                     {event.eventId}
                   </button>
                 </td>
-                <td className="mono hidden pr-3 sm:table-cell">
+                <td className="figure hidden max-w-[190px] truncate pr-3 sm:table-cell">
                   <CopyId value={event.payload?.orderId ?? '—'} />
                 </td>
-                <td className="mono pr-3 text-right">{rupees(event.payload?.amountPaise)}</td>
+                <td className="figure pr-3 text-right text-[15px] font-semibold">
+                  {rupees(event.payload?.amountPaise)}
+                </td>
                 <td className="pr-3">
                   <StatusBadge status={event.status} />
                 </td>
-                <td className="mono pr-3 text-right">{event.attemptCount}</td>
-                <td className="mono hidden text-[13px] md:table-cell" style={{ color: SLATE }}>
+                <td className="figure pr-3 text-right">{event.attemptCount}</td>
+                <td className="figure hidden text-[13px] md:table-cell" style={{ color: SLATE }}>
                   {when(event.createdAt)}
                 </td>
               </tr>

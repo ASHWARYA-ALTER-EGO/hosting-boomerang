@@ -53,7 +53,7 @@ function ReceiverNode({ x, y, status }) {
       </g>
     );
   }
-  return <circle cx={x} cy={y} r="13" fill="#faf9f5" stroke={INK} strokeWidth="3" />;
+  return <circle cx={x} cy={y} r="15" fill="#faf9f5" stroke={INK} strokeWidth="4.5" />;
 }
 
 export default function TransitMap({ event, attempts = [], settings = {}, stale = false }) {
@@ -104,7 +104,8 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
           x2={vertical ? layout.relay.x : relayLeft}
           y2={vertical ? relayTop : layout.relay.y}
           stroke={ROUTE}
-          strokeWidth="5"
+          strokeWidth="10"
+          strokeLinecap="round"
         />
 
         {/* Relay to the junction, then junction to the receiver. */}
@@ -114,7 +115,8 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
           x2={layout.junction.x}
           y2={layout.junction.y}
           stroke={track.stroke}
-          strokeWidth="5"
+          strokeWidth="10"
+          strokeLinecap="round"
           strokeDasharray={track.dash ?? undefined}
         />
         <line
@@ -123,38 +125,49 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
           x2={layout.receiver.x}
           y2={layout.receiver.y}
           stroke={route.status === 'delivered' ? OK : track.stroke}
-          strokeWidth="5"
+          strokeWidth="10"
+          strokeLinecap="round"
           strokeDasharray={route.status === 'delivered' ? undefined : (track.dash ?? undefined)}
         />
         <text
           x={vertical ? layout.relay.x - 42 : (relayRight + layout.junction.x) / 2}
           y={vertical ? relayBottom + 90 : layout.relay.y - 18}
           textAnchor="middle"
-          fontSize="14"
+          fontSize="12.5"
+          fontWeight="600"
+          letterSpacing="0.1em"
           fill={track.stroke}
         >
-          {track.label}
+          {track.label.toUpperCase()}
         </text>
 
         {hasDetour && (
-          <path d={detourPath} fill="none" stroke={RULE} strokeWidth="2" strokeDasharray="7 6" />
+          <path
+            d={detourPath}
+            fill="none"
+            stroke={RULE}
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeDasharray="1 10"
+          />
         )}
 
         {/* Sender */}
         <circle
           cx={layout.sender.x}
           cy={layout.sender.y}
-          r="13"
+          r="15"
           fill="#faf9f5"
           stroke={INK}
-          strokeWidth="3"
+          strokeWidth="4.5"
         />
         <text
           x={vertical ? layout.sender.x + 26 : layout.sender.x}
           y={vertical ? layout.sender.y + 1 : layout.sender.y - 34}
           textAnchor={vertical ? 'start' : 'middle'}
-          fontSize="15"
-          fontWeight="600"
+          fontSize="16"
+          fontWeight="700"
+          letterSpacing="0.01em"
           fill={INK}
         >
           Sender

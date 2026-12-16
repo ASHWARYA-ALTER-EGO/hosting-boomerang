@@ -1,4 +1,3 @@
-const RULE = '#75818a';
 const OK = '#187a45';
 const BAD = '#c62828';
 
@@ -66,11 +65,11 @@ export default function JourneyHeader({ event, ledgerRow, retries = 0 }) {
 
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-5">
-      <h1 className="m-0 max-w-[26ch] text-[34px] font-bold leading-[1.15]">
+      <h1 className="display m-0 max-w-[20ch] text-[40px] md:text-[52px]">
         {lead}{' '}
         {emphasis && (
           <span
-            className="box-decoration-clone px-1.5"
+            className="box-decoration-clone px-2"
             style={{ background: highlight, color: highlightInk }}
           >
             {emphasis}
@@ -81,11 +80,9 @@ export default function JourneyHeader({ event, ledgerRow, retries = 0 }) {
       <dl className="m-0 flex flex-wrap gap-x-8 gap-y-3">
         {meta.map((cell) => (
           <div key={cell.label} className="min-w-[88px]">
-            <dt className="text-[12px] uppercase tracking-wider" style={{ color: RULE }}>
-              {cell.label}
-            </dt>
+            <dt className="eyebrow m-0">{cell.label}</dt>
             <dd
-              className={`m-0 mt-0.5 text-[18px] font-semibold ${cell.mono ? 'mono' : ''} ${
+              className={`m-0 mt-1 text-[19px] font-semibold ${cell.mono ? 'figure' : ''} ${
                 cell.truncate ? 'max-w-[170px] truncate' : ''
               }`}
               style={{ color: cell.alarm ? BAD : '#182a36' }}

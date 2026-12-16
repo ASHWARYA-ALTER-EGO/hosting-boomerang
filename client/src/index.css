@@ -19,6 +19,38 @@
 
   --font-sans: 'Barlow Semi Condensed', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Three faces, three jobs, never mixed up:
+     serif  — page titles and hero figures, for editorial authority
+     sans   — interface, labels, navigation, signage
+     mono   — anything a machine produced: ids, amounts, codes, timings */
+  --font-display: 'Instrument Serif', Georgia, serif;
+}
+
+/* ---- Type scale ------------------------------------------------------- */
+
+/* A page title. Large, serif, tight, and never more than one per screen. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 0.95;
+}
+
+/* The small uppercase labels that name a section or a column. */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-rule);
+}
+
+/* A figure meant to be read across a row, not inside a sentence. */
+.figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'zero' 1;
 }
 
 html {
@@ -95,4 +127,48 @@ button:not(:disabled):active {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+
+/* ---- Paper -------------------------------------------------------------
+   A faint grain, so the background reads as stock rather than as #FAF9F5.
+   It is one inline SVG, costs no request, and sits under everything at an
+   opacity low enough that it is felt rather than seen. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.4;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- Rules -------------------------------------------------------------
+   Transit signage separates with weight, not with boxes. A section break is
+   heavier than a row break, so the eye can tell them apart without reading. */
+.rule-heavy {
+  border-top: 2px solid var(--color-ink);
+}
+
+.rule-mid {
+  border-top: 1px solid var(--color-rule);
+}
+
+/* ---- Interaction -------------------------------------------------------
+   Rows lift by a hair on hover. Enough to feel alive, not enough to move the
+   text while you are reading it. */
+.lift {
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    background-color 160ms ease;
+}
+
+.lift:hover {
+  transform: translateY(-1px);
 }

@@ -89,9 +89,10 @@ export default function SimulationLab({ settings, onChanged }) {
   }
 
   return (
-    <div className="px-5 py-6">
+    <div className="px-5 py-8 md:px-10">
+      <p className="eyebrow m-0 mb-3">Controls</p>
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
-        <h1 className="m-0 text-[30px] font-bold tracking-tight" style={{ color: INK }}>
+        <h1 className="display m-0 text-[44px]" style={{ color: INK }}>
           Simulation Lab
         </h1>
         <p className="m-0 text-[15px]" style={{ color: SLATE }}>
@@ -114,7 +115,7 @@ export default function SimulationLab({ settings, onChanged }) {
         style={{ borderColor: RULE }}
       >
         <section>
-          <h2 className="m-0 text-[20px] font-bold" style={{ color: INK }}>
+          <h2 className="display m-0 text-[28px]" style={{ color: INK }}>
             Receiver mode
           </h2>
 
@@ -128,7 +129,7 @@ export default function SimulationLab({ settings, onChanged }) {
                   aria-checked={on}
                   disabled={busy === 'mode'}
                   onClick={() => change({ receiverMode: item.id }, 'mode')}
-                  className="flex min-h-11 items-center gap-2 rounded-[6px] border px-3.5 text-[14.5px] font-semibold disabled:opacity-60"
+                  className="lift flex min-h-11 items-center gap-2 rounded-[6px] border px-3.5 text-[14.5px] font-semibold disabled:opacity-60"
                   style={{
                     borderColor: on ? TEAL : RULE,
                     background: on ? TEAL : PAPER,
@@ -148,7 +149,7 @@ export default function SimulationLab({ settings, onChanged }) {
         </section>
 
         <section className="lg:border-l lg:pl-8" style={{ borderColor: RULE }}>
-          <h2 className="m-0 text-[20px] font-bold" style={{ color: INK }}>
+          <h2 className="display m-0 text-[28px]" style={{ color: INK }}>
             Duplicate protection
           </h2>
 

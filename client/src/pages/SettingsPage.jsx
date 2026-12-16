@@ -13,8 +13,8 @@ const rows = (health) => [
  */
 export default function SettingsPage({ health, settings, connected }) {
   return (
-    <div className="px-5 py-6">
-      <h1 className="m-0 text-[30px] font-bold tracking-tight" style={{ color: INK }}>
+    <div className="px-5 py-8 md:px-10">
+      <h1 className="display m-0 text-[44px]" style={{ color: INK }}>
         Settings
       </h1>
       <p className="m-0 mt-1 text-[15px]" style={{ color: SLATE }}>

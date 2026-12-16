@@ -64,7 +64,7 @@ export default function StormTools({ onChanged }) {
 
   return (
     <section>
-      <h2 className="m-0 text-[20px] font-bold" style={{ color: INK }}>
+      <h2 className="display m-0 text-[28px]" style={{ color: INK }}>
         Batch and reset
       </h2>
       <p className="m-0 mt-1 text-[13.5px]" style={{ color: SLATE }}>
@@ -77,7 +77,7 @@ export default function StormTools({ onChanged }) {
             <button
               onClick={button.run}
               disabled={busy !== null}
-              className="min-h-11 w-full rounded-[6px] border px-4 text-[14.5px] font-semibold disabled:opacity-50"
+              className="lift min-h-11 w-full rounded-[6px] border px-4 text-[14.5px] font-semibold disabled:opacity-50"
               style={{ borderColor: RULE, color: INK, background: PAPER }}
             >
               {busy === button.key ? 'Running…' : button.label}
@@ -133,7 +133,7 @@ export default function StormTools({ onChanged }) {
 
       {result && (
         <p
-          className="mono m-0 mt-3 rounded-[6px] px-3 py-2.5 text-[15px] font-semibold"
+          className="figure m-0 mt-3 rounded-[6px] px-3 py-2.5 text-[16px] font-semibold"
           style={{ background: OK_TINT, color: OK }}
           aria-live="polite"
         >

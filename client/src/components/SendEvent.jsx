@@ -70,7 +70,7 @@ export default function SendEvent({ onSent }) {
 
   return (
     <form onSubmit={submit}>
-      <h2 className="m-0 text-[15px] font-semibold uppercase tracking-wide">Send an event</h2>
+      <h2 className="display m-0 text-[28px]">Send an event</h2>
 
       <label className="mt-2 block text-[14px]" style={{ color: RULE }}>
         Type
@@ -124,7 +124,7 @@ export default function SendEvent({ onSent }) {
       <button
         type="submit"
         disabled={busy}
-        className="mt-3 min-h-11 w-full rounded-full px-4 font-semibold disabled:opacity-50"
+        className="lift mt-4 min-h-11 w-full rounded-[6px] px-4 text-[15px] font-semibold disabled:opacity-50"
         style={{ background: '#182a36', color: '#faf9f5' }}
       >
         {busy ? 'Sending…' : 'Send event'}

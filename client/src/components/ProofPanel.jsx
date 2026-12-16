@@ -25,10 +25,11 @@ export default function ProofPanel({ row }) {
 
   return (
     <section aria-label="Expected against charged">
-      <h2 className="m-0 text-[20px] font-bold" style={{ color: INK }}>
+      <p className="eyebrow m-0">Financial evidence</p>
+      <h2 className="display m-0 mt-2 text-[30px]" style={{ color: INK }}>
         Expected against charged
       </h2>
-      <p className="m-0 mt-1 text-[13.5px]" style={{ color: SLATE }}>
+      <p className="m-0 mt-2 text-[13.5px]" style={{ color: SLATE }}>
         A business effect is one row the <strong>receiver</strong> stored (e.g. a payment record).
       </p>
 
@@ -49,7 +50,7 @@ export default function ProofPanel({ row }) {
                   {line.label}
                 </dt>
                 <dd
-                  className="mono m-0 text-[15px] font-semibold"
+                  className="figure m-0 text-[17px] font-semibold"
                   style={{ color: line.bad ? BAD : INK }}
                 >
                   {line.value}

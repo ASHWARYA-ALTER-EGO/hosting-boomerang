@@ -41,44 +41,28 @@ export default function EventExplorer({
   }
 
   return (
-    <div className="px-5 py-6">
-      <p
-        className="m-0 mb-3 text-[12px] font-semibold uppercase tracking-[0.12em]"
-        style={{ color: SLATE }}
-      >
-        Event Explorer
-      </p>
+    <div className="px-5 py-8 md:px-10">
+      <p className="eyebrow m-0 mb-4">Event Explorer</p>
 
       <JourneyHeader event={event} ledgerRow={ledgerRow} retries={retries} />
 
-      <div
-        className="mt-6 grid gap-x-8 gap-y-6 border-t pt-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"
-        style={{ borderColor: RULE }}
-      >
+      {/* The map gets the full measure. Squeezed into a half column its
+          1000 unit viewBox scaled to 43%, which turned a 10px route into a
+          hairline and 16px station names into 7px. */}
+      <div className="rule-heavy mt-7 pt-7">
         <TransitMap event={event} attempts={attempts} settings={settings ?? {}} stale={stale} />
-        <div className="min-w-0 lg:border-l lg:pl-8" style={{ borderColor: RULE }}>
-          <ProofPanel row={ledgerRow} />
-        </div>
       </div>
 
-      <div
-        className="mt-8 grid gap-x-8 gap-y-8 border-t pt-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
-        style={{ borderColor: RULE }}
-      >
-        <section className="min-w-0">
-          <h2 className="m-0 text-[20px] font-bold" style={{ color: INK }}>
-            Events
-          </h2>
-          <p className="m-0 mt-1 text-[13.5px]" style={{ color: SLATE }}>
-            Latest first. Select an event to view its journey and details.
-          </p>
-          <EventTable events={events} selectedId={selectedId} onSelect={onSelect} />
-        </section>
+      <div className="rule-mid mt-8 grid gap-x-10 gap-y-8 pt-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
+          <ProofPanel row={ledgerRow} />
+        </div>
 
-        <section className="min-w-0 lg:border-l lg:pl-8" style={{ borderColor: RULE }}>
-          <h2 className="m-0 text-[20px] font-bold" style={{ color: INK }}>
+        <section className="min-w-0 lg:border-l lg:pl-10" style={{ borderColor: RULE }}>
+          <p className="eyebrow m-0">Attempt history</p>
+          <h2 className="display m-0 mt-2 text-[30px]" style={{ color: INK }}>
             Journey{' '}
-            <span className="font-normal" style={{ color: SLATE }}>
+            <span style={{ color: SLATE }}>
               ({attempts.length} {attempts.length === 1 ? 'attempt' : 'attempts'})
             </span>
           </h2>
@@ -91,6 +75,17 @@ export default function EventExplorer({
           )}
         </section>
       </div>
+
+      <section className="rule-mid mt-8 min-w-0 pt-7">
+        <p className="eyebrow m-0">Stored events</p>
+        <h2 className="display m-0 mt-2 text-[30px]" style={{ color: INK }}>
+          Events
+        </h2>
+        <p className="m-0 mt-1 text-[14px]" style={{ color: SLATE }}>
+          Latest first. Select an event to view its journey and details.
+        </p>
+        <EventTable events={events} selectedId={selectedId} onSelect={onSelect} />
+      </section>
     </div>
   );
 }
