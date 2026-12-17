@@ -1,10 +1,10 @@
-\documentclass[10.5pt,a4paper]{article}
+\documentclass[12pt,a4paper]{article}
 
 \usepackage[T1]{fontenc}
 \usepackage{tgpagella}
 \usepackage{tgheros}
 \renewcommand{\familydefault}{\sfdefault}
-\usepackage[left=2.6cm,right=2.6cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage[left=3cm,right=3cm,top=2.8cm,bottom=2.8cm]{geometry}
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage{graphicx}
@@ -22,15 +22,15 @@
 \color{ink}
 
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{7pt}
-\linespread{1.08}
+\setlength{\parskip}{10pt}
+\linespread{1.15}
 
 % headings: serif, dark, left-aligned, unnumbered
 \newcommand{\serif}{\fontfamily{qpl}\selectfont}
 \titleformat{\section}{\serif\LARGE\bfseries}{}{0pt}{}
-\titlespacing*{\section}{0pt}{18pt}{4pt}
+\titlespacing*{\section}{0pt}{26pt}{8pt}
 \titleformat{\subsection}{\serif\Large\bfseries}{}{0pt}{}
-\titlespacing*{\subsection}{0pt}{12pt}{3pt}
+\titlespacing*{\subsection}{0pt}{16pt}{5pt}
 \setcounter{secnumdepth}{0}
 
 \setlist{itemsep=2pt,topsep=3pt,leftmargin=1.2em}
@@ -57,17 +57,18 @@
 \vspace{10pt}
 {\serif\Large\itshape Failed events come back. Duplicates don't.\par}
 
-\vspace{2.2cm}
+\vspace{2cm}
 
-{\large Project report}\\
-{\large Ashwarya Pradhan}\\[3pt]
-Manipal University Jaipur\\
-Software Developer Intern assignment, Frigga Cloud Labs
+{\Large Project report}\\[4pt]
+{\Large Ashwarya Pradhan}\\[10pt]
+{\large Manipal University Jaipur}\\[3pt]
+{\large Software Developer Intern assignment, Frigga Cloud Labs}
 
-\vspace{1.4cm}
+\vspace{1.6cm}
 
-\renewcommand{\arraystretch}{1.7}
-\begin{tabular}{@{}p{4.2cm}l@{}}
+\normalsize
+\renewcommand{\arraystretch}{2}
+\begin{tabular}{@{}p{3.7cm}l@{}}
 Live app & \link{https://hosting-boomerang-production.up.railway.app}{hosting-boomerang-production.up.railway.app}\\
 GitHub repository & \link{https://github.com/pradhanashwarya2122/boomerang}{github.com/pradhanashwarya2122/boomerang}\\
 GitHub profile & \link{https://github.com/pradhanashwarya2122}{github.com/pradhanashwarya2122}\\
@@ -95,39 +96,40 @@ Every visitor gets a private endpoint without signing up, and it is deleted afte
 
 You can cancel an event in the middle of its retries or replay one that failed. The destination can be any public URL, and private addresses are refused. A built-in test receiver can be broken on purpose, with or without an ID check. A proof page runs six scenarios and counts what the receiver actually stored.
 
-\Needspace{11.5cm}
+\Needspace{13cm}
 \section{Using it}
 
 \subsection{An outage and the recovery}
 Pick \emph{Server down} on the Relay page and send five payments. They wait for their retry. Switch the receiver to \emph{Working} and they go through.
 
 \begin{center}\vspace{-4pt}
-\includegraphics[width=0.74\textwidth]{../screenshots/01-relay-outage.jpg}
+\includegraphics[width=0.8\textwidth]{../screenshots/01-relay-outage.jpg}
 \end{center}
 
-\Needspace{9.5cm}
+\Needspace{14cm}
 \subsection{The double charge}
 Pick \emph{Network drops} and untick \emph{Receiver ignores repeats}. The receiver does the work, the reply is lost, Boomerang retries, and the page says a customer was charged twice. Tick the box again and the second request is ignored.
 
 \begin{center}\vspace{-4pt}
-\includegraphics[width=0.74\textwidth]{../screenshots/02-double-charge.jpg}
+\includegraphics[width=0.8\textwidth]{../screenshots/02-double-charge.jpg}
 \end{center}
 
 \subsection{Your own server}
 Choose \emph{My own URL}, save your address and send a test event. The page shows your server's real status code and reply. From a terminal, copy the \code{curl} command on the page and post to your private endpoint.
 
-\Needspace{9.5cm}
+\Needspace{11cm}
 \subsection{The proof page}
 Six scenarios that go wrong in real life, each on a fresh receiver. The numbers the receiver recorded are shown next to the ones expected.
 
 \begin{center}\vspace{-4pt}
-\includegraphics[width=0.74\textwidth]{../screenshots/03-proof.jpg}
+\includegraphics[width=0.8\textwidth]{../screenshots/03-proof.jpg}
 \end{center}
 
 \section{Stack}
 
 MongoDB with Mongoose, Express 5, React 19 with Vite and Tailwind 4, and Node 24. JavaScript only. Zod validates requests and environment variables. Jest, Supertest and mongodb-memory-server test the server, and Node's test runner tests the client. There are no WebSockets: the page asks for updates once a second.
 
+\Needspace{12cm}
 \section{How it is built}
 
 One Node process runs the API and a worker. The worker claims a due event with a short lease, so two workers can never deliver the same one, sends the signed request and records every try. Duplicates are stopped by a unique index on hook token and event ID.
@@ -157,10 +159,10 @@ One Node process runs the API and a worker. The worker claims a due event with a
 \end{tikzpicture}
 \end{center}
 
-\Needspace{9cm}
+\Needspace{10cm}
 \subsection{API}
 
-\begin{tabularx}{\textwidth}{@{}p{6.2cm}X@{}}
+{\small\begin{tabularx}{\textwidth}{@{}p{6.6cm}X@{}}
 \toprule
 Request & Purpose\\
 \midrule
@@ -171,10 +173,11 @@ Request & Purpose\\
 \code{GET /api/hooks/:token/events/:id} & One event with every attempt\\
 \code{POST .../events/:id/cancel} & Cancel an event\\
 \code{POST .../events/:id/replay} & Replay a failed event\\
-\code{GET /api/proof}, \code{POST /api/proof/:id} & List and run the proof scenarios\\
+\code{GET /api/proof} & List the proof scenarios\\
+\code{POST /api/proof/:id} & Run one scenario\\
 \code{GET /health} & Health and database state\\
 \bottomrule
-\end{tabularx}
+\end{tabularx}}
 
 \subsection{Validation and errors}
 
@@ -188,8 +191,9 @@ There are 119 server tests in 6 suites and 17 client tests. Both linters are cle
 
 \section{Running it}
 
-The app is deployed on Railway as one service. A single Docker image builds the React client, and Express serves the page and the API from the same address:
-\link{https://hosting-boomerang-production.up.railway.app}{hosting-boomerang-production.up.railway.app}.
+The app is deployed on Railway as one service. A single Docker image builds the React client, and Express serves the page and the API from the same address.
+
+\link{https://hosting-boomerang-production.up.railway.app}{hosting-boomerang-production.up.railway.app}
 
 To run it locally you need Node 24 or newer. \code{dev:memory} starts a temporary MongoDB, so nothing else has to be installed.
 
