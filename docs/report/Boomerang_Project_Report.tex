@@ -205,7 +205,7 @@ cd ../client \&\& npm install \&\& npm run dev
 
 \section{How I used AI}
 
-I used AI tools while building this, Claude Code and the Code0 extension, and treated what they wrote as a draft to run, test and correct. Code0 guided me through the Railway deploy and helped me fix a bug where the app accepted duplicate entries. I also asked it to explain the retry logic. I checked its answer against the code, and it pointed out that the retry delay did not restart after a replay. I confirmed that, had it fix the line and add a test, ran the full suite, and checked that the test fails without the fix. The mistakes I found are in \code{docs/BUGS.md}, and the Code0 notes are in \code{docs/CODE0\_TASKS.md}.
+I used AI tools while building this, Claude Code and the Code0 extension, and treated what they wrote as a draft to run, test and correct. Code0 guided me through the Railway deploy and helped me fix a bug where the app accepted duplicate entries. I also asked it to explain the retry logic. I checked its answer against the code, and it pointed out that the retry delay did not restart after a replay. I confirmed that, had it fix the line and add a test, ran the full suite, and checked that the test fails without the fix. A later Code0 task corrected a comment and a design note that wrongly called the backoff ``full jitter''. The mistakes I found are in \code{docs/BUGS.md}, and the Code0 notes are in \code{docs/CODE0\_TASKS.md}.
 
 \section{Limits}
 

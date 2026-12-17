@@ -233,6 +233,7 @@ I built this with AI tools, Claude Code and the Code0 extension, and treated wha
 | --- | --- |
 | Explain the retry decision | Code0's walkthrough matched the code, and it noticed the backoff did not restart after a replay |
 | Fix the replay backoff | One-line fix plus a test that fails without it, committed. The server suite is now 120 tests |
+| Correct the jitter description | Code0 fixed a wrong comment and decision, with no logic changed. Committed |
 | Simplify `relayLayout.js` | I read the proposed change and declined it |
 | Railway deploy | Code0 guided the deploy and the dependencies it needed |
 | Duplicate-entries bug | Code0 helped me find and fix it |

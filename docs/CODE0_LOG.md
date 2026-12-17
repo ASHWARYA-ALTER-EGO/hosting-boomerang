@@ -34,6 +34,8 @@ Two design skills (`design-taste-frontend` and `ui-ux-pro-max`) were installed b
 
 **Explaining the retry logic, which found a bug.** I asked Code0 to explain how a failed attempt is retried. I checked the answer against `delivery.js` and `backoff.js` and it was right. It also pointed out that the backoff delay did not restart after a replay. I confirmed that in the code, then had Code0 fix it with a test. I ran the full suite, and I put the old line back myself to confirm the new test fails. This is bug 11 in [BUGS.md](BUGS.md), and the details are in [CODE0_TASKS.md](CODE0_TASKS.md).
 
+**Correcting the jitter description.** I asked Code0 to fix a comment and a decision that said "full jitter" when the code waits 50% to 100% of the delay. It fixed both and left the logic alone. I read the diff and ran the tests. Details in [CODE0_TASKS.md](CODE0_TASKS.md).
+
 **A change I declined.** Code0 offered a small refactor of `relayLayout.js`. I read it and did not accept it, so that file is unchanged.
 
 ## What was checked by running it
