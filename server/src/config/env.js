@@ -11,6 +11,13 @@ const envSchema = z.object({
   CLIENT_ORIGIN: z.string().min(1, 'CLIENT_ORIGIN is required'),
   RECEIVER_SECRET: z.string().min(8, 'RECEIVER_SECRET must be at least 8 characters'),
 
+  // Local development only: lets the relay deliver to a server on this machine.
+  // Refused in production, where it would let visitors reach private networks.
+  ALLOW_PRIVATE_DESTINATIONS: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+
   // Delivery timing. Defaults keep a fresh clone runnable without tuning.
   DELIVERY_TIMEOUT_MS: z.coerce.number().int().positive().default(3000),
   LEASE_MS: z.coerce.number().int().positive().default(10000),
@@ -33,6 +40,13 @@ function loadEnv() {
   }
 
   const env = result.data;
+
+  if (env.NODE_ENV === 'production' && env.ALLOW_PRIVATE_DESTINATIONS) {
+    console.error(
+      'Invalid environment configuration:\n  - ALLOW_PRIVATE_DESTINATIONS must not be true in production',
+    );
+    process.exit(1);
+  }
 
   // A lease shorter than the timeout would let a second worker claim an event
   // that is still being delivered, which is exactly the duplicate we prevent.

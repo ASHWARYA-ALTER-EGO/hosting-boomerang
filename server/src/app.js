@@ -11,6 +11,8 @@ import { ledgerRouter } from './routes/ledger.js';
 import { createDemoRouter } from './routes/demo.js';
 import { proofRouter } from './routes/proof.js';
 import { createReceiverRouter } from './receiver/index.js';
+import { createCatcherRouter } from './receiver/catcher.js';
+import { createHooksRouter, createIngestRouter } from './routes/hooks.js';
 
 /**
  * Builds the Express app without listening, so tests can drive it directly.
@@ -21,6 +23,9 @@ export function createApp({
   slowDelayMs = 5000,
   receiverUrl = null,
   clientDist = null,
+  // Local development only: lets the relay reach a server on the same machine.
+  allowPrivateDestinations = false,
+  hookCreateLimit = 30,
 }) {
   const app = express();
 
@@ -29,7 +34,16 @@ export function createApp({
 
   app.use(helmet());
   app.use(cors({ origin: clientOrigin }));
-  app.use(express.json({ limit: '32kb' }));
+  app.use(
+    express.json({
+      limit: '32kb',
+      // The catcher checks signatures against the exact bytes that arrived,
+      // and re-serialising the parsed body would not always match them.
+      verify: (req, res, buffer) => {
+        req.rawBody = buffer;
+      },
+    }),
+  );
 
   app.get('/health', (req, res) => {
     res.status(200).json({
@@ -49,6 +63,12 @@ export function createApp({
     }),
   );
   app.use('/receiver', createReceiverRouter({ secret: receiverSecret, slowDelayMs }));
+
+  // The relay: private endpoints, the public URL events are posted to, and the
+  // built-in destination for anyone without a server of their own.
+  app.use('/api/hooks', createHooksRouter({ allowPrivateDestinations, createLimit: hookCreateLimit }));
+  app.use('/in', createIngestRouter());
+  app.use('/catch', createCatcherRouter({ slowDelayMs }));
 
   // One-service deployment: when a built client sits beside the API, serve it
   // from the same origin. Unknown API paths still fall through to the JSON 404.

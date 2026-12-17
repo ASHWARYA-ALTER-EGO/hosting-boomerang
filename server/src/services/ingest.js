@@ -34,7 +34,7 @@ export async function ingestEvent({ eventId, type, payload }) {
 
     // Already stored. Count the repeat and hand back the original.
     const existing = await Event.findOneAndUpdate(
-      { eventId },
+      { eventId, hookToken: null },
       { $inc: { duplicateCount: 1 } },
       { returnDocument: 'after' },
     );

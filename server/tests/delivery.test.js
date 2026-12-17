@@ -276,4 +276,31 @@ describe('replay', () => {
     expect(after.status).toBe('delivered');
     expect(after.attemptCount).toBe(config.maxAttempts + 1);
   });
+
+  it('keeps retrying a replayed event while the receiver is still down', async () => {
+    // The test above replays into a healthy receiver, which succeeds on the
+    // first try whether or not the allowance was reset. Replaying into a
+    // receiver that is STILL down is the case that actually needs the offset.
+    await setMode('offline', true);
+    await seedEvent();
+    await drive();
+
+    const exhausted = await Event.findOne({ eventId: 'evt_1' });
+    expect(exhausted.status).toBe('failed');
+    expect(exhausted.attemptCount).toBe(config.maxAttempts);
+
+    await replayEvent('evt_1');
+
+    // The offset has to be stored, not just set on an in-memory document.
+    const stored = await Event.findOne({ eventId: 'evt_1' }).lean();
+    expect(stored.replayOffset).toBe(config.maxAttempts);
+
+    // One more failed attempt must leave it retrying, not failed.
+    await Event.updateMany({ status: 'pending' }, { $set: { nextAttemptAt: new Date(0) } });
+    const claimed = await claimDueEvent({ leaseMs: config.leaseMs });
+    const result = await deliverEvent({ event: claimed, receiverUrl, secret: SECRET, config });
+
+    expect(result.outcome).toBe('retrying');
+    expect(result.event.status).toBe('pending');
+  });
 });

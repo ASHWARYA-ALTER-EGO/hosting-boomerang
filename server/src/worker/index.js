@@ -1,3 +1,4 @@
+import { Event } from '../models/Event.js';
 import { claimDueEvent, deliverEvent } from '../services/delivery.js';
 
 /**
@@ -6,7 +7,7 @@ import { claimDueEvent, deliverEvent } from '../services/delivery.js';
  * Deliberately sequential: the demo is about correctness under retries, not
  * throughput, and one event at a time keeps the dashboard easy to follow.
  */
-export function createWorker({ receiverUrl, secret, config, intervalMs = 500 }) {
+export function createWorker({ receiverUrl, secret, config, resolveTarget = null, intervalMs = 500 }) {
   let timer = null;
   let running = false;
   let stopped = false;
@@ -21,7 +22,19 @@ export function createWorker({ receiverUrl, secret, config, intervalMs = 500 }) 
         const event = await claimDueEvent({ leaseMs: config.leaseMs });
         if (!event) break;
 
-        await deliverEvent({ event, receiverUrl, secret, config });
+        // Relay events say where to go through their hook; the built-in demo
+        // events have no hook and use the demo receiver.
+        const target = event.hookToken && resolveTarget ? await resolveTarget(event) : undefined;
+
+        if (event.hookToken && !target) {
+          // The hook was deleted while this event waited. Nowhere to send it.
+          await Event.updateOne(
+            { _id: event._id, leaseToken: event.leaseToken },
+            { $set: { status: 'failed', lastError: 'The endpoint no longer exists', leaseToken: null, leaseUntil: null } },
+          );
+        } else {
+          await deliverEvent({ event, receiverUrl, secret, target, config });
+        }
         if (stopped) break;
       }
     } catch (error) {

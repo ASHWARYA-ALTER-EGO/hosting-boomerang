@@ -3,7 +3,8 @@ import { Attempt } from '../models/Attempt.js';
 import { AppError } from '../middleware/errors.js';
 
 export async function listEvents({ status, page = 1, limit = 20 }) {
-  const filter = status ? { status } : {};
+  // The built-in demo only. Relay events belong to a visitor's hook.
+  const filter = status ? { hookToken: null, status } : { hookToken: null };
   const skip = (page - 1) * limit;
 
   const [events, total] = await Promise.all([
@@ -15,12 +16,12 @@ export async function listEvents({ status, page = 1, limit = 20 }) {
 }
 
 export async function getEventWithAttempts(eventId) {
-  const event = await Event.findOne({ eventId }).lean();
+  const event = await Event.findOne({ eventId, hookToken: null }).lean();
   if (!event) {
     throw new AppError('EVENT_NOT_FOUND', `No event with id ${eventId}`, 404);
   }
 
-  const attempts = await Attempt.find({ eventId }).sort({ number: 1 }).lean();
+  const attempts = await Attempt.find({ eventId, hookToken: null }).sort({ number: 1 }).lean();
   return { ...event, attempts };
 }
 
@@ -33,8 +34,8 @@ export async function getEventWithAttempts(eventId) {
  * is recorded in replayOffset, and the retry cap is measured from there, so
  * the replay gets a full allowance while the history stays intact.
  */
-export async function replayEvent(eventId) {
-  const event = await Event.findOne({ eventId });
+export async function replayEvent(eventId, hookToken = null) {
+  const event = await Event.findOne({ eventId, hookToken });
   if (!event) {
     throw new AppError('EVENT_NOT_FOUND', `No event with id ${eventId}`, 404);
   }
@@ -48,6 +49,8 @@ export async function replayEvent(eventId) {
   event.leaseUntil = null;
   event.leaseToken = null;
   event.lastError = null;
+  event.cancelRequested = false;
+  event.cancelledAt = null;
   await event.save();
 
   return event;

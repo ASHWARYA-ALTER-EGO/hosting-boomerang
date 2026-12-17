@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { Event } from '../models/Event.js';
 import { Attempt } from '../models/Attempt.js';
 import { nextAttemptDate } from './backoff.js';
+import { postJson } from './httpPost.js';
 
 /**
  * Takes ownership of one due event, atomically.
@@ -36,42 +37,38 @@ export async function claimDueEvent({ now = new Date(), leaseMs }) {
   );
 }
 
-/** Posts the event to the receiver, giving up after timeoutMs. */
-export async function callReceiver({ event, receiverUrl, secret, timeoutMs }) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  const startedAt = new Date();
+/**
+ * What to send and where, for the built-in demo receiver.
+ *
+ * A target is plain data: url, headers, body, and whether a private address is
+ * acceptable. Relay events build theirs from the visitor's hook instead.
+ */
+export function legacyTarget({ event, receiverUrl, secret }) {
+  return {
+    url: receiverUrl,
+    headers: { 'Content-Type': 'application/json', 'x-receiver-secret': secret },
+    body: JSON.stringify({
+      eventId: event.eventId,
+      type: event.type,
+      payload: event.payload,
+      attempt: event.attemptCount + 1,
+    }),
+    // The demo receiver lives on this same server, so loopback is expected.
+    allowPrivate: true,
+    label: null,
+    recordHeaders: null,
+  };
+}
 
-  try {
-    const response = await fetch(receiverUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-receiver-secret': secret },
-      body: JSON.stringify({
-        eventId: event.eventId,
-        type: event.type,
-        payload: event.payload,
-        attempt: event.attemptCount + 1,
-      }),
-      signal: controller.signal,
-    });
-
-    return {
-      startedAt,
-      durationMs: Date.now() - startedAt.getTime(),
-      httpStatus: response.status,
-      error: null,
-    };
-  } catch (error) {
-    // A timeout and a dropped connection both land here, with no status.
-    return {
-      startedAt,
-      durationMs: Date.now() - startedAt.getTime(),
-      httpStatus: null,
-      error: error.name === 'AbortError' ? 'Timed out waiting for the receiver' : error.message,
-    };
-  } finally {
-    clearTimeout(timer);
-  }
+/** Posts the event to its target, giving up after timeoutMs. */
+export function callTarget({ target, timeoutMs }) {
+  return postJson({
+    url: target.url,
+    headers: target.headers,
+    body: target.body,
+    timeoutMs,
+    allowPrivate: target.allowPrivate,
+  });
 }
 
 /**
@@ -99,7 +96,7 @@ export function decideOutcome({ httpStatus, attemptNumber, maxAttempts, attemptI
  * was waiting has already lost the event to somebody else, and must not write
  * a stale result over the new owner's work.
  */
-export async function recordAttempt({ event, result, trigger, config }) {
+export async function recordAttempt({ event, result, trigger, config, target = null }) {
   const attemptNumber = event.attemptCount + 1;
   // Attempts made since the last replay. Without the offset a replayed event
   // would be at its cap immediately and fail on the first try.
@@ -134,8 +131,20 @@ export async function recordAttempt({ event, result, trigger, config }) {
   // Lost the lease: somebody else owns this event now, so write nothing.
   if (!updated) return null;
 
+  // Someone cancelled while this attempt was in flight. It could not be
+  // recalled, so it ran; if it did not deliver, stop here rather than retry.
+  let finalEvent = updated;
+  if (outcome === 'retrying' && updated.cancelRequested) {
+    finalEvent = await Event.findOneAndUpdate(
+      { _id: updated._id, status: 'pending' },
+      { $set: { status: 'cancelled', cancelledAt: new Date(), cancelRequested: false } },
+      { returnDocument: 'after' },
+    );
+  }
+
   await Attempt.create({
     eventId: event.eventId,
+    hookToken: event.hookToken ?? null,
     number: attemptNumber,
     trigger,
     startedAt: result.startedAt,
@@ -143,19 +152,23 @@ export async function recordAttempt({ event, result, trigger, config }) {
     httpStatus: result.httpStatus,
     error: result.error,
     outcome,
+    destination: target?.label ?? null,
+    requestHeaders: target?.recordHeaders ?? null,
+    responseSnippet: result.responseSnippet ?? null,
   });
 
-  return { event: updated, outcome, attemptNumber };
+  return { event: finalEvent ?? updated, outcome, attemptNumber };
 }
 
-/** One full delivery: call the receiver, then record what happened. */
-export async function deliverEvent({ event, receiverUrl, secret, config, trigger = 'auto' }) {
-  const result = await callReceiver({
-    event,
-    receiverUrl,
-    secret,
-    timeoutMs: config.timeoutMs,
-  });
+/**
+ * One full delivery: send to the target, then record what happened.
+ *
+ * Callers either pass a ready made target, or receiverUrl and secret for the
+ * built-in demo receiver.
+ */
+export async function deliverEvent({ event, receiverUrl, secret, target, config, trigger = 'auto' }) {
+  const resolved = target ?? legacyTarget({ event, receiverUrl, secret });
+  const result = await callTarget({ target: resolved, timeoutMs: config.timeoutMs });
 
-  return recordAttempt({ event, result, trigger, config });
+  return recordAttempt({ event, result, trigger, config, target: resolved });
 }
