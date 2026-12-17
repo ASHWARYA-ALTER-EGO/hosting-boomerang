@@ -1,8 +1,4 @@
-/**
- * The palette, in one place. Values are duplicated in index.css as Tailwind
- * theme variables; this file is for the places that need them in JavaScript,
- * such as inline SVG attributes.
- */
+/** The palette, in one place. */
 export const INK = '#182a36';
 export const PAPER = '#fbfcfb';
 export const TEAL = '#087f78';

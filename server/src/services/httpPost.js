@@ -6,15 +6,7 @@ import net from 'node:net';
 import { isPublicAddress } from './netGuard.js';
 import { RESPONSE_SNIPPET_BYTES } from '../config/relay.js';
 
-/**
- * Posts a body to a URL and reports what came back, never throwing.
- *
- * It is written on node:http rather than fetch for two reasons. fetch follows
- * redirects, and a public address can redirect to a private one. And node:http
- * lets the address lookup be replaced, which is how every connection gets
- * re-checked at the moment it is made. Checking only when a URL is saved
- * leaves a gap: the name can be changed to point somewhere private afterwards.
- */
+/** Posts a body to a URL and reports what came back, never throwing. */
 export function postJson({ url, headers, body, timeoutMs, allowPrivate = false }) {
   const startedAt = new Date();
   const finish = (fields) => ({

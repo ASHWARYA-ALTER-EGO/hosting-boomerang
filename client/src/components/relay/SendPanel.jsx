@@ -25,10 +25,7 @@ function Action({ onClick, disabled, title, note, primary }) {
   );
 }
 
-/**
- * Step 1. Every button sends a real HTTP request to the visitor's endpoint,
- * the same request their own system would send for a ₹500 payment.
- */
+/** Step 1. */
 export default function SendPanel({ token, onSent }) {
   const [busy, setBusy] = useState(false);
   const [lastId, setLastId] = useState(null);
@@ -38,7 +35,6 @@ export default function SendPanel({ token, onSent }) {
     setBusy(true);
     try {
       await work();
-      await onSent();
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -51,6 +47,7 @@ export default function SendPanel({ token, onSent }) {
       const id = newId();
       await sendEvent(token, payment(id), id);
       setLastId(id);
+      onSent(id);
       setMessage(`Sent payment ${id}.`);
     });
 
@@ -59,12 +56,14 @@ export default function SendPanel({ token, onSent }) {
       const ids = Array.from({ length: 5 }, newId);
       await Promise.all(ids.map((id) => sendEvent(token, payment(id), id)));
       setLastId(ids[4]);
+      onSent(ids[4]);
       setMessage('Sent 5 payments at the same moment.');
     });
 
   const sendDuplicate = () =>
     run(async () => {
       const result = await sendEvent(token, payment(lastId), lastId);
+      onSent(lastId);
       setMessage(result.duplicate ? `${lastId} was already stored, so it was not queued twice.` : `Sent ${lastId}.`);
     });
 

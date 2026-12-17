@@ -6,14 +6,7 @@ import { verifySignature } from '../services/relay.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/**
- * Boomerang's own destination, for anyone without a server to point at.
- *
- * It is the per visitor version of the receiver simulator: the visitor picks
- * how it behaves, and it keeps a row for every request that reaches it. It is
- * the only place in the relay that performs a "real world" action, so any
- * duplicate here has exactly one possible cause.
- */
+/** Boomerang's own destination, for anyone without a server to point at. */
 export function createCatcherRouter({ slowDelayMs }) {
   const router = Router();
 
@@ -95,14 +88,7 @@ export function createCatcherRouter({ slowDelayMs }) {
   return router;
 }
 
-/**
- * Performs the real world action, once or twice depending on protection.
- *
- * With protection on, dedupeKey is set and the unique sparse index refuses a
- * second write. With it off the field is left out entirely, so the index
- * ignores the row and the duplicate goes through. That is the bug this whole
- * project exists to demonstrate, so it is allowed to happen here on purpose.
- */
+/** Performs the real world action, once or twice depending on protection. */
 async function apply({ hook, eventId, record }) {
   const protectedByKey = hook.catcherIdempotent && eventId !== null;
 

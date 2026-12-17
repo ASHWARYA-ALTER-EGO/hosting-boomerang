@@ -4,12 +4,7 @@ import { Effect } from '../models/Effect.js';
 import { getSettings } from '../models/Settings.js';
 import { getEventType } from '../config/eventTypes.js';
 
-/**
- * A stand-in for somebody else's webhook endpoint.
- *
- * It is deliberately the only place that performs a "real world" action, so
- * every duplicate charge in this project has exactly one possible cause.
- */
+/** A stand-in for somebody else's webhook endpoint. */
 export function createReceiverRouter({ secret, slowDelayMs }) {
   const router = Router();
 
@@ -78,14 +73,7 @@ export function createReceiverRouter({ secret, slowDelayMs }) {
   return router;
 }
 
-/**
- * Performs the real-world action, once or twice depending on protection.
- *
- * With protection on, dedupeKey is set and the unique sparse index rejects a
- * second write. With it off the field is omitted entirely, so the index
- * ignores the row and the duplicate goes through, which is the bug we exist
- * to demonstrate.
- */
+/** Performs the real-world action, once or twice depending on protection. */
 async function saveEffect({ eventId, type, payload, settings }) {
   const quantity = getEventType(type).quantity(payload);
 

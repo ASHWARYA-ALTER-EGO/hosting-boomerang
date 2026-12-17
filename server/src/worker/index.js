@@ -1,12 +1,7 @@
 import { Event } from '../models/Event.js';
 import { claimDueEvent, deliverEvent } from '../services/delivery.js';
 
-/**
- * Polls for due events and delivers them, one at a time.
- *
- * Deliberately sequential: the demo is about correctness under retries, not
- * throughput, and one event at a time keeps the dashboard easy to follow.
- */
+/** Polls for due events and delivers them, one at a time. */
 export function createWorker({ receiverUrl, secret, config, resolveTarget = null, intervalMs = 500 }) {
   let timer = null;
   let running = false;

@@ -1,7 +1,4 @@
-/**
- * Status always carries a word and a shape, not colour alone, so the state
- * is readable in greyscale and by a colour-blind reader.
- */
+/** Status always carries a word and a shape, not colour alone, so the state is readable in greyscale and by a colour-blind reader. */
 const STATES = {
   delivered: { label: 'Delivered', glyph: '✓', fg: '#187a45', bg: '#e8f5ec', border: '#bfe3cc' },
   failed: { label: 'Failed', glyph: '✕', fg: '#c62828', bg: '#fdeceb', border: '#f3c9c7' },

@@ -31,18 +31,7 @@ export function Wordmark() {
   );
 }
 
-/**
- * The mark: a boomerang mid-flight, with the arc it travelled behind it.
- *
- * The shape is a quarter annulus: two concentric arcs sharing a centre, 20
- * units out and 12.5 units in. That is what gives it two arms of equal length
- * meeting at an elbow. An earlier attempt drew it as one freehand curve and it
- * read as a shark fin, because a boomerang is defined by the notch between the
- * arms, not by its outline.
- *
- * It spins once on hover, and holds still for anyone who asked the system for
- * reduced motion.
- */
+/** The mark: */
 export function Mark({ size = 30, light = false, spin = true }) {
   const tint = light ? '#fbfcfb' : TEAL;
 

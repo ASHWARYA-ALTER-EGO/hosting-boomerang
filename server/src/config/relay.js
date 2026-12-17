@@ -1,7 +1,4 @@
-/**
- * Constants for the relay: the part of Boomerang a visitor points at their own
- * URL. Kept in one place so a limit is changed once and tests can read it.
- */
+/** Constants for the relay: */
 
 // Relay events carry whatever JSON the sender posted, so they have no schema
 // of their own and sit outside the three built-in demo event types.

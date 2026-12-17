@@ -1,9 +1,4 @@
-/**
- * Runs the server against a temporary in-memory MongoDB.
- *
- * Lets a fresh clone run the whole app with no database installed.
- * Data disappears when the process stops, which is fine for a demo.
- */
+/** Runs the server against a temporary in-memory MongoDB. */
 import { spawn } from 'node:child_process';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 

@@ -1,13 +1,4 @@
-/**
- * Production preflight.
- *
- * Starts the server exactly as a host would (NODE_ENV=production, a real
- * PORT, a strict CLIENT_ORIGIN) and checks the things that only break once
- * deployed: CORS, security headers, the error shape, and whether a pending
- * event survives a restart.
- *
- * Run with: npm run preflight
- */
+/** Production preflight. */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { MongoMemoryServer } from 'mongodb-memory-server';
@@ -103,8 +94,6 @@ try {
   const foreignHeader = foreign.headers.get('access-control-allow-origin');
   // The vulnerability to rule out is origin reflection: a server that echoes
   // whatever Origin it was sent allows any site to read the response. With a
-  // fixed origin the header is constant, so a foreign caller is given a value
-  // that does not match itself and the browser refuses to hand over the body.
   check(
     'CORS never reflects the caller back, so only the configured origin can read responses',
     allowHeader === ORIGIN && foreignHeader === ORIGIN,

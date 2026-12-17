@@ -1,23 +1,11 @@
-/**
- * End-to-end smoke test: boots the real server against a temporary database
- * and drives it over HTTP exactly as a browser would.
- *
- * Run with: npm run smoke
- */
+/** End-to-end smoke test: */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
 const SECRET = 'smoke-secret-value';
 
-/**
- * Asks the operating system for a free port instead of hardcoding one.
- *
- * A fixed port silently ruins this test: if anything else already holds it,
- * the server we spawn cannot bind, and every request below reaches the other
- * process and its different database. The run then reports failures that have
- * nothing to do with the code. Letting the OS choose makes that impossible.
- */
+/** Asks the operating system for a free port instead of hardcoding one. */
 function findFreePort() {
   return new Promise((resolve, reject) => {
     const probe = createServer();

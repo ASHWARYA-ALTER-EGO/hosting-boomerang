@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { INK, SLATE, RULE, OK, BAD } from '../../theme.js';
-
-/**
- * A block of text with a copy button that reports what really happened.
- * The confirmation appears only after the clipboard write resolves, and says
- * so plainly if the browser refuses.
- */
-export default function CopyBlock({ text, label, wrap = false }) {
+/** Text with a copy button that reports whether the copy really happened. */
+export default function CopyBlock({ text, label }) {
   const [state, setState] = useState('idle');
 
   useEffect(() => {
@@ -26,19 +20,9 @@ export default function CopyBlock({ text, label, wrap = false }) {
   }
 
   return (
-    <div className="flex items-start gap-2 rounded-[6px] border p-2.5" style={{ borderColor: RULE, background: '#f4f7f5' }}>
-      <pre
-        className={`mono m-0 min-w-0 flex-1 text-[12.5px] leading-[1.5] ${wrap ? 'whitespace-pre-wrap break-all' : 'overflow-x-auto'}`}
-        style={{ color: INK }}
-      >
-        {text}
-      </pre>
-      <button
-        onClick={copy}
-        aria-label={label}
-        className="min-h-9 shrink-0 rounded-[5px] border px-3 text-[12.5px] font-semibold hover:bg-black/[0.04]"
-        style={{ borderColor: RULE, color: state === 'done' ? OK : state === 'failed' ? BAD : SLATE }}
-      >
+    <div className="flex items-start gap-2 rounded-lg border p-2.5" style={{ borderColor: '#dfe6e3', background: '#f4f8f7' }}>
+      <pre className="mono m-0 min-w-0 flex-1 overflow-x-auto whitespace-pre-wrap break-all text-[12.5px] leading-[1.5]">{text}</pre>
+      <button onClick={copy} aria-label={label} className="min-h-9 shrink-0 rounded-md border bg-white px-3 text-[12.5px] font-semibold" style={{ borderColor: '#dfe6e3', color: state === 'done' ? '#187a45' : state === 'failed' ? '#c62828' : '#56636c' }}>
         {state === 'done' ? 'Copied' : state === 'failed' ? 'Copy failed' : 'Copy'}
       </button>
     </div>

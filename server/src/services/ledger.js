@@ -1,15 +1,7 @@
 import { Effect } from '../models/Effect.js';
 import { eventTypes } from '../config/eventTypes.js';
 
-/**
- * Compares what should have happened with what did happen, per type.
- *
- * expected: one quantity for each unique eventId that produced an effect.
- * actual:   the sum of every effect row.
- * Any gap between them is work done more than once.
- *
- * Types are never added together: ₹50,000 and 1 parcel share no unit.
- */
+/** Compares what should have happened with what did happen, per type. */
 export async function buildLedger() {
   const rows = await Effect.aggregate([
     {

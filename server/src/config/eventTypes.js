@@ -6,10 +6,7 @@ function formatRupees(paise) {
   return Number.isInteger(rupees) ? String(rupees) : rupees.toFixed(2);
 }
 
-/**
- * Every difference between the three event types lives here.
- * Delivery, retry and duplicate logic never branch on type.
- */
+/** Every difference between the three event types lives here. */
 export const eventTypes = {
   'payment.completed': {
     schema: z.object({

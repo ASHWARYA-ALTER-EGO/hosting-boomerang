@@ -10,11 +10,7 @@ import { RELAY_TYPE, MAX_EVENTS_PER_HOOK, HOOK_TTL_MS } from '../config/relay.js
 
 // ---------------------------------------------------------------- signing
 
-/**
- * The signature a receiver can use to check a request really came from this
- * hook and was not altered on the way. The timestamp is part of what is
- * signed, so an old captured request cannot be replayed with a fresh date.
- */
+/** The signature a receiver can use to check a request really came from this hook and was not altered on the way. */
 export function sign(secret, timestamp, body) {
   return createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex');
 }
@@ -106,14 +102,7 @@ export async function purgeExpiredHooks({ now = Date.now(), ttlMs = HOOK_TTL_MS 
 
 // ----------------------------------------------------------------- events
 
-/**
- * Stores an event for a hook once, however many times it is sent.
- *
- * The same rule as the original ingest: the unique index decides, not a check
- * made beforehand. Two requests can both find nothing and both try to insert;
- * exactly one wins and the loser gets duplicate key error 11000, which means
- * "already stored".
- */
+/** Stores an event for a hook once, however many times it is sent. */
 export async function ingestRelayEvent({ hook, eventId, payload }) {
   const stored = await Event.countDocuments({ hookToken: hook.token });
   if (stored >= MAX_EVENTS_PER_HOOK) {
@@ -179,14 +168,7 @@ export async function getHookEvent(token, eventId) {
   return { ...event, attempts };
 }
 
-/**
- * Stops an event.
- *
- * Waiting (pending): cancelled at once. In the middle of a delivery: the
- * attempt cannot be recalled, so it is flagged, and when the attempt ends
- * without succeeding the event is cancelled instead of retried. Already
- * finished: nothing to cancel, and the caller is told why.
- */
+/** Stops an event. */
 export async function cancelEvent(token, eventId) {
   const cancelled = await Event.findOneAndUpdate(
     { hookToken: token, eventId, status: 'pending' },
@@ -223,12 +205,7 @@ export async function listHits(token, { limit = 100 } = {}) {
     .lean();
 }
 
-/**
- * What the catcher really did, counted from the rows it stored.
- *
- * events:  distinct event ids that were applied at least once.
- * effects: every applied row. More effects than events means work done twice.
- */
+/** What the catcher really did, counted from the rows it stored. */
 export async function buildHookLedger(token) {
   const rows = await Hit.aggregate([
     { $match: { hookToken: token, outcome: 'applied', eventId: { $ne: null } } },
@@ -261,13 +238,7 @@ export async function buildHookLedger(token) {
 
 // ---------------------------------------------------------------- delivery
 
-/**
- * Builds what to send for a relay event, from the hook as it is right now.
- *
- * Read at delivery time, not stored on the event, so changing the destination
- * affects events that are still waiting. The body is the payload exactly as
- * the sender posted it, and the signature covers those exact bytes.
- */
+/** Builds what to send for a relay event, from the hook as it is right now. */
 export function createTargetResolver({ selfBaseUrl, allowPrivateDestinations = false }) {
   return async function resolveTarget(event) {
     const hook = await Hook.findOne({ token: event.hookToken }).lean();

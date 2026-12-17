@@ -2,14 +2,7 @@ import { Event } from '../models/Event.js';
 import { getEventType } from '../config/eventTypes.js';
 import { AppError } from '../middleware/errors.js';
 
-/**
- * Stores an event once, however many times it is sent.
- *
- * The unique index on eventId is the single source of truth. Two requests can
- * both find nothing and both try to insert; exactly one wins and the loser
- * gets duplicate key error 11000, which we treat as "already stored".
- * Checking first and then inserting would leave a gap between the two.
- */
+/** Stores an event once, however many times it is sent. */
 export async function ingestEvent({ eventId, type, payload }) {
   const eventType = getEventType(type);
   if (!eventType) {

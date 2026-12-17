@@ -18,8 +18,6 @@ const eventSchema = new mongoose.Schema(
     attemptCount: { type: Number, required: true, default: 0 },
     // attemptCount at the moment of the last replay. The retry cap is measured
     // from here so a replay gets a full allowance. It must be in the schema:
-    // Mongoose silently drops fields it does not know, which once made this
-    // offset vanish and every replay fail after a single attempt.
     replayOffset: { type: Number, required: true, default: 0 },
     nextAttemptAt: { type: Date, required: true, default: () => new Date() },
 

@@ -1,10 +1,4 @@
-/**
- * Everything the live map needs to decide, as plain functions.
- *
- * The map component only draws what these return. Where a packet sits, what an
- * attempt looked like, and which attempts deserve an animation are all derived
- * from stored events, so nothing on screen can drift from the data.
- */
+/** Everything the live map needs to decide, as plain functions. */
 
 export const LAYOUTS = {
   horizontal: {
@@ -59,15 +53,7 @@ export const LAYOUTS = {
 // How many packets one lane draws before the rest are summarised as "+n".
 export const LANE_CAPACITY = { queue: 6, flying: 4, retry: 9, delivered: 12, failed: 6, cancelled: 6 };
 
-/**
- * What a finished attempt looked like, in the terms the animation needs.
- *
- *   delivered     2xx: it reached the destination and was accepted
- *   rejected      4xx: it reached the destination and was refused for good
- *   server_error  5xx: it reached the destination, which failed
- *   no_reply      the destination may have done the work, but no answer came
- *   refused       nothing answered at all (connection refused, blocked)
- */
+/** What a finished attempt looked like, in the terms the animation needs. */
 export function classifyAttempt(attempt) {
   if (!attempt) return null;
   const { httpStatus, error } = attempt;
@@ -101,11 +87,7 @@ export function laneFor(event) {
   }
 }
 
-/**
- * Where every packet sits. Oldest first within a lane, so the packet closest
- * to the front of a queue is the one that has waited longest. Beyond a lane's
- * capacity events are counted in `overflow` instead of drawn on top of each other.
- */
+/** Where every packet sits. */
 export function placePackets(events, layout) {
   const ordered = [...events].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
   const counts = {};
@@ -127,13 +109,7 @@ export function placePackets(events, layout) {
   return { packets, overflow };
 }
 
-/**
- * Which events made a new attempt since the last look.
- *
- * `previous` maps eventId to the attempt count last seen. An event not in the
- * map is new, and counts as having had its attempts already: it slides in from
- * the sender instead of flying. An unchanged count means nothing happened.
- */
+/** Which events made a new attempt since the last look. */
 export function detectFlights(previous, events) {
   const flights = [];
 
@@ -160,13 +136,7 @@ export function snapshotAttempts(events) {
   return new Map(events.map((event) => [event.eventId, event.attemptCount]));
 }
 
-/**
- * The path a packet takes for one attempt, as keyframes ending at `landing`.
- * A null first keyframe means "from wherever it is now".
- *
- * Only a delivery, a rejection and an unanswered request reach the
- * destination, so those are the only ones drawn arriving there.
- */
+/** The path a packet takes for one attempt, as keyframes ending at `landing`. */
 export function flightPath(kind, layout, landing) {
   const gate = layout.gate;
   const destination = layout.destination;
@@ -192,13 +162,7 @@ export function flightPath(kind, layout, landing) {
   return { x: [null, ...points.map((p) => p.x)], y: [null, ...points.map((p) => p.y)] };
 }
 
-/**
- * The state of the line to the destination, from what is actually known.
- *
- * With the built-in catcher the visitor chose how it behaves, so that is the
- * answer. With their own URL the only evidence is how the most recent attempt
- * ended, so that is used, and "unknown" is a fair answer before any attempt.
- */
+/** The state of the line to the destination, from what is actually known. */
 export function trackState({ destinationUrl, catcherMode }, events) {
   if (!destinationUrl) {
     return { offline: 'closed', slow: 'slow', rejects: 'stop', reply_lost: 'lossy' }[catcherMode] ?? 'open';

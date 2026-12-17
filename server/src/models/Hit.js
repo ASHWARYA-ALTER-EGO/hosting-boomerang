@@ -2,16 +2,7 @@ import mongoose from 'mongoose';
 
 export const HIT_OUTCOMES = ['applied', 'duplicate_blocked', 'refused', 'rejected', 'late'];
 
-/**
- * One request that reached the built-in catcher, and what the catcher did.
- *
- * "applied" is the catcher's version of a real world action: money charged,
- * parcel shipped. dedupeKey carries the idempotency protection, exactly as it
- * did in the original receiver. With protection on it is set and the unique
- * sparse index refuses a second applied row for the same event. With protection
- * off the field is left out entirely, never set to null, so the index ignores
- * the row and the duplicate goes through.
- */
+/** One request that reached the built-in catcher, and what the catcher did. */
 const hitSchema = new mongoose.Schema(
   {
     hookToken: { type: String, required: true, index: true },

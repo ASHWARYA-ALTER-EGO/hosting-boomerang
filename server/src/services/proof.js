@@ -6,17 +6,7 @@ import { createHook, updateHook, ingestRelayEvent, cancelEvent, resetHook } from
 
 const AMOUNT_PAISE = 50000;
 
-/**
- * Each scenario states, before it runs, what a correct system must produce:
- * how many times Boomerang tries, and how many real effects the receiver ends
- * up with. The run then COUNTS what happened and compares. Nothing here
- * decides a result from the code path that was taken.
- *
- * Every scenario gets a brand new private endpoint, so it can never be
- * influenced by anything a visitor did, and it is deleted when the scenario
- * ends. The events go through the real ingest, the real worker, a real HTTP
- * request to the built-in catcher, and the real catcher's stored rows.
- */
+/** Each scenario states, before it runs, what a correct system must produce: */
 export const SCENARIOS = [
   {
     id: 'healthy',
@@ -81,12 +71,7 @@ export function describeScenarios() {
   return SCENARIOS.map(({ id, name, why, expect }) => ({ id, name, why, expect }));
 }
 
-/**
- * Runs one scenario end to end and returns the evidence.
- *
- * allowPrivate is passed through so the temporary endpoint is created the
- * same way a visitor's would be.
- */
+/** Runs one scenario end to end and returns the evidence. */
 export async function runScenario(id, { timeoutMs = 20000 } = {}) {
   const scenario = SCENARIOS.find((candidate) => candidate.id === id);
   if (!scenario) throw new AppError('UNKNOWN_SCENARIO', `No proof scenario called ${id}`, 404);

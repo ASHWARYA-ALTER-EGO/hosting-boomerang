@@ -153,13 +153,7 @@ export function createHooksRouter({ allowPrivateDestinations = false, createLimi
   return router;
 }
 
-/**
- * The public endpoint a visitor's own systems post to: POST /in/:token.
- *
- * Anything JSON is accepted. The event id comes from an Idempotency-Key or
- * X-Event-Id header, or an eventId or id field in the body, and is made up if
- * the sender gave none (in which case nothing can be deduplicated).
- */
+/** The public endpoint a visitor's own systems post to: */
 export function createIngestRouter() {
   const router = Router();
 

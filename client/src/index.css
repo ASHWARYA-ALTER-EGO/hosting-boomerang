@@ -1,297 +1,131 @@
 @import 'tailwindcss';
 
-/**
- * Design tokens. Red and green are reserved for failure and success only,
- * and never used decoratively.
- */
 @theme {
-  --color-ink: #182a36;
-
-  /* A pastel eucalyptus, cool enough to sit under the teal without competing
-     with it. Panels and station fills stay near white so they lift off it. */
-  --color-paper: #eef3f0;
-  --color-surface: #fbfcfb;
+  --color-ink: #14262f;
+  --color-paper: #f4f8f7;
+  --color-surface: #ffffff;
   --color-route: #087f78;
   --color-rule: #56636c;
-  --color-hair: #d8dad5;
+  --color-hair: #dfe6e3;
   --color-ok: #187a45;
   --color-bad: #c62828;
-
-  --color-ok-wash: #e8f5ec;
-  --color-bad-wash: #fdeceb;
-  --color-route-wash: #e6f2f1;
-
   --font-sans: 'Satoshi', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-
-  /* Three faces, three jobs, never mixed up:
-     display: page titles and hero figures, Satoshi at its heaviest
-     sans: interface, labels, navigation
-     mono: anything a machine produced: ids, amounts, codes, timings
-
-     One family carrying display and interface, separated by weight rather
-     than by a second typeface. Satoshi runs 300 to 900, so the contrast
-     between a page title and its body text is five steps of the same voice
-     instead of two voices arguing. */
   --font-display: 'Satoshi', system-ui, sans-serif;
-}
-
-/* ---- Type scale ------------------------------------------------------- */
-
-/* A page title. Heavy, tight, and never more than one per screen. */
-.display {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.08;
-}
-
-/* The small uppercase labels that name a section or a column. */
-.eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--color-rule);
-}
-
-/* A figure meant to be read across a row, not inside a sentence. */
-.figure {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'zero' 1;
 }
 
 html {
   background: var(--color-paper);
+  scroll-behavior: smooth;
 }
 
 body {
+  margin: 0;
   font-family: var(--font-sans);
-  font-weight: 400;
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  margin: 0;
 }
 
-/* Ids, amounts, HTTP statuses and times are always monospace. */
-.mono {
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-route);
+}
+
+.mono,
+.figure {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Focus must stay visible for keyboard users. */
-:focus-visible {
+:where(a, button, input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--color-route);
   outline-offset: 2px;
+  border-radius: 4px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+button {
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
 }
-
-
-/* ---- Interaction details ---------------------------------------------- */
-
-/* One focus ring for the whole product. focus-visible, not focus, so a mouse
-   click does not leave a ring behind but keyboard navigation always shows
-   where it is. */
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid #087f78;
-  outline-offset: 2px;
-  border-radius: 3px;
+button:disabled {
+  cursor: not-allowed;
 }
-
-/* Figures are compared down columns throughout, so digits must share a width.
-   Without this, 1,000 is narrower than 8,888 and the columns bend. */
-.mono,
-table :where(td, th) {
-  font-variant-numeric: tabular-nums;
-}
-
-button:not(:disabled) {
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease;
-}
-
 button:not(:disabled):active {
-  transform: translateY(0.5px);
+  transform: scale(0.98);
 }
 
-::selection {
-  background: #cfe6e4;
-  color: #182a36;
+/* Cards and buttons rise a little on hover. */
+.lift:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -14px rgba(20, 38, 47, 0.35);
 }
 
-/* Honour the system setting. Every transition here is decoration on top of a
-   state change that is already visible without it. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-hair);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(20, 38, 47, 0.04);
 }
 
-
-/* ---- Paper -------------------------------------------------------------
-   A dot grid rather than noise. Dots at a steady 26px give the page an
-   underlying measure, the way graph paper does, and they are set low enough
-   in contrast to be felt rather than counted. Fixed, so the grid stays put
-   while the content scrolls over it. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: radial-gradient(circle at center, rgba(24, 42, 54, 0.13) 1.3px, transparent 1.4px);
-  background-size: 26px 26px;
-  background-position: 0 0;
+/* The soft glow behind the first screen. */
+.glow {
+  background:
+    radial-gradient(640px 300px at 90% -10%, rgba(8, 127, 120, 0.14), transparent 70%),
+    radial-gradient(520px 260px at 0% 100%, rgba(8, 127, 120, 0.07), transparent 70%);
 }
 
-#root {
-  position: relative;
-  z-index: 1;
+/* The panel the live map sits in. */
+.stage {
+  background: linear-gradient(180deg, #ffffff, #f7fbfa);
+  border: 1px solid var(--color-hair);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px -28px rgba(20, 38, 47, 0.5);
 }
 
-/* ---- Rules -------------------------------------------------------------
-   Transit signage separates with weight, not with boxes. A section break is
-   heavier than a row break, so the eye can tell them apart without reading. */
-.rule-heavy {
-  border-top: 2px solid var(--color-ink);
+.stage-step {
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--color-ink);
+}
+.stage-step b {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--color-route);
+  color: #fff;
+  font-size: 12px;
 }
 
-.rule-mid {
-  border-top: 1px solid var(--color-rule);
-}
-
-/* ---- Interaction -------------------------------------------------------
-   Rows lift by a hair on hover. Enough to feel alive, not enough to move the
-   text while you are reading it. */
-.lift {
-  transition:
-    transform 160ms cubic-bezier(0.2, 0.7, 0.3, 1),
-    background-color 160ms ease;
-}
-
-.lift:hover {
-  transform: translateY(-1px);
-}
-
-
-/* ---- The mark ----------------------------------------------------------
-   One rotation on hover: thrown, and back where it started. The transform
-   origin sits slightly off centre so it wheels rather than pivots. */
-.boomerang-mark {
-  transform-origin: 54% 52%;
-  transition: transform 700ms cubic-bezier(0.34, 1.2, 0.4, 1);
-}
-
-header:hover .boomerang-mark,
-.boomerang-mark:hover {
-  transform: rotate(360deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .boomerang-mark {
-    transition: none;
-  }
-
-  header:hover .boomerang-mark,
-  .boomerang-mark:hover {
-    transform: none;
-  }
-}
-
-
-/* ---- The navigation rail -----------------------------------------------
-   Width is animated on one element. The main column is a flex sibling with
-   min-width 0, so it reflows against the same curve without its own rule and
-   without the two drifting out of step. On a phone the rail is a full width
-   strip and collapsing does not apply. */
-@media (min-width: 768px) {
-  nav[data-collapsed] {
-    transition: width 280ms cubic-bezier(0.2, 0.7, 0.3, 1);
-  }
-
-  /* Both widths are stated outright rather than through a custom property set
-     inline. Driving the width with a variable made the recalculation land a
-     render late, so the rail animated to the previous state on every click. */
-  nav[data-collapsed='false'] {
-    width: 240px;
-  }
-
-  nav[data-collapsed='true'] {
-    width: 72px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  nav[data-collapsed] {
-    transition: none;
-  }
-}
-
-/* An attempt in progress: a soft ring that breathes around the packet. */
 @keyframes breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.5;
-  }
-  50% {
-    transform: scale(1.7);
-    opacity: 0;
-  }
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.7); opacity: 0; }
 }
-
 .breathe {
   transform-box: fill-box;
   transform-origin: center;
   animation: breathe 1.3s ease-out infinite;
 }
 
-/* The panel the live map sits in. */
-.stage {
-  background: #fbfcfb;
-  border: 1px solid #d8dad5;
-  box-shadow: 0 10px 30px -22px rgba(24, 42, 54, 0.5);
-}
-
-.stage-step {
-  margin: 0 0 12px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #087f78;
-}
-
-/* The opening band of the first page: light, with a soft teal wash. */
-.hero {
-  background: radial-gradient(700px 320px at 85% 0%, rgba(8, 127, 120, 0.1), transparent 70%);
-  border-bottom: 1px solid #d8dad5;
-}
-
-/* A button answers the press. */
-button:not(:disabled):active {
-  transform: scale(0.98);
-}
-
-/* Small card loops on the first page. Each cycles in about 3 seconds and
-   replays when the card is hovered. */
 @keyframes slide-in {
-  0% { transform: translateX(0); opacity: 1; }
-  60%, 100% { transform: translateX(130px); opacity: 1; }
+  0% { transform: translateX(0); }
+  60%, 100% { transform: translateX(130px); }
 }
 @keyframes grow-bar {
   0%, 10% { transform: scaleX(0.05); }
@@ -305,4 +139,17 @@ button:not(:disabled):active {
 .loop .send-b { animation-delay: 0.25s; }
 .loop .bar { transform-box: fill-box; transform-origin: left center; animation: grow-bar 3.2s ease-out infinite; }
 .loop .ticket { animation: ticket-in 3s ease-out infinite; }
-.lift:hover .send-a, .lift:hover .send-b, .lift:hover .bar, .lift:hover .ticket { animation-play-state: running; }
+
+@keyframes drain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

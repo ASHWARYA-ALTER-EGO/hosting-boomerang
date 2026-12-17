@@ -41,13 +41,7 @@ function Stop({ x, label, tone }) {
   );
 }
 
-/**
- * The problem, played out. The viewer picks a story, steps through it or lets
- * it play, and flips the receiver between "checks the ID" and "does not" to
- * see the second payment get stopped or charged.
- *
- * This is an illustration. The Relay page does the same thing for real.
- */
+/** The problem, played out. */
 export default function Story() {
   const [name, setName] = useState('lost');
   const [step, setStep] = useState(0);

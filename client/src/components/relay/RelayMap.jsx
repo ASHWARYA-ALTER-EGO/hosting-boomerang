@@ -150,12 +150,7 @@ function Node({ id, selected, onSelect, label, children }) {
   );
 }
 
-/**
- * The live map. Every packet is a real stored event, placed by where that
- * event actually is; the line to the destination shows how the destination is
- * actually behaving; and an attempt plays out when one actually happens.
- * Click a packet to inspect that event, or a node to inspect that part.
- */
+/** The live map. */
 export default function RelayMap({ events, hook, flights, selectedId, selectedNode, onSelectEvent, onSelectNode, orientation }) {
   const reduce = useReducedMotion();
   const layout = LAYOUTS[orientation];

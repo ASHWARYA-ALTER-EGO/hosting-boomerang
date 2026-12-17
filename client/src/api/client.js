@@ -4,17 +4,7 @@ const configured = import.meta.env.VITE_API_URL;
 // base URL (same origin) is intended there rather than a mistake.
 const sameOrigin = import.meta.env.VITE_SAME_ORIGIN === 'true';
 
-/**
- * Where the API lives.
- *
- * In development an unset value means "the usual local server". In a
- * production build it means the deployment was built without VITE_API_URL,
- * which is a configuration mistake: the variable is read at BUILD time, so
- * setting it on the host afterwards changes nothing. Falling back to
- * localhost there would send a visitor's browser to their own machine and
- * fail in a way that looks like a backend outage, so the mistake is reported
- * instead of hidden.
- */
+/** Where the API lives. */
 export const apiMisconfigured = !configured && import.meta.env.PROD && !sameOrigin;
 
 const BASE_URL = configured ?? (import.meta.env.PROD ? '' : 'http://localhost:4000');
@@ -28,10 +18,7 @@ if (apiMisconfigured) {
   );
 }
 
-/**
- * One fetch wrapper for the whole app. Unwraps { data } and turns
- * { error } into a thrown Error so callers only handle one shape.
- */
+/** One fetch wrapper for the whole app. */
 export async function request(path, options = {}) {
   const response = await fetch(`${BASE_URL}${path}`, {
     headers: { 'Content-Type': 'application/json' },

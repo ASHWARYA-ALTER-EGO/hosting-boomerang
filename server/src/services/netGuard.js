@@ -7,15 +7,7 @@ import {
   MAX_DESTINATION_LENGTH,
 } from '../config/relay.js';
 
-/**
- * Keeps the relay from being used to reach things only the server can reach.
- *
- * A visitor can type any URL, and Boomerang then makes the request. Without a
- * check, someone could point it at 127.0.0.1, a database on the private
- * network, or a cloud metadata address and read the answer back in the attempt
- * log. This is called server side request forgery, and the rule here is simple:
- * only addresses on the public internet are allowed.
- */
+/** Keeps the relay from being used to reach things only the server can reach. */
 
 // Every range that is not the public internet.
 const blocked = new net.BlockList();
@@ -42,11 +34,7 @@ const blocked = new net.BlockList();
   ['2001:db8::', 32], // documentation
 ].forEach(([address, prefix]) => blocked.addSubnet(address, prefix, 'ipv6'));
 
-/**
- * IPv6 can wrap an IPv4 address, for example ::ffff:127.0.0.1, and Node's URL
- * parser rewrites that to ::ffff:7f00:1. Unwrap both spellings, otherwise a
- * private address gets through dressed as an IPv6 one.
- */
+/** IPv6 can wrap an IPv4 address, for example ::ffff:127.0.0.1, and Node's URL parser rewrites that to ::ffff:7f00:1. */
 function unwrapMappedIPv4(address) {
   const dotted = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(address);
   if (dotted) return dotted[1];
@@ -70,16 +58,7 @@ export function isPublicAddress(address) {
 
 const refuse = (message) => new AppError('INVALID_DESTINATION', message, 400);
 
-/**
- * Checks a destination URL a visitor typed, and returns it in normal form.
- *
- * This is the early check that gives a clear message. It is not the one that
- * protects the server, because a name can be pointed at a public address now
- * and a private one later. The connection time check in httpPost does that.
- *
- * allowPrivate is for local development only, so a developer can aim the relay
- * at a server on their own machine.
- */
+/** Checks a destination URL a visitor typed, and returns it in normal form. */
 export async function assertSafeDestination(raw, { allowPrivate = false, lookup = dns.promises.lookup } = {}) {
   if (typeof raw !== 'string' || raw.length === 0) throw refuse('Enter a URL.');
   if (raw.length > MAX_DESTINATION_LENGTH) throw refuse('That URL is too long.');

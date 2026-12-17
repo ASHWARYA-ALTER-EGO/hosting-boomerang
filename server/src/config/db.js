@@ -6,14 +6,7 @@ export async function connectDb(uri) {
   return mongoose.connection;
 }
 
-/**
- * Makes the database's indexes match the schemas, including dropping old ones.
- *
- * Mongoose creates missing indexes by itself but never removes a stale one.
- * Events used to be unique on eventId alone; now they are unique per hook. On
- * a database that already holds the old index, two visitors sending the same
- * event id would still collide until it is dropped, and this is what drops it.
- */
+/** Makes the database's indexes match the schemas, including dropping old ones. */
 export async function syncAllIndexes() {
   await Promise.all(mongoose.modelNames().map((name) => mongoose.model(name).syncIndexes()));
 }

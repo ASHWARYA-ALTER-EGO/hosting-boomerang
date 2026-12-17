@@ -17,11 +17,7 @@ export const replayEvent = (token, eventId) => request(`${eventPath(token, event
 export const listHits = (token) => request(`${hookPath(token)}/hits`);
 export const getLedger = (token) => request(`${hookPath(token)}/ledger`);
 
-/**
- * Posts an event to a visitor's own public endpoint, exactly as their systems
- * would. The id goes in the Idempotency-Key header, which is how a real sender
- * tells Boomerang "this is the same event as before".
- */
+/** Posts an event to a visitor's own public endpoint, exactly as their systems would. */
 export function sendEvent(token, body, eventId) {
   return request(`/in/${token}`, {
     method: 'POST',

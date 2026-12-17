@@ -1,13 +1,7 @@
 import mongoose from 'mongoose';
 import { CATCHER_MODES } from '../config/relay.js';
 
-/**
- * One visitor's private relay endpoint.
- *
- * There is no login. The token in the URL is the whole credential: long,
- * random and unguessable, so knowing it is what proves it is yours. Anything
- * that belongs to a hook is found by that token.
- */
+/** One visitor's private relay endpoint. */
 const hookSchema = new mongoose.Schema(
   {
     token: { type: String, required: true, unique: true },

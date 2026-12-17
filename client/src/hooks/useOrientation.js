@@ -1,12 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-/**
- * Reports 'vertical' below 768px, matching the Tailwind md breakpoint.
- *
- * useSyncExternalStore is the right tool here: the media query is an external
- * source of truth that React subscribes to, so there is no effect, no extra
- * render, and no chance of reading a stale width on the first paint.
- */
+/** Reports 'vertical' below 768px, matching the Tailwind md breakpoint. */
 export function useOrientation(breakpoint = 768) {
   const query = `(max-width: ${breakpoint - 1}px)`;
 

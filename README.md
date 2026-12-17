@@ -151,6 +151,12 @@ Includes a mutation check on the address filter: making it allow everything fail
 - **Cancelling a delivery already in flight** cannot recall that request. The event stops after it, and the inspector says so.
 - **Some older demo code is still in `server/`** (the original single-receiver simulator and its routes). The relay does not use it. It still has its own tests and has not been removed yet.
 
+## AI and Code0
+
+Boomerang was built with an AI coding agent working inside the Code0 extension in VS Code. The honest record of how, including the mistakes it made and what was caught, is in [docs/CODE0_LOG.md](docs/CODE0_LOG.md). Reflections in that file are written by me.
+
+Three to five tasks to run in Code0 against this repository, with what to check each result against, are in [docs/CODE0_TASKS.md](docs/CODE0_TASKS.md).
+
 ## Documentation
 
 - [docs/DECISIONS.md](docs/DECISIONS.md): decisions and what was rejected

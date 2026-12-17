@@ -2,12 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { detectFlights, snapshotAttempts } from '../map/relayLayout.js';
 
-/**
- * Watches the polled events and reports which ones just made an attempt.
- *
- * The map plays an animation for each. Remembering the previous counts is
- * what lets one poll tell "nothing happened" from "this one tried again".
- */
+/** Watches the polled events and reports which ones just made an attempt. */
 export function useFlights(events) {
   const seen = useRef(null);
   const [flights, setFlights] = useState({});

@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 
-/**
- * Re-runs an async function on a timer and reports connection health.
- *
- * `stale` turns true as soon as a poll fails, so the UI can say
- * "Connection lost" instead of quietly showing numbers that have stopped
- * moving. Nothing here ever invents progress.
- */
+/** Re-runs an async function on a timer and reports connection health. */
 export function usePolling(fetcher, intervalMs = 1000, deps = []) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);

@@ -1,13 +1,4 @@
-/**
- * Verifies the ten scenarios an evaluator is expected to try, against a real
- * server and a real database.
- *
- * It boots its own server on a free port, exactly like the smoke test, so it
- * never depends on a development server that may be restarting, holding a
- * different database, or absent.
- *
- * Run with: npm run verify
- */
+/** Verifies the ten scenarios an evaluator is expected to try, against a real server and a real database. */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { MongoMemoryServer } from 'mongodb-memory-server';
@@ -95,9 +86,6 @@ async function main() {
 
   // Wait for a real failed attempt, then restore the receiver immediately.
   // A fixed sleep raced the retry cap: with a short backoff all five attempts
-  // can be spent inside the wait, leaving the event permanently failed before
-  // the receiver is restored. That is correct behaviour, but it is not the
-  // scenario being tested here.
   let during = null;
   for (let i = 0; i < 60; i += 1) {
     during = (await api(`/api/events/${e2}`)).body.data.event;

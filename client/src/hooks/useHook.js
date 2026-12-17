@@ -21,13 +21,7 @@ function remember(token) {
   }
 }
 
-/**
- * The visitor's own endpoint.
- *
- * There is no login. The first visit creates an endpoint and keeps its token
- * in this browser; coming back finds it again. If the server has since deleted
- * it (idle for a day) a fresh one is made, so the page never dead-ends.
- */
+/** The visitor's own endpoint. */
 export function useHook() {
   const [state, setState] = useState({ status: 'loading', hook: null, error: null });
   const [attempt, setAttempt] = useState(0);

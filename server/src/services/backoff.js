@@ -1,12 +1,4 @@
-/**
- * How long to wait before attempt number `attempt` (1 is the first retry).
- *
- * Pure on purpose: randomness arrives as an argument, so a test can pin it
- * and assert exact numbers instead of ranges.
- *
- * Jitter spreads retries out. Without it, many events failing at the same
- * moment would all come back at the same moment and hit the receiver together.
- */
+/** How long to wait before attempt number `attempt` (1 is the first retry). */
 export function backoffDelayMs(attempt, config, random = Math.random) {
   const { baseMs, factor, maxMs } = config;
 
