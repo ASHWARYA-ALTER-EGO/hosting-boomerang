@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { jest } from '@jest/globals';
 import request from 'supertest';
 
 import { createApp } from '../src/app.js';
@@ -693,5 +694,32 @@ describe('replay', () => {
 
     expect(result.outcome).toBe('retrying');
     expect(result.event.status).toBe('pending');
+  });
+
+  it('restarts the backoff delay after a replay', async () => {
+    const hook = await makeHook();
+    await setCatcher(hook, { catcherMode: 'offline' });
+    await sendAs(hook, 'evt_1');
+    await drive();
+    await replayEvent('evt_1', hook.token);
+
+    await Event.updateMany({ status: 'pending' }, { $set: { nextAttemptAt: new Date(0) } });
+    const claimed = await claimDueEvent({ leaseMs: config.leaseMs });
+    // random = 1 gives the top of the jitter range, so the delay is exact.
+    const random = jest.spyOn(Math, 'random').mockReturnValue(1);
+    let result;
+    const before = Date.now();
+    try {
+      result = await deliverEvent({ event: claimed, target: await resolveTarget(claimed), config });
+    } finally {
+      random.mockRestore();
+    }
+    const after = Date.now();
+
+    // First attempt of the new round: baseMs (10), not the 40ms a lifetime
+    // attempt number of maxAttempts + 1 would give.
+    const delay = result.event.nextAttemptAt.getTime();
+    expect(delay).toBeGreaterThanOrEqual(before + config.backoff.baseMs);
+    expect(delay).toBeLessThanOrEqual(after + config.backoff.baseMs);
   });
 });

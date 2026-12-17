@@ -68,7 +68,7 @@ export async function recordAttempt({ event, result, trigger, config, target = n
   };
 
   if (outcome === 'retrying') {
-    update.$set.nextAttemptAt = nextAttemptDate(attemptNumber, config.backoff);
+    update.$set.nextAttemptAt = nextAttemptDate(attemptInRound, config.backoff);
     update.$set.leaseToken = null;
     update.$set.leaseUntil = null;
   } else {
