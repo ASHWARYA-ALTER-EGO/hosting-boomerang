@@ -163,7 +163,7 @@ function ReceiverRecord({ token, builtIn }) {
   );
 }
 
-const TABS = [['details', 'Follow a payment'], ['log', 'All payments'], ['receiver', 'Receiver record']];
+const TABS = [['details', 'Follow an event'], ['log', 'All events'], ['receiver', 'Receiver record']];
 
 /** The three views of what happened, in one place. */
 export default function ActivityTabs({ token, hook, events, total, tab, onTab, selectedId, node, onSelect, onChanged }) {
@@ -182,7 +182,7 @@ export default function ActivityTabs({ token, hook, events, total, tab, onTab, s
         {tab === 'details' && selectedId && <EventDetails token={token} eventId={selectedId} onChanged={onChanged} />}
         {tab === 'details' && !selectedId && node && (<><p className="m-0 text-[16px] font-bold">{nodeTitle}</p><p className="m-0 mt-2 text-[14.5px] leading-[1.55]" style={{ color: SLATE }}>{nodeText}</p></>)}
         {tab === 'details' && !selectedId && !node && (
-          <p className="m-0 text-[14.5px]" style={{ color: SLATE }}>Click a dot on the map to follow that payment through every try, or click Your system, Boomerang or the destination to see what each does.</p>
+          <p className="m-0 text-[14.5px]" style={{ color: SLATE }}>Click a dot on the map to follow that event through every try, or click Your system, Boomerang or the destination to see what each does.</p>
         )}
         {tab === 'log' && <Log events={events} selectedId={selectedId} onSelect={onSelect} />}
         {tab === 'receiver' && <ReceiverRecord token={token} builtIn={!hook.destinationUrl} />}

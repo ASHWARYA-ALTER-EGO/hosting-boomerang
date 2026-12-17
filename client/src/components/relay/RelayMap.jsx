@@ -276,13 +276,6 @@ export default function RelayMap({ events, hook, flights, selectedId, selectedNo
           />
         );
       })}
-
-      {/* A quiet hint when there is nothing to look at yet. */}
-      {events.length === 0 && (
-        <text x={horizontal ? 320 : 180} y={horizontal ? 240 : 340} textAnchor="middle" fontSize="14" fill={SLATE}>
-          Press “Send” on the left and watch it travel.
-        </text>
-      )}
     </svg>
   );
 }

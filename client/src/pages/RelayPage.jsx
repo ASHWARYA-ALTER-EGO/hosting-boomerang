@@ -54,7 +54,7 @@ function Workspace({ hook, update, startOver }) {
     setTab('details');
   };
 
-  // After something is sent, refresh the map and follow the newest payment.
+  // After something is sent, refresh the map and follow the newest event.
   const onSent = async (id) => {
     pickEvent(id);
     await events.refresh();
@@ -64,7 +64,7 @@ function Workspace({ hook, update, startOver }) {
     <div className="mx-auto max-w-[1240px] px-5 py-6 md:px-8 md:py-8">
       <h1 className="display m-0 text-[clamp(2.2rem,5vw,3.6rem)]">Live relay</h1>
       <p className="m-0 mt-2 max-w-[62ch] text-[16px]" style={{ color: SLATE }}>
-        Send payments, break the receiver, and watch Boomerang bring them back. Every request is real.
+        Send events, break the receiver, and watch Boomerang bring them back. Every request is real.
       </p>
 
       <section className="stage mt-5 grid gap-6 p-4 md:p-6 xl:grid-cols-[210px_minmax(0,1fr)_270px]" aria-label="Send, watch and deliver">
@@ -75,13 +75,18 @@ function Workspace({ hook, update, startOver }) {
 
         <div className="min-w-0">
           <p className="stage-step"><b>2</b> Watch</p>
+          {list.length === 0 && (
+            <p className="m-0 mb-3 border-l-4 px-3 py-2 text-[14px] leading-snug" style={{ borderColor: '#087f78', background: '#f1f9f8' }}>
+              <strong>Start here.</strong> On the left, press <strong>Send 1 event</strong> to watch one travel, or <strong>Send 5 at once</strong> to see several move together. It can be a payment, an order, a signup or any JSON of your own.
+            </p>
+          )}
           <div className={orientation === 'vertical' ? 'mx-auto max-w-[420px]' : ''}>
             <RelayMap events={list} hook={hook} flights={flights} selectedId={selectedId} selectedNode={selectedNode} onSelectEvent={pickEvent} onSelectNode={pickNode} orientation={orientation} />
           </div>
           <p role="status" className="m-0 mt-2 px-3 py-2 text-[14.5px] font-semibold" style={{ background: '#f1f6f5' }}>{liveStatus(hook, list)}</p>
           <p className="m-0 mt-2 flex items-center gap-2 text-[13.5px] font-semibold" style={{ color: '#087f78' }}>
             <Icon name="eye" size={16} />
-            {selectedId ? `Following ${selectedId}. Click another dot to switch.` : 'Tip: click any dot to follow that payment.'}
+            {selectedId ? `Following ${selectedId}. Click another dot to switch.` : 'Tip: click any dot to follow that event.'}
           </p>
         </div>
 

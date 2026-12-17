@@ -111,7 +111,7 @@ To use your own MongoDB, copy `server/.env.example` to `server/.env`, set `MONGO
 
 ```bash
 cd server && npm test     # 120 tests against a real in-memory MongoDB
-cd client && npm test     # 17 tests
+cd client && npm test     # 23 tests
 ```
 
 [docs/TEST_REPORT.md](docs/TEST_REPORT.md) has the results and what is not covered.

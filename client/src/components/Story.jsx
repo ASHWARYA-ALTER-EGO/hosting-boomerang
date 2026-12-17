@@ -26,7 +26,8 @@ const STORIES = {
   },
 };
 
-const FRAME_MS = 2600;
+const FRAME_MS = 2800;
+const HOLD_MS = 4200;
 
 const SPOTS = { shop: 70, boomerang: 280, server: 490, back: 380 };
 
@@ -43,24 +44,44 @@ function Stop({ x, label, tone }) {
 
 /** The problem, played out. */
 export default function Story() {
-  const [name, setName] = useState('lost');
+  const [name, setName] = useState('down');
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
+  const [cycle, setCycle] = useState(true);
   const [checksId, setChecksId] = useState(false);
 
   const story = STORIES[name];
   const frame = story.frames[step];
   const last = step === story.frames.length - 1;
 
+  // Plays on its own and starts over. The "lost" story ends twice: first the
+  // server has no ID check, then it does, so both outcomes are seen.
   useEffect(() => {
-    if (!playing || last) return undefined;
-    const timer = setTimeout(() => setStep((n) => n + 1), FRAME_MS);
+    if (!playing) return undefined;
+
+    let delay = FRAME_MS;
+    let next = () => setStep((n) => n + 1);
+    if (last && name === 'lost' && !checksId) {
+      delay = HOLD_MS;
+      next = () => setChecksId(true);
+    } else if (last) {
+      delay = HOLD_MS;
+      next = () => {
+        setChecksId(false);
+        if (cycle) setName((current) => (current === 'lost' ? 'down' : 'lost'));
+        setStep(0);
+      };
+    }
+
+    const timer = setTimeout(next, delay);
     return () => clearTimeout(timer);
-  }, [playing, last, step]);
+  }, [playing, last, step, name, checksId, cycle]);
 
   function choose(next) {
     setName(next);
     setStep(0);
+    setChecksId(false);
+    setCycle(false);
     setPlaying(true);
   }
 
@@ -99,15 +120,21 @@ export default function Story() {
         <Stop x={70} label="The shop" tone="#182a36" />
         <Stop x={280} label="Boomerang" tone="#087f78" />
         <Stop x={490} label="The server" tone={frame.fail && frame.at === 'server' ? '#c62828' : '#182a36'} />
-        <motion.circle cy="110" r="13" fill={packetColor} animate={{ cx: x, fill: packetColor }} transition={{ duration: 0.9, ease: 'easeInOut' }} />
+        <motion.circle cy="110" r="13" fill={packetColor} animate={{ cx: x, fill: packetColor }} transition={{ duration: 1.2, ease: [0.45, 0, 0.15, 1] }} />
         <text x="280" y="40" textAnchor="middle" fontSize="15" fill="#56636c">
           {frame.at === 'back' ? 'the reply never arrives' : ' '}
         </text>
       </svg>
 
-      <p role="status" className="m-0 mt-3 min-h-[3.2rem] max-w-[56ch] text-[18px] leading-snug">
+      <p key={sentence} role="status" className="rise m-0 mt-3 min-h-[3.2rem] max-w-[56ch] text-[18px] leading-snug">
         {sentence}
       </p>
+
+      <div className="mt-1 flex items-center gap-1.5" aria-hidden="true">
+        {story.frames.map((_, i) => (
+          <span key={i} className="h-1.5 w-8 transition-colors duration-300" style={{ background: i <= step ? '#087f78' : '#d8dad5' }} />
+        ))}
+      </div>
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -125,15 +152,18 @@ export default function Story() {
         )}
 
         <div className="flex gap-2">
-          <button onClick={() => setStep((n) => Math.max(0, n - 1))} disabled={step === 0} className="min-h-11 border px-4 font-semibold disabled:opacity-30" style={{ borderColor: '#d8dad5' }}>
+          <button onClick={() => setPlaying((v) => !v)} className="min-h-11 border px-4 font-semibold" style={{ borderColor: '#d8dad5' }}>
+            {playing ? 'Pause' : 'Play'}
+          </button>
+          <button onClick={() => { setPlaying(false); setStep((n) => Math.max(0, n - 1)); }} disabled={step === 0} className="min-h-11 border px-4 font-semibold disabled:opacity-30" style={{ borderColor: '#d8dad5' }}>
             Back
           </button>
           <button
-            onClick={() => (last ? (setStep(0), setPlaying(true)) : (setPlaying(false), setStep((n) => n + 1)))}
+            onClick={() => { setPlaying(false); setStep((n) => (last ? 0 : n + 1)); }}
             className="min-h-11 px-5 font-bold"
             style={{ background: '#087f78', color: '#ffffff' }}
           >
-            {last ? 'Replay' : 'Next'}
+            {last ? 'Start over' : 'Next'}
           </button>
         </div>
       </div>

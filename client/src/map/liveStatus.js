@@ -13,7 +13,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** One sentence that says what the map is showing right now. */
 export function liveStatus(hook, events) {
-  if (events.length === 0) return 'Nothing sent yet. Press "Send 1 payment" to start.';
+  if (events.length === 0) return 'Nothing sent yet. Press "Send 1 event" to start.';
 
   const count = (test) => events.filter(test).length;
   const retrying = count((e) => e.status === 'pending' && e.attemptCount > 0);
@@ -22,8 +22,8 @@ export function liveStatus(hook, events) {
   const gaveUp = count((e) => e.status === 'failed');
 
   const parts = [];
-  if (queued > 0) parts.push(`${plural(queued, 'payment')} waiting for a first try`);
-  if (retrying > 0) parts.push(`${plural(retrying, 'payment')} waiting to retry`);
+  if (queued > 0) parts.push(`${plural(queued, 'event')} waiting for a first try`);
+  if (retrying > 0) parts.push(`${plural(retrying, 'event')} waiting to retry`);
   if (delivered > 0) parts.push(`${delivered} delivered`);
   if (gaveUp > 0) parts.push(`${gaveUp} gave up`);
 

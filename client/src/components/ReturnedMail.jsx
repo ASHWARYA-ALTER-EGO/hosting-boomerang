@@ -2,8 +2,11 @@ import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 
 import { useOrientation } from '../hooks/useOrientation.js';
+import { letterAt, letterOpacity, stampLook } from './mailMotion.js';
 
 const LOOP_SECONDS = 14;
+const TRAIL_GAP = 0.011;
+const TRAIL_OPACITY = [0.3, 0.17, 0.08];
 
 // Where everything sits, in each SVG's own units. A is where the letter
 // leaves the shop, B is the server's door, C is the Boomerang desk.
@@ -33,30 +36,6 @@ const TONES = {
   warn: { stroke: 'stroke-warn', fill: 'fill-warn' },
   ok: { stroke: 'stroke-ok', fill: 'fill-ok' },
 };
-
-const point = (a, control, b, t) => [
-  (1 - t) ** 2 * a[0] + 2 * (1 - t) * t * control[0] + t ** 2 * b[0],
-  (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * control[1] + t ** 2 * b[1],
-];
-
-const clamp = (n) => Math.min(1, Math.max(0, n));
-const ease = (t) => t * t * (3 - 2 * t);
-const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-
-// Where the letter is at a moment of the loop (0 to 1), and how far it leans.
-// Each leg eases in and out, so it speeds up and settles instead of sliding.
-function letterAt(p, { A, B, C, bend }) {
-  const leg = (from, to) => ease(clamp((p - from) / (to - from)));
-  if (p < 0.3) return { at: mix(A, B, leg(0.04, 0.3)), lean: 0 };
-  if (p < 0.62) {
-    const t = leg(0.36, 0.56);
-    return { at: point(B, bend, C, t), lean: Math.sin(t * Math.PI) * -14 };
-  }
-  return { at: mix(C, B, leg(0.62, 0.86)), lean: 0 };
-}
-
-// 0 before `from`, 1 between `from` and `to`, then back to 0, each change smooth.
-const visible = (p, from, to) => ease(clamp((p - from) / 0.04)) * (1 - ease(clamp((p - to) / 0.03)));
 
 // Runs one clock for the whole drawing and calls `draw` with the loop position.
 function useLoop(seconds, active, draw) {
@@ -161,16 +140,28 @@ export default function ReturnedMail() {
   const { A, B, C, bend, stamps, labels } = layout;
   const svg = useRef(null);
   const letterRef = useRef(null);
+  const ghostsRef = useRef([]);
 
   useLoop(LOOP_SECONDS, !still, (p) => {
-    const { at, lean } = letterAt(p, layout);
-    letterRef.current.setAttribute('transform', `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) rotate(${lean.toFixed(1)})`);
-    letterRef.current.setAttribute('opacity', (1 - ease(clamp((p - 0.97) / 0.02))).toFixed(3));
+    const place = (node, at) => {
+      const { at: spot, lean, size } = letterAt(Math.max(0, at), layout);
+      node.setAttribute('transform', `translate(${spot[0].toFixed(1)} ${spot[1].toFixed(1)}) rotate(${lean.toFixed(1)}) scale(${size.toFixed(3)})`);
+    };
+
+    place(letterRef.current, p);
+    letterRef.current.setAttribute('opacity', letterOpacity(p).toFixed(3));
+
+    // Fading copies of the letter a moment behind it make the movement look soft.
+    ghostsRef.current.forEach((ghost, i) => {
+      if (!ghost) return;
+      place(ghost, p - (i + 1) * TRAIL_GAP);
+      ghost.setAttribute('opacity', (letterOpacity(p) * TRAIL_OPACITY[i]).toFixed(3));
+    });
 
     svg.current.querySelectorAll('[data-from]').forEach((part) => {
-      const shown = visible(p, Number(part.dataset.from), Number(part.dataset.to));
-      part.setAttribute('opacity', shown.toFixed(3));
-      part.style.transform = `scale(${(1 + 0.12 * (1 - shown)).toFixed(3)})`;
+      const { opacity, scale } = stampLook(p, Number(part.dataset.from), Number(part.dataset.to));
+      part.setAttribute('opacity', opacity.toFixed(3));
+      part.style.transform = `scale(${scale.toFixed(3)})`;
     });
   });
 
@@ -201,13 +192,19 @@ export default function ReturnedMail() {
       <Between from={0.55} to={0.97} still={still}><Stamp at={stamps.kept} tone="warn" title="Kept safe" time="00:03" turn={3} /></Between>
       <Between from={0.87} to={0.97} still={still}><Stamp at={stamps.delivered} tone="ok" title="Delivered once" time="00:07" turn={-3} /></Between>
 
-      <g ref={letterRef} transform={`translate(${rest[0]} ${rest[1]})`}>
-        <g transform="translate(-23 -16)" className="fill-surface stroke-ink" strokeWidth="2.5" strokeLinejoin="miter">
+      <defs>
+        <g id="mail-letter" transform="translate(-23 -16)" className="fill-surface stroke-ink" strokeWidth="2.5" strokeLinejoin="miter">
           <path d="M0 0 H46 V32 H0 Z" />
           <path d="M0 0 L23 18 L46 0" fill="none" />
           <path d="M33 4 H42 V13 H33 Z" className="stroke-route fill-none" strokeWidth="1.8" />
         </g>
-      </g>
+      </defs>
+
+      {!still &&
+        TRAIL_OPACITY.map((_, i) => (
+          <use key={i} href="#mail-letter" ref={(node) => { ghostsRef.current[i] = node; }} opacity="0" />
+        ))}
+      <use ref={letterRef} href="#mail-letter" transform={`translate(${rest[0]} ${rest[1]})`} />
     </svg>
   );
 }

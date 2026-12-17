@@ -92,8 +92,21 @@ export default function DestinationPanel({ hook, onUpdate, onSent }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <Choice active={!useOwn} icon="server" title="Test receiver" note="Built in. You choose how it fails." onClick={chooseTestReceiver} />
-      <Choice active={useOwn} icon="link" title="My own URL" note="Send real events to your server." badge="Try it" onClick={() => setUseOwn(true)} />
+      <Choice active={!useOwn} icon="server" title="Use the test receiver" note="Built in. You choose how it fails." onClick={chooseTestReceiver} />
+      <p className="m-0 text-center text-[12.5px] font-bold" style={{ color: SLATE }}>or</p>
+      <button
+        onClick={() => setUseOwn(true)}
+        aria-pressed={useOwn}
+        className="lift flex w-full items-center gap-3 border-2 p-3 text-left text-white"
+        style={{ borderColor: useOwn ? TEAL : INK, background: useOwn ? TEAL : INK }}
+      >
+        <Icon name="link" size={22} />
+        <span className="min-w-0">
+          <span className="block text-[15.5px] font-bold">Use my own server URL</span>
+          <span className="block text-[12.5px] opacity-90">Send real events to your own server.</span>
+        </span>
+        <span className="ml-auto shrink-0"><Icon name="arrow" size={18} /></span>
+      </button>
 
       {!useOwn && (
         <>

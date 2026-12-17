@@ -40,4 +40,4 @@ Two design skills (`design-taste-frontend` and `ui-ux-pro-max`) were installed b
 
 ## What was checked by running it
 
-120 server tests and 17 client tests pass. The proof run, cancel, replay, the power cut and the double-charge case were each driven through the real interface in a browser. Two example URLs were delivered to over the real internet. See [TEST_REPORT.md](TEST_REPORT.md). The Code0 tasks are in [CODE0_TASKS.md](CODE0_TASKS.md).
+120 server tests and 23 client tests pass. The proof run, cancel, replay, the power cut and the double-charge case were each driven through the real interface in a browser. Two example URLs were delivered to over the real internet. See [TEST_REPORT.md](TEST_REPORT.md). The Code0 tasks are in [CODE0_TASKS.md](CODE0_TASKS.md).

@@ -19,15 +19,15 @@ test('counts what is waiting, delivered and given up, and names the receiver sta
   ];
   assert.equal(
     liveStatus(catcher('offline'), events),
-    '2 payments waiting to retry, 1 delivered, 1 gave up. The receiver is refusing connections.',
+    '2 events waiting to retry, 1 delivered, 1 gave up. The receiver is refusing connections.',
   );
 });
 
-test('uses the singular for one payment', () => {
-  assert.match(liveStatus(catcher('healthy'), [event({})]), /^1 payment waiting for a first try/);
+test('uses the singular for one event', () => {
+  assert.match(liveStatus(catcher('healthy'), [event({})]), /^1 event waiting for a first try/);
 });
 
 test('for the visitor\'s own URL it says nothing about the receiver until an attempt happened', () => {
   const own = { destinationUrl: 'https://example.com/hook', catcherMode: 'offline' };
-  assert.equal(liveStatus(own, [event({})]), '1 payment waiting for a first try.');
+  assert.equal(liveStatus(own, [event({})]), '1 event waiting for a first try.');
 });
