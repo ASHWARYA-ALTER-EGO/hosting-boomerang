@@ -26,6 +26,16 @@ Two design skills (`design-taste-frontend` and `ui-ux-pro-max`) were installed b
 
 **Real bugs in the agent's code.** `replayOffset` was written but never declared on the Mongoose schema, so replays gave up after one attempt; a new failing test found it (bug 9). An empty `{}` body crashed delivery because Mongoose strips empty objects (bug 10). The map's text was drawn at about 7px once scaled to the page, so it looked missing, which I noticed when I said most of the text was not visible. And one test of mine sent three events to three destinations and got one result, because the destination is read when an attempt runs. The behaviour was right and the test was wrong.
 
+## Where Code0 helped
+
+**Railway deploy.** Code0 guided me through the deploy and through which dependencies and settings the service needed.
+
+**The duplicate-entries bug.** Code0 helped me find and fix a bug where the app accepted duplicate entries.
+
+**Explaining the retry logic, which found a bug.** I asked Code0 to explain how a failed attempt is retried. I checked the answer against `delivery.js` and `backoff.js` and it was right. It also pointed out that the backoff delay did not restart after a replay. I confirmed that in the code, then had Code0 fix it with a test. I ran the full suite, and I put the old line back myself to confirm the new test fails. This is bug 11 in [BUGS.md](BUGS.md), and the details are in [CODE0_TASKS.md](CODE0_TASKS.md).
+
+**A change I declined.** Code0 offered a small refactor of `relayLayout.js`. I read it and did not accept it, so that file is unchanged.
+
 ## What was checked by running it
 
-119 server tests and 17 client tests pass. The proof run, cancel, replay, the power cut and the double-charge case were each driven through the real interface in a browser. Two example URLs were delivered to over the real internet. See [TEST_REPORT.md](TEST_REPORT.md). The Code0 tasks are in [CODE0_TASKS.md](CODE0_TASKS.md).
+120 server tests and 17 client tests pass. The proof run, cancel, replay, the power cut and the double-charge case were each driven through the real interface in a browser. Two example URLs were delivered to over the real internet. See [TEST_REPORT.md](TEST_REPORT.md). The Code0 tasks are in [CODE0_TASKS.md](CODE0_TASKS.md).

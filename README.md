@@ -199,7 +199,7 @@ In development the client calls its own address and Vite forwards `/api`, `/in`,
 ### Tests
 
 ```bash
-cd server && npm test      # 119 tests, real in-memory MongoDB, nothing mocked at the database
+cd server && npm test      # 120 tests, real in-memory MongoDB, nothing mocked at the database
 cd client && npm test      # 17 tests for the map layout and the live status line
 cd server && npm run lint
 cd client && npm run lint
@@ -229,17 +229,17 @@ I built this with AI tools, Claude Code and the Code0 extension, and treated wha
 
 ### Code0 tasks
 
-Five tasks to run in Code0 against this repository. Each has a prompt and something to check the answer against, in [docs/CODE0_TASKS.md](docs/CODE0_TASKS.md).
+| Task | What happened |
+| --- | --- |
+| Explain the retry decision | Code0's walkthrough matched the code, and it noticed the backoff did not restart after a replay |
+| Fix the replay backoff | One-line fix plus a test that fails without it, committed. The server suite is now 120 tests |
+| Simplify `relayLayout.js` | I read the proposed change and declined it |
+| Railway deploy | Code0 guided the deploy and the dependencies it needed |
+| Duplicate-entries bug | Code0 helped me find and fix it |
 
-| Task | What I ask Code0 | What I check |
-| --- | --- | --- |
-| 1. Explain the retry decision | How a failed attempt is retried | Does it say 4xx is not retried, and that network errors, timeouts and 5xx are? |
-| 2. Find a gap in the tests | Behaviours in `relay.js` the tests don't cover | Which gap it names, and whether my new test for it passes |
-| 3. Review the SSRF defence | Ways to reach a private address | Which findings are real and which I reject |
-| 4. Add a stats route | `GET /api/hooks/:token/stats` | Do the tests pass, does `curl` work, what did I change in the diff |
-| 5. Simplify `relayLayout.js` | A simpler version of the file | Do the 17 client tests still pass |
+Each task has the prompt, what I checked and the outcome in [docs/CODE0_TASKS.md](docs/CODE0_TASKS.md).
 
-So far I have used Code0 to guide the Railway deploy and to fix the duplicate-entries bug. I have not run these five tasks yet, so their results in `docs/CODE0_TASKS.md` say so. Each one is filled in only after I run it.
+![Code0 fixing the replay backoff, with the one-line diff waiting for my approval](docs/screenshots/04-code0-replay-fix.png)
 
 ### What I did myself
 

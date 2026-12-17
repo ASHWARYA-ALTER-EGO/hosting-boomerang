@@ -6,7 +6,7 @@ The counts and output in the summary were re-run on 17 December 2026 after the l
 
 | Check | Result |
 | --- | --- |
-| Server tests (Jest 30, Supertest, mongodb-memory-server) | **119 passed**, 6 suites, 11 s |
+| Server tests (Jest 30, Supertest, mongodb-memory-server) | **120 passed**, 6 suites, 11 s |
 | Client tests (`node --test`) | **17 passed**, 0 failed |
 | Server lint (`eslint src tests scripts`) | clean |
 | Client lint (`oxlint src`) | clean |
@@ -15,7 +15,7 @@ The counts and output in the summary were re-run on 17 December 2026 after the l
 
 ```
 Test Suites: 6 passed, 6 total
-Tests:       119 passed, 119 total
+Tests:       120 passed, 120 total
 Time:        10.594 s
 ```
 

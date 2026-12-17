@@ -217,3 +217,16 @@ worse than a consistent one: it trains you to re-run until it passes.
 
 **What it teaches.** A database layer can change the shape of data on the way in, so the empty case is worth its own test: it is where "nothing" and "missing" get confused.
 
+---
+
+## Bug 11, backoff did not restart after a replay
+
+**Found:** 17 December 2026, by asking Code0 to explain the retry decision and checking its answer against the code.
+
+**Symptom.** After a replay, the first retry waited as long as a late attempt would, not the short first delay.
+
+**Cause.** The retry cap counted attempts since the replay (`attemptInRound`), but the backoff delay was worked out from the lifetime attempt number (`attemptNumber`). A replayed event kept climbing the delay curve from where it had left off.
+
+**Fix.** One line in `recordAttempt`: the delay now uses `attemptInRound`, so the cap and the delay count the same thing.
+
+**Test added.** `restarts the backoff delay after a replay` drives an event to failure, replays it, and checks the first retry is `baseMs` away. With the old line the test fails.
