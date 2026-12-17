@@ -225,9 +225,27 @@ To see a test earn its place, break the code on purpose. Make `isPublicAddress` 
 
 ## AI-assisted development
 
-I built this with an AI coding assistant (Claude Code) and treated what it wrote as a draft I had to understand and check. The honest record of what it did well, what it got wrong, and what was caught by testing is in [docs/CODE0_LOG.md](docs/CODE0_LOG.md). The real bugs found along the way are in [docs/BUGS.md](docs/BUGS.md).
+I built this with AI tools, Claude Code and the Code0 extension, and treated what they wrote as a draft I had to understand and check. The record of what worked, what went wrong and what the tests caught is in [docs/CODE0_LOG.md](docs/CODE0_LOG.md). The real bugs found along the way are in [docs/BUGS.md](docs/BUGS.md).
 
-The Code0 extension tasks are in [docs/CODE0_TASKS.md](docs/CODE0_TASKS.md): five tasks to run against this repository, each with what the result should be checked against. The results table in that file is filled in only from tasks that have actually been run.
+### Code0 tasks
+
+Five tasks to run in Code0 against this repository. Each has a prompt and something to check the answer against, in [docs/CODE0_TASKS.md](docs/CODE0_TASKS.md).
+
+| Task | What I ask Code0 | What I check |
+| --- | --- | --- |
+| 1. Explain the retry decision | How a failed attempt is retried | Does it say 4xx is not retried, and that network errors, timeouts and 5xx are? |
+| 2. Find a gap in the tests | Behaviours in `relay.js` the tests don't cover | Which gap it names, and whether my new test for it passes |
+| 3. Review the SSRF defence | Ways to reach a private address | Which findings are real and which I reject |
+| 4. Add a stats route | `GET /api/hooks/:token/stats` | Do the tests pass, does `curl` work, what did I change in the diff |
+| 5. Simplify `relayLayout.js` | A simpler version of the file | Do the 17 client tests still pass |
+
+The results of each run go in `docs/CODE0_TASKS.md` once I have run it, and only what actually happened.
+
+### What I did myself
+
+- Worked on simplifying the architecture, so the project is one Node process and one deployed service rather than several pieces.
+- Deployed it on Railway, and worked out which dependencies and settings Railway needed and installed them through it.
+- Fixed a bug where the app accepted duplicate entries.
 
 ## More documentation
 
