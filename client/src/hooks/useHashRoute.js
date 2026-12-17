@@ -13,10 +13,10 @@ function subscribe(onChange) {
   return () => window.removeEventListener('hashchange', onChange);
 }
 
-const read = () => window.location.hash.replace(/^#\/?/, '') || 'relay';
+const read = () => window.location.hash.replace(/^#\/?/, '') || 'how';
 
 export function useHashRoute() {
-  const route = useSyncExternalStore(subscribe, read, () => 'relay');
+  const route = useSyncExternalStore(subscribe, read, () => 'how');
 
   const navigate = useCallback((next) => {
     window.location.hash = `/${next}`;

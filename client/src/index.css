@@ -12,7 +12,7 @@
   --color-paper: #eef3f0;
   --color-surface: #fbfcfb;
   --color-route: #087f78;
-  --color-rule: #75818a;
+  --color-rule: #56636c;
   --color-hair: #d8dad5;
   --color-ok: #187a45;
   --color-bad: #c62828;
@@ -258,4 +258,31 @@ header:hover .boomerang-mark,
   transform-box: fill-box;
   transform-origin: center;
   animation: breathe 1.3s ease-out infinite;
+}
+
+/* The panel the live map sits in. */
+.stage {
+  background: #fbfcfb;
+  border: 1px solid #d8dad5;
+  box-shadow: 0 10px 30px -22px rgba(24, 42, 54, 0.5);
+}
+
+.stage-step {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #087f78;
+}
+
+/* The opening band of the first page: light, with a soft teal wash. */
+.hero {
+  background: radial-gradient(700px 320px at 85% 0%, rgba(8, 127, 120, 0.1), transparent 70%);
+  border-bottom: 1px solid #d8dad5;
+}
+
+/* A button answers the press. */
+button:not(:disabled):active {
+  transform: scale(0.98);
 }

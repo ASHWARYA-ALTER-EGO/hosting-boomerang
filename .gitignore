@@ -26,3 +26,9 @@ Thumbs.db
 
 # built client copied in for local one-service runs
 server/public/
+
+# Third-party agent skills installed locally
+.agents/
+.kiro/
+.claude/skills/
+skills-lock.json

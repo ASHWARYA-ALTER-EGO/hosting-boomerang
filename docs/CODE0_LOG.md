@@ -125,3 +125,26 @@ without looking at the code, it is not ready to be in this list.
 **[fill in]** Be specific and honest. Items 1, 3 and 5 above are real examples
 you can draw on. An evaluator trusts a log that admits failure far more than
 one that reads like an advertisement.
+
+---
+
+## Factual record of the build (added from the real history)
+
+This part states what happened, taken from the commit history and the working sessions. It is not a reflection. The reflections above stay mine to write.
+
+**Tools.** Code0 in VS Code, with Claude Code as the agent, for the whole build. Two design skills, `design-taste-frontend` and `ui-ux-pro-max`, were installed by me from their public repositories and read by the agent late in the build. Their bundled scripts were not run.
+
+**What the AI did, and what I decided.**
+- I set the brief, the mandated stack, and the rules: small commits, no new dependency without asking, never invent data or results, I enter all secrets myself.
+- The agent wrote the server and client code in small steps with tests, and I reviewed it. I chose the direction for the relay (private endpoint per visitor, bring your own URL, cancel, replay) after rejecting the first version as a sealed demo.
+- I rejected the first interface twice: once for being plain and unexplained (no story, jargon like "signing secret" and "idempotency", a map too small to read), and once when the agent used a dark hero. The redesign follows my instructions: light design kept, How it works first, Send, map and Destination side by side, plain wording.
+
+**Real mistakes the AI made, found by testing or by me.**
+- `replayOffset` was written but never declared on the Mongoose schema, so replays gave up after one attempt. Found by a new failing test, recorded as bug 9.
+- An empty `{}` body crashed delivery because Mongoose removes empty objects. Recorded as bug 10.
+- The map's text was drawn at about 7px once scaled to the page, so it looked missing. Found when I said most of the text was not visible.
+- A test of mine sent three events to three destinations in a row and got one result, because the destination is read at delivery time. The behaviour was right, the test was wrong.
+
+**What was checked by running it.** 141 server tests and 13 client tests pass. The proof run, cancel, replay, the power cut and the double-charge case were each driven through the real interface in a browser. Two example URLs were delivered to over the real internet. See [TEST_REPORT.md](TEST_REPORT.md).
+
+**Safety limits I set.** The agent was not allowed to run `npx skills add` or any install of third-party code for me, so I ran those commands myself.

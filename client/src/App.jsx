@@ -49,9 +49,9 @@ export default function App() {
             </p>
           )}
 
+          {route === 'how' && <HowItWorks onNavigate={navigate} />}
           {route === 'relay' && <RelayPage />}
           {route === 'proof' && <ProofPage />}
-          {route === 'how' && <HowItWorks onNavigate={navigate} />}
           {route === 'about' && <AboutPage />}
         </main>
       </div>

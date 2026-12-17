@@ -6,7 +6,7 @@
 export const INK = '#182a36';
 export const PAPER = '#fbfcfb';
 export const TEAL = '#087f78';
-export const SLATE = '#75818a';
+export const SLATE = '#56636c';
 export const OK = '#187a45';
 export const BAD = '#c62828';
 export const RULE = '#d8dad5';

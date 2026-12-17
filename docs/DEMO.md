@@ -8,9 +8,9 @@ The fastest check: open **Proof run** and press **Run all scenarios**. It takes 
 
 ### 1. An outage and the retries
 
-1. Open **Relay**. You already have a private endpoint.
-2. Under *How the catcher behaves*, choose **Down**.
-3. Press **Send five**.
+1. Open **Try the relay**. You already have a private endpoint.
+2. Under *How the catcher behaves*, choose **Server down**.
+3. Press **Send 5 at once**.
 
 Five packets leave your system, reach the gate, are turned away (the line to the destination is red and dashed) and wait below Boomerang for their next try. Click one: each attempt is listed with the answer it got.
 
@@ -23,23 +23,27 @@ The packet flies through the gate to the destination and lands in the *delivered
 
 ### 3. Cancel
 
-Make the catcher **Down**, press **Send one**, click the packet, press **Cancel**. It moves to the *cancelled* lane and makes no further attempts.
+Make the catcher **Down**, press **Send 1 payment**, click the packet, press **Cancel**. It moves to the *cancelled* lane and makes no further attempts.
 
 ### 4. The charge-twice bug
 
-1. Choose **Reply lost** and turn **Receiver checks the event id** off.
-2. Press **Send one**.
+1. Choose **Network drops** and untick **Receiver ignores repeats**.
+2. Press **Send 1 payment**.
 
-*What the receiver did* shows two requests, both applied, and ₹1,000 charged against ₹500 expected. Turn the check on, send another, and the second request is refused.
+*What the test receiver did* says a customer was charged twice and lists both requests. Tick the box, send another, and the second request is ignored.
 
 ### 5. The same event twice
 
-Press **Send one**, then **Send the same id again**. The message says it was already stored. The event list does not grow, and the catcher is contacted once.
+Press **Send 1 payment**, then **Send the same id again**. The message says it was already stored. The event list does not grow, and the catcher is contacted once.
 
 ### 6. Your own server
 
-Choose **My own URL**, paste a public `https` address (for example a webhook testing site's URL) and press **Use this URL**. Send an event: the inspector shows your server's real status code and body. A private address, such as `http://localhost`, is refused with the reason.
+Choose **My own URL** and click an example, or paste a public `https` address (for example one from webhook.site) and press **Use this URL**. Send an event: the inspector shows your server's real status code and body. A private address, such as `http://localhost`, is refused with the reason.
 
 ### 7. From a terminal
 
 Copy the `curl` command from *Your endpoint* and run it twice. The first answer is `202`, the second `200` with `duplicate: true`.
+
+### 8. The power cut
+
+Press **Simulate a power cut**, then **Send 5 at once**. The receiver is off for 10 seconds and comes back by itself. The retries that were waiting then get through.

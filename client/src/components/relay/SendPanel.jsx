@@ -1,22 +1,24 @@
 import { useState } from 'react';
 
-import Card from './Card.jsx';
 import { sendEvent } from '../../api/relay.js';
-import { INK, SLATE, RULE, BAD, OK, PAPER } from '../../theme.js';
 
 const newId = () => `order-${Math.random().toString(36).slice(2, 7)}`;
-const payload = (id) => ({ orderId: id, amountPaise: 50000 });
+const payment = (id) => ({ orderId: id, amountPaise: 50000 });
 
-function Action({ onClick, disabled, primary, children, note }) {
+function Action({ onClick, disabled, title, note, primary }) {
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      className="lift min-h-11 rounded-[6px] border px-4 py-2 text-left disabled:opacity-50"
-      style={primary ? { background: INK, borderColor: INK, color: PAPER } : { borderColor: RULE, color: INK }}
+      className="lift w-full rounded-[8px] border px-4 py-3 text-left disabled:opacity-40"
+      style={{
+        borderColor: primary ? '#087f78' : '#d8dad5',
+        background: primary ? '#087f78' : 'transparent',
+        color: primary ? '#ffffff' : '#182a36',
+      }}
     >
-      <span className="block text-[14.5px] font-bold">{children}</span>
-      <span className="block text-[12px]" style={{ color: primary ? '#c9d3d1' : SLATE }}>
+      <span className="block text-[16px] font-bold">{title}</span>
+      <span className="block text-[13px]" style={{ color: primary ? '#ffffff' : '#56636c' }}>
         {note}
       </span>
     </button>
@@ -24,23 +26,21 @@ function Action({ onClick, disabled, primary, children, note }) {
 }
 
 /**
- * Sends real requests to the visitor's own endpoint, the same way their
- * systems would. "Same id again" is how a duplicate is made on purpose.
+ * Step 1. Every button sends a real HTTP request to the visitor's endpoint,
+ * the same request their own system would send for a ₹500 payment.
  */
 export default function SendPanel({ token, onSent }) {
   const [busy, setBusy] = useState(false);
-  const [last, setLast] = useState(null);
-  const [message, setMessage] = useState(null);
-  const [error, setError] = useState(null);
+  const [lastId, setLastId] = useState(null);
+  const [message, setMessage] = useState('Each button sends a real request.');
 
   async function run(work) {
     setBusy(true);
-    setError(null);
     try {
       await work();
       await onSent();
-    } catch (failure) {
-      setError(failure.message);
+    } catch (error) {
+      setMessage(error.message);
     } finally {
       setBusy(false);
     }
@@ -49,47 +49,38 @@ export default function SendPanel({ token, onSent }) {
   const sendOne = () =>
     run(async () => {
       const id = newId();
-      const result = await sendEvent(token, payload(id), id);
-      setLast(id);
-      setMessage(`${id}: ${result.message}`);
+      await sendEvent(token, payment(id), id);
+      setLastId(id);
+      setMessage(`Sent payment ${id}.`);
     });
 
   const sendFive = () =>
     run(async () => {
       const ids = Array.from({ length: 5 }, newId);
-      await Promise.all(ids.map((id) => sendEvent(token, payload(id), id)));
-      setLast(ids.at(-1));
-      setMessage('Five events sent at once.');
+      await Promise.all(ids.map((id) => sendEvent(token, payment(id), id)));
+      setLastId(ids[4]);
+      setMessage('Sent 5 payments at the same moment.');
     });
 
-  const repeat = () =>
+  const sendDuplicate = () =>
     run(async () => {
-      const result = await sendEvent(token, payload(last), last);
-      setMessage(`${last}: ${result.message}`);
+      const result = await sendEvent(token, payment(lastId), lastId);
+      setMessage(result.duplicate ? `${lastId} was already stored, so it was not queued twice.` : `Sent ${lastId}.`);
     });
 
   return (
-    <Card title="Send events">
-      <div className="grid gap-2 sm:grid-cols-3">
-        <Action primary onClick={sendOne} disabled={busy} note="One new event">
-          Send one
-        </Action>
-        <Action onClick={sendFive} disabled={busy} note="Five new events at once">
-          Send five
-        </Action>
-        <Action onClick={repeat} disabled={busy || !last} note={last ? `Repeat ${last}` : 'Send one first'}>
-          Send the same id again
-        </Action>
-      </div>
-
-      <p className="m-0 mt-3 min-h-5 text-[13px]" role="status" style={{ color: message && !error ? OK : SLATE }}>
-        {message ?? 'Each event is a real POST to your endpoint.'}
+    <div className="flex flex-col gap-3">
+      <Action primary onClick={sendOne} disabled={busy} title="Send 1 payment" note="A ₹500 payment event" />
+      <Action onClick={sendFive} disabled={busy} title="Send 5 at once" note="See several travel together" />
+      <Action
+        onClick={sendDuplicate}
+        disabled={busy || !lastId}
+        title="Send a duplicate"
+        note={lastId ? `Repeats ${lastId}` : 'Send a payment first'}
+      />
+      <p role="status" className="m-0 min-h-10 text-[13px] leading-snug" style={{ color: '#56636c' }}>
+        {message}
       </p>
-      {error && (
-        <p role="alert" className="m-0 mt-1 text-[13px]" style={{ color: BAD }}>
-          {error}
-        </p>
-      )}
-    </Card>
+    </div>
   );
 }

@@ -9,27 +9,27 @@
 export const LAYOUTS = {
   horizontal: {
     orientation: 'horizontal',
-    viewBox: '0 0 960 380',
-    sender: { x: 70, y: 140 },
-    relay: { x: 400, y: 140, width: 230, height: 64 },
-    gate: { x: 690, y: 140 },
-    destination: { x: 880, y: 140 },
-    // Where packets wait inside Boomerang before their first attempt.
-    queue: (i) => ({ x: 322 + i * 24, y: 140 }),
+    viewBox: '0 0 640 360',
+    sender: { x: 48, y: 130 },
+    relay: { x: 240, y: 130, width: 150, height: 56 },
+    gate: { x: 410, y: 130 },
+    destination: { x: 590, y: 130 },
+    // Waiting inside Boomerang for a first attempt.
+    queue: (i) => ({ x: 178 + i * 22, y: 130 }),
     // Between Boomerang and the gate: an attempt in progress.
-    flying: (i) => ({ x: 590 + i * 28, y: 140 }),
+    flying: (i) => ({ x: 335 + i * 20, y: 130 }),
     // Below the line: waiting for the next retry.
-    retry: (i) => ({ x: 322 + i * 26, y: 262 }),
-    delivered: (i) => ({ x: 828 + (i % 4) * 26, y: 206 + Math.floor(i / 4) * 26 }),
-    failed: (i) => ({ x: 640 + (i % 6) * 26, y: 326 }),
-    cancelled: (i) => ({ x: 70 + (i % 6) * 26, y: 326 }),
-    retryPath: 'M 400 172 L 400 262 L 690 262 L 690 160',
+    retry: (i) => ({ x: 178 + i * 24, y: 235 }),
+    delivered: (i) => ({ x: 540 + (i % 4) * 24, y: 215 + Math.floor(i / 4) * 24 }),
+    failed: (i) => ({ x: 440 + (i % 6) * 24, y: 318 }),
+    cancelled: (i) => ({ x: 48 + (i % 6) * 24, y: 318 }),
+    retryPath: 'M 240 158 L 240 235 L 410 235 L 410 150',
     labels: {
-      relay: { x: 400, y: 98 },
-      retry: { x: 322, y: 296 },
-      delivered: { x: 828, y: 330 },
-      failed: { x: 640, y: 358 },
-      cancelled: { x: 70, y: 358 },
+      relay: { x: 240, y: 98 },
+      retry: { x: 178, y: 268 },
+      delivered: { x: 540, y: 296 },
+      failed: { x: 440, y: 348 },
+      cancelled: { x: 48, y: 348 },
     },
   },
   vertical: {
@@ -57,7 +57,7 @@ export const LAYOUTS = {
 };
 
 // How many packets one lane draws before the rest are summarised as "+n".
-export const LANE_CAPACITY = { queue: 8, flying: 4, retry: 9, delivered: 12, failed: 6, cancelled: 6 };
+export const LANE_CAPACITY = { queue: 6, flying: 4, retry: 9, delivered: 12, failed: 6, cancelled: 6 };
 
 /**
  * What a finished attempt looked like, in the terms the animation needs.

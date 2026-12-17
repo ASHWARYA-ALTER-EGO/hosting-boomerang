@@ -12,18 +12,18 @@ Built as a 72 hour take-home for Frigga Cloud Labs by [Ashwarya Pradhan](https:/
 
 Open the app. You get a private endpoint straight away, kept in your browser for 24 hours after you last use it. No login.
 
-1. **Send events.** Use the buttons, or copy the `curl` command shown on the page and run it from a terminal.
-2. **Break the receiver.** Pick the built-in catcher and make it Down, Slow, Rejecting, or "Reply lost". Or paste your own public URL.
-3. **Watch.** Packets travel from your system, through Boomerang, to the destination, and back for a retry when an attempt fails. Click a packet to see each attempt: the headers sent, the signature, the answer and how long it took.
-4. **Cancel, replay, repeat.** Cancel an event mid-retry. Replay one that gave up. Send the same id twice.
+1. **Send.** Press *Send 1 payment*, *Send 5 at once* or *Send a duplicate*. Or copy the `curl` command under *Send from your own code*.
+2. **Break the receiver.** In *Destination*, pick Server down, Network drops, Very slow or Refuses. *Simulate a power cut* switches the receiver off for 10 seconds and back on, so you can watch the recovery. Or choose *My own URL* and paste a public address (three working examples are one click away).
+3. **Watch.** Dots travel from your system, through Boomerang, to the destination, and back for a retry when a try fails. Click a dot to see each try in plain words, with the technical details one click further.
+4. **Cancel, replay, repeat.** Cancel a payment mid-retry, replay one that gave up, or send a duplicate.
 
 ### See the bug this exists to prevent
 
-Pick **Reply lost**, switch **Receiver checks the event id** off, and send one event. The receiver did the work, the answer never arrived, so Boomerang sent it again. The page now says ₹1,000 charged against ₹500 expected.
+Pick **Network drops**, untick **Receiver ignores repeats**, and send a payment. The receiver did the work, the reply never arrived, so Boomerang sent it again. The page says "A customer was charged twice" and shows the amounts.
 
 ![Reply lost with no id check: charged twice](docs/screenshots/02-double-charge.jpg)
 
-Switch the check back on and repeat. Two requests still arrive, but the second is refused and the receiver acts once.
+Tick the box again and repeat. Two requests still arrive, but the second is ignored and the receiver acts once.
 
 ## How an event moves
 
@@ -78,7 +78,7 @@ Destination checks, because a service that makes outbound requests for strangers
 
 ## Proof run
 
-Six scenarios, each on a throwaway endpoint, through the real worker and over real HTTP. The expected numbers are written in the code before the run, and the page counts the requests the receiver actually stored.
+Six scenarios, each explained in plain words on the page, each on a throwaway endpoint, through the real worker and over real HTTP. The expected numbers are written in the code before the run, and the page counts the requests the receiver actually stored.
 
 ![Proof run: expected against measured](docs/screenshots/03-proof.jpg)
 

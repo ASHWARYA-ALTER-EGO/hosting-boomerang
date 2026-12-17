@@ -2,7 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 
 import { LAYOUTS, placePackets, flightPath, trackState } from '../../map/relayLayout.js';
-import { INK, PAPER, TEAL, SLATE, OK, BAD, AMBER } from '../../theme.js';
+// The map sits on a dark stage, so it has its own light-on-dark colours.
+const INK = '#182a36';
+const PAPER = '#fbfcfb';
+const TEAL = '#087f78';
+const SLATE = '#56636c';
+const OK = '#187a45';
+const BAD = '#c62828';
+const AMBER = '#b7791f';
 
 // How each lane looks. Shape and colour both change, so it reads without colour.
 const PACKET = {
@@ -11,7 +18,7 @@ const PACKET = {
   retry: { fill: AMBER, stroke: AMBER, glyph: '' },
   delivered: { fill: OK, stroke: OK, glyph: '✓' },
   failed: { fill: BAD, stroke: BAD, glyph: '✕' },
-  cancelled: { fill: '#aab2b8', stroke: '#aab2b8', glyph: '–' },
+  cancelled: { fill: '#aab2b8', stroke: '#aab2b8', glyph: '-' },
 };
 
 const TRACK = {
@@ -88,11 +95,11 @@ function Packet({ place, event, flight, layout, selected, onSelect, reduce }) {
       }}
     >
       <title>{`${event.eventId}: ${event.status}, ${event.attemptCount} attempt${event.attemptCount === 1 ? '' : 's'}`}</title>
-      {place.lane === 'flying' && <circle r="11" fill="none" stroke={TEAL} strokeWidth="2" className="breathe" />}
+      {place.lane === 'flying' && <circle r="10" fill="none" stroke={TEAL} strokeWidth="2" className="breathe" />}
       {selected && <circle r="17" fill="none" stroke={INK} strokeWidth="1.6" strokeDasharray="3 3" />}
-      <circle r="10" fill={look.fill} stroke={look.stroke} strokeWidth="2.4" />
+      <circle r="9" fill={look.fill} stroke={look.stroke} strokeWidth="2.4" />
       {look.glyph && (
-        <text y="4.2" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={PAPER}>
+        <text y="4.2" textAnchor="middle" fontSize="13" fontWeight="700" fill={PAPER}>
           {look.glyph}
         </text>
       )}
@@ -162,7 +169,7 @@ export default function RelayMap({ events, hook, flights, selectedId, selectedNo
   const waiting = events.filter((e) => e.status === 'pending' && e.attemptCount === 0).length;
   const retrying = events.filter((e) => e.status === 'pending' && e.attemptCount > 0).length;
   const builtIn = !hook.destinationUrl;
-  const destinationName = builtIn ? 'Boomerang catcher' : new URL(hook.destinationUrl).host;
+  const destinationName = builtIn ? 'Test receiver' : new URL(hook.destinationUrl).host;
 
   // The line is drawn in two halves so each can carry its own meaning.
   const into = horizontal
@@ -187,18 +194,18 @@ export default function RelayMap({ events, hook, flights, selectedId, selectedNo
       {/* The checkpoint where a receiver decides whether it has seen an id. */}
       <g transform={`translate(${gate.x} ${gate.y})`}>
         <rect x="-8" y="-18" width="16" height="36" rx="3" fill={PAPER} stroke={INK} strokeWidth="2.4" transform="rotate(12)" />
-        <text x={horizontal ? 0 : -20} y={horizontal ? 38 : 4} textAnchor={horizontal ? 'middle' : 'end'} fontSize="11.5" fill={SLATE}>
-          {builtIn ? (hook.catcherIdempotent ? 'checks the event id' : 'does not check ids') : 'your server'}
+        <text x={horizontal ? 0 : -20} y={horizontal ? 38 : 4} textAnchor={horizontal ? 'middle' : 'end'} fontSize="13" fill={SLATE}>
+          {builtIn ? (hook.catcherIdempotent ? 'checks the id' : 'skips the id check') : 'your server'}
         </text>
       </g>
 
       {/* Sender */}
       <Node id="sender" selected={selectedNode === 'sender'} onSelect={onSelectNode} label="Your system. Open details.">
-        <circle cx={sender.x} cy={sender.y} r="26" fill={PAPER} stroke={INK} strokeWidth="3.4" />
+        <circle cx={sender.x} cy={sender.y} r="24" fill={PAPER} stroke={INK} strokeWidth="3.4" />
         <text x={sender.x} y={sender.y + 5} textAnchor="middle" fontSize="15" fontWeight="700" fill={INK}>
           POST
         </text>
-        <text x={sender.x} y={sender.y - 38} textAnchor="middle" fontSize="14" fontWeight="700" fill={INK}>
+        <text x={sender.x} y={sender.y - 38} textAnchor="middle" fontSize="15" fontWeight="700" fill={INK}>
           Your system
         </text>
       </Node>
@@ -211,28 +218,28 @@ export default function RelayMap({ events, hook, flights, selectedId, selectedNo
           width={relay.width}
           height={relay.height}
           rx={relay.height / 2}
-          fill="#fbfcfb"
+          fill={PAPER}
           stroke={INK}
           strokeWidth="3.4"
         />
         <text x={relay.x} y={relay.y + 5} textAnchor="middle" fontSize="15" fontWeight="700" fill={INK}>
           Boomerang
         </text>
-        <text x={relay.x} y={relay.y + relay.height / 2 + 22} textAnchor="middle" fontSize="12" fill={SLATE}>
+        <text x={relay.x} y={relay.y + relay.height / 2 + 22} textAnchor="middle" fontSize="13" fill={SLATE}>
           {`${waiting} queued · ${retrying} retrying`}
         </text>
       </Node>
 
       {/* Destination */}
       <Node id="destination" selected={selectedNode === 'destination'} onSelect={onSelectNode} label="The destination. Open details.">
-        <circle cx={destination.x} cy={destination.y} r="30" fill={PAPER} stroke={INK} strokeWidth="3.4" />
+        <circle cx={destination.x} cy={destination.y} r="28" fill={PAPER} stroke={INK} strokeWidth="3.4" />
         <text x={destination.x} y={destination.y + 6} textAnchor="middle" fontSize="20" fontWeight="700" fill={OK}>
           {builtIn ? '◎' : '↗'}
         </text>
         <text x={horizontal ? destination.x : destination.x + 42} y={horizontal ? destination.y - 42 : destination.y + 4} textAnchor={horizontal ? 'middle' : 'start'} fontSize="13" fontWeight="700" fill={INK}>
           {destinationName.length > 22 ? `${destinationName.slice(0, 21)}…` : destinationName}
         </text>
-        <text x={destination.x} y={destination.y + (horizontal ? 52 : 52)} textAnchor="middle" fontSize="11.5" fill={SLATE}>
+        <text x={destination.x} y={destination.y + (horizontal ? 52 : 52)} textAnchor="middle" fontSize="13" fill={SLATE}>
           {track.note}
         </text>
       </Node>
@@ -244,12 +251,12 @@ export default function RelayMap({ events, hook, flights, selectedId, selectedNo
         ['failed', 'gave up'],
         ['cancelled', 'cancelled'],
       ].map(([lane, text]) => (
-        <text key={lane} x={layout.labels[lane].x} y={layout.labels[lane].y} textAnchor={layout.labels[lane].anchor ?? 'start'} fontSize="11.5" fill={SLATE}>
+        <text key={lane} x={layout.labels[lane].x} y={layout.labels[lane].y} textAnchor={layout.labels[lane].anchor ?? 'start'} fontSize="13" fill={SLATE}>
           {overflow[lane] ? `${text} (+${overflow[lane]} more)` : text}
         </text>
       ))}
       {overflow.queue && (
-        <text x={relay.x + relay.width / 2 - 14} y={relay.y + 4} textAnchor="end" fontSize="12" fontWeight="700" fill={SLATE}>
+        <text x={relay.x + relay.width / 2 - 14} y={relay.y + 4} textAnchor="end" fontSize="13" fontWeight="700" fill={SLATE}>
           {`+${overflow.queue}`}
         </text>
       )}
@@ -277,8 +284,8 @@ export default function RelayMap({ events, hook, flights, selectedId, selectedNo
 
       {/* A quiet hint when there is nothing to look at yet. */}
       {events.length === 0 && (
-        <text x={horizontal ? 480 : 180} y={horizontal ? 250 : 330} textAnchor="middle" fontSize="14" fill={SLATE}>
-          Send an event and watch it travel.
+        <text x={horizontal ? 320 : 180} y={horizontal ? 240 : 340} textAnchor="middle" fontSize="14" fill={SLATE}>
+          Press “Send” on the left and watch it travel.
         </text>
       )}
     </svg>

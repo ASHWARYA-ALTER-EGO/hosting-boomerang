@@ -7,72 +7,75 @@ import { getEvent, cancelEvent, replayEvent } from '../../api/relay.js';
 import { classifyAttempt } from '../../map/relayLayout.js';
 import { INK, SLATE, RULE, BAD, OK, AMBER } from '../../theme.js';
 
-const OUTCOME_TEXT = {
-  delivered: ['Accepted', OK],
-  rejected: ['Refused for good (4xx)', BAD],
-  server_error: ['Receiver failed (5xx)', AMBER],
-  no_reply: ['No answer arrived', AMBER],
-  refused: ['Could not connect', BAD],
+// What each kind of attempt means, in plain words.
+const OUTCOMES = {
+  delivered: ['It arrived', 'The receiver accepted it.', OK],
+  rejected: ['Refused for good', 'The receiver said no (a 4xx answer). Retrying would not help, so Boomerang stopped.', BAD],
+  server_error: ['The receiver failed', 'It answered with a server error (5xx). Boomerang will try again.', AMBER],
+  no_reply: ['No answer came back', 'It may have done the work, but the reply never arrived. Boomerang cannot know, so it tries again.', AMBER],
+  refused: ['Could not connect', 'Nothing answered at that address. Boomerang will try again.', BAD],
 };
 
-function Row({ label, children }) {
-  return (
-    <div className="grid grid-cols-[7.5rem_1fr] gap-3 py-1.5 text-[13px]">
-      <dt style={{ color: SLATE }}>{label}</dt>
-      <dd className="m-0 min-w-0 break-words" style={{ color: INK }}>
-        {children}
-      </dd>
-    </div>
-  );
-}
+const NODES = {
+  sender: ['Your system', 'Anything that can send a web request: your backend, a payment provider, or the curl command at the bottom of this page. It sends each event once and does not need to know how delivery goes.'],
+  relay: ['Boomerang', 'Stores each event once, even if it is sent twice. Delivers it to the destination and tries again when delivery fails, waiting longer each time. After 5 tries it gives up but keeps the event so you can replay it.'],
+  destination: ['The destination', 'Where events are delivered. With the test receiver you decide how it behaves. With your own address, the line to it shows how the latest attempt ended.'],
+};
 
 function Attempt({ attempt }) {
-  const [text, color] = OUTCOME_TEXT[classifyAttempt(attempt)] ?? ['Unknown', SLATE];
+  const [title, meaning, color] = OUTCOMES[classifyAttempt(attempt)] ?? ['Unknown', '', SLATE];
   const headers = attempt.requestHeaders ?? {};
 
   return (
     <li className="border-t py-3" style={{ borderColor: RULE }}>
-      <p className="m-0 text-[13.5px] font-bold" style={{ color }}>
-        Attempt {attempt.number}: {text}
+      <p className="m-0 text-[15px] font-bold" style={{ color }}>
+        Try {attempt.number}: {title}
       </p>
-      <dl className="m-0 mt-1">
-        <Row label="Sent to">{attempt.destination ?? 'n/a'}</Row>
-        <Row label="Answer">
-          {attempt.httpStatus ?? 'none'}
-          {attempt.durationMs !== undefined && ` in ${attempt.durationMs} ms`}
-        </Row>
-        {attempt.error && <Row label="Error">{attempt.error}</Row>}
-        {attempt.responseSnippet && (
-          <Row label="Body back">
-            <span className="mono text-[12px]">{attempt.responseSnippet}</span>
-          </Row>
-        )}
-        {headers['X-Boomerang-Signature'] && (
-          <Row label="Signature">
-            <span className="mono break-all text-[11.5px]">{headers['X-Boomerang-Signature']}</span>
-          </Row>
-        )}
-        {headers['Idempotency-Key'] && (
-          <Row label="Idempotency-Key">
-            <span className="mono text-[12px]">{headers['Idempotency-Key']}</span>
-          </Row>
-        )}
-      </dl>
+      <p className="m-0 mt-1 text-[13.5px] leading-snug" style={{ color: SLATE }}>
+        {meaning}
+      </p>
+      <details className="mt-1.5 text-[13px]">
+        <summary className="cursor-pointer font-semibold" style={{ color: INK }}>
+          Technical details
+        </summary>
+        <dl className="m-0 mt-1 grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1">
+          <dt style={{ color: SLATE }}>Answer</dt>
+          <dd className="m-0">
+            {attempt.httpStatus ?? 'none'} in {attempt.durationMs} ms
+          </dd>
+          {attempt.error && (
+            <>
+              <dt style={{ color: SLATE }}>Error</dt>
+              <dd className="m-0">{attempt.error}</dd>
+            </>
+          )}
+          {attempt.responseSnippet && (
+            <>
+              <dt style={{ color: SLATE }}>Reply body</dt>
+              <dd className="mono m-0 break-all text-[12px]">{attempt.responseSnippet}</dd>
+            </>
+          )}
+          <dt style={{ color: SLATE }}>Event ID sent</dt>
+          <dd className="mono m-0 text-[12px]">{headers['Idempotency-Key']}</dd>
+          <dt style={{ color: SLATE }}>Signature</dt>
+          <dd className="mono m-0 break-all text-[11.5px]">{headers['X-Boomerang-Signature']}</dd>
+        </dl>
+      </details>
     </li>
   );
 }
 
 function EventView({ token, eventId, onChanged }) {
-  const fetcher = useCallback(() => getEvent(token, eventId), [token, eventId]);
-  const { data, error } = usePolling(fetcher, 1000, [eventId]);
+  const fetchEvent = useCallback(() => getEvent(token, eventId), [token, eventId]);
+  const { data, error } = usePolling(fetchEvent, 1000, [eventId]);
   const [note, setNote] = useState(null);
   const event = data?.event;
 
-  async function act(fn, done) {
+  async function act(action, message) {
     setNote(null);
     try {
-      const result = await fn(token, eventId);
-      setNote(done(result));
+      await action(token, eventId);
+      setNote(message);
       await onChanged();
     } catch (failure) {
       setNote(failure.message);
@@ -80,11 +83,7 @@ function EventView({ token, eventId, onChanged }) {
   }
 
   if (!event) {
-    return (
-      <p className="m-0 text-[14px]" style={{ color: error ? BAD : SLATE }}>
-        {error ?? 'Loading…'}
-      </p>
-    );
+    return <p className="m-0 text-[14px]" style={{ color: error ? BAD : SLATE }}>{error ?? 'Loading…'}</p>;
   }
 
   const canCancel = event.status === 'pending' || event.status === 'delivering';
@@ -93,51 +92,35 @@ function EventView({ token, eventId, onChanged }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="mono text-[14px] font-bold">{event.eventId}</span>
+        <span className="mono text-[15px] font-bold">{event.eventId}</span>
         <StatusBadge status={event.status} size="sm" />
-        {event.cancelRequested && event.status === 'delivering' && (
-          <span className="text-[12.5px]" style={{ color: AMBER }}>
-            stops when this attempt ends
-          </span>
-        )}
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
         <button
-          onClick={() => act(cancelEvent, (r) => (r.result === 'cancelled' ? 'Cancelled. No more attempts.' : 'An attempt is in flight. It will stop after it.'))}
+          onClick={() => act(cancelEvent, 'Cancelled. No more tries will be made.')}
           disabled={!canCancel}
-          className="min-h-11 rounded-[6px] border px-4 text-[14px] font-semibold disabled:opacity-40"
+          className="min-h-11 rounded-[6px] border px-4 text-[14px] font-semibold disabled:opacity-35"
           style={{ borderColor: BAD, color: BAD }}
         >
-          Cancel
+          Cancel this event
         </button>
         <button
-          onClick={() => act(replayEvent, () => 'Queued again with a fresh set of attempts.')}
+          onClick={() => act(replayEvent, 'Queued again with a fresh set of tries.')}
           disabled={!canReplay}
-          className="min-h-11 rounded-[6px] border px-4 text-[14px] font-semibold disabled:opacity-40"
+          className="min-h-11 rounded-[6px] border px-4 text-[14px] font-semibold disabled:opacity-35"
           style={{ borderColor: INK, color: INK }}
         >
           Replay
         </button>
       </div>
-      {note && (
-        <p role="status" className="m-0 mt-2 text-[13px]" style={{ color: SLATE }}>
-          {note}
-        </p>
-      )}
+      {note && <p role="status" className="m-0 mt-2 text-[13px]" style={{ color: SLATE }}>{note}</p>}
 
-      <p className="eyebrow m-0 mb-1 mt-4">Payload</p>
-      <pre className="mono m-0 overflow-x-auto rounded-[6px] p-2.5 text-[12px]" style={{ background: '#f4f7f5' }}>
-        {JSON.stringify(event.payload, null, 2)}
-      </pre>
-
-      <p className="eyebrow m-0 mb-1 mt-4">Attempts ({event.attempts.length})</p>
+      <p className="m-0 mt-4 text-[13px] font-bold">Its journey ({event.attempts.length} {event.attempts.length === 1 ? 'try' : 'tries'})</p>
       {event.attempts.length === 0 ? (
-        <p className="m-0 text-[13.5px]" style={{ color: SLATE }}>
-          Not tried yet.
-        </p>
+        <p className="m-0 mt-1 text-[13.5px]" style={{ color: SLATE }}>Waiting for its first try.</p>
       ) : (
-        <ol className="m-0 list-none p-0">
+        <ol className="m-0 mt-1 list-none p-0">
           {event.attempts.map((attempt) => (
             <Attempt key={attempt.number} attempt={attempt} />
           ))}
@@ -147,57 +130,28 @@ function EventView({ token, eventId, onChanged }) {
   );
 }
 
-function NodeView({ node, hook }) {
-  const own = Boolean(hook.destinationUrl);
-  const copy = {
-    sender: [
-      'Your system',
-      'Anything that can send an HTTP POST: your backend, a payment provider, curl. It sends once per event and never needs to know how delivery goes.',
-    ],
-    relay: [
-      'Boomerang',
-      'Stores each event once per id, then delivers it with a signature, backing off with jitter between tries. It retries on a network error, a timeout or a 5xx, and never on a 4xx. After five attempts it gives up and keeps the event so it can be replayed.',
-    ],
-    destination: [
-      own ? hook.destinationUrl : 'Boomerang catcher',
-      own
-        ? 'Your own URL. Boomerang cannot see inside it, so the line to it shows how the latest attempt ended. The address is re-read on every attempt: fix it and waiting events recover.'
-        : 'A receiver built into this service so you can try failures without running a server. Choose how it behaves above and watch the line change.',
-    ],
-  }[node];
-
-  return (
-    <>
-      <p className="m-0 text-[15px] font-bold">{copy[0]}</p>
-      <p className="m-0 mt-2 text-[14px] leading-[1.55]" style={{ color: SLATE }}>
-        {copy[1]}
-      </p>
-    </>
-  );
-}
-
-/** The side panel: details for whatever was clicked on the map or in the list. */
-export default function Inspector({ token, hook, eventId, node, onChanged, onClose }) {
-  const empty = !eventId && !node;
+/** Details for whatever was clicked: a dot on the map, a stop, or a log row. */
+export default function Inspector({ token, eventId, node, onChanged, onClose }) {
+  const nothing = !eventId && !node;
+  const [title, text] = NODES[node] ?? [];
 
   return (
     <Card
-      title="Inspector"
-      aside={
-        !empty && (
-          <button onClick={onClose} className="min-h-9 text-[13px] font-semibold underline underline-offset-4" style={{ color: SLATE }}>
-            Close
-          </button>
-        )
-      }
+      title="Details"
+      aside={!nothing && <button onClick={onClose} className="min-h-9 text-[13px] font-semibold underline underline-offset-4" style={{ color: SLATE }}>Close</button>}
     >
-      {empty && (
-        <p className="m-0 text-[14px]" style={{ color: SLATE }}>
-          Click any packet, or any of the three stops on the map, to see what really happened.
+      {nothing && (
+        <p className="m-0 text-[14.5px] leading-[1.55]" style={{ color: SLATE }}>
+          Click a dot on the map to follow that payment, or click Your system, Boomerang or the destination to learn what each does.
         </p>
       )}
       {eventId && <EventView token={token} eventId={eventId} onChanged={onChanged} />}
-      {!eventId && node && <NodeView node={node} hook={hook} />}
+      {!eventId && node && (
+        <>
+          <p className="m-0 text-[16px] font-bold">{title}</p>
+          <p className="m-0 mt-2 text-[14.5px] leading-[1.55]" style={{ color: SLATE }}>{text}</p>
+        </>
+      )}
     </Card>
   );
 }

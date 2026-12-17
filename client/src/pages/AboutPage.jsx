@@ -13,8 +13,8 @@ const PROFILE = {
 };
 
 const STACK = [
-  ['Backend', 'Node 24, Express 5, MongoDB with Mongoose, Zod'],
-  ['Frontend', 'React 19, Vite, Tailwind 4, Framer Motion'],
+  ['Backend', 'Node, Express, MongoDB with Mongoose, Zod'],
+  ['Frontend', 'React, Vite, Tailwind, Framer Motion'],
   ['Tests', 'Jest, Supertest, mongodb-memory-server'],
 ];
 

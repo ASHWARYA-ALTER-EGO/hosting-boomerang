@@ -32,9 +32,9 @@ const ICONS = {
 };
 
 const ITEMS = [
-  { id: 'relay', label: 'Relay' },
-  { id: 'proof', label: 'Proof run' },
   { id: 'how', label: 'How it works' },
+  { id: 'relay', label: 'Try the relay' },
+  { id: 'proof', label: 'Proof run' },
   { id: 'about', label: 'About' },
 ];
 
