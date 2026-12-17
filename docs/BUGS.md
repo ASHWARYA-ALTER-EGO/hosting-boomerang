@@ -158,11 +158,6 @@ new attempt. Two tests cover both halves: that the count equals the number of
 stored rows with no repeated numbers, and that a replayed event gets a fresh
 allowance.
 
-**What it teaches.** A derived field and the records it describes are two
-copies of one fact, and any write that updates only one of them will eventually
-make the system contradict itself. The interface would have shown "1 attempt"
-beside a list of two, the kind of small inconsistency that destroys trust in
-every other number on the screen.
 
 ---
 
@@ -182,10 +177,6 @@ receiver came back. The system was behaving correctly; the test was racing it.
 **Fix.** Poll until a real failed attempt is recorded, then restore the
 receiver immediately. Three consecutive runs reported 10/10.
 
-**What it teaches.** `sleep` in a test is an assumption about timing written in
-a way that never gets checked. Waiting for the condition you actually care
-about costs one loop and removes the race. An intermittent failure is also
-worse than a consistent one: it trains you to re-run until it passes.
 
 ---
 
@@ -201,7 +192,6 @@ worse than a consistent one: it trains you to re-run until it passes.
 
 **Fix.** Declare `replayOffset` on the schema. The new test failed first (`stored.replayOffset` was `undefined`), then passed.
 
-**What it teaches.** A schema that quietly discards unknown fields turns a typo or an omission into a silent behaviour change. A test has to exercise the unhappy path of a feature to catch it, and a test that only passes through the success path tells you almost nothing about the retry logic.
 
 ---
 
@@ -215,7 +205,6 @@ worse than a consistent one: it trains you to re-run until it passes.
 
 **Fix.** Set `minimize: false` on the event schema and default the payload to `{}` where it is read.
 
-**What it teaches.** A database layer can change the shape of data on the way in, so the empty case is worth its own test: it is where "nothing" and "missing" get confused.
 
 ---
 

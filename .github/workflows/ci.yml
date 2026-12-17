@@ -8,7 +8,7 @@ on:
 
 jobs:
   server:
-    name: Server: lint and tests
+    name: Server lint and tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,7 +31,7 @@ jobs:
         working-directory: server
 
   client:
-    name: Client: lint, tests and build
+    name: Client lint, tests and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,5 +53,3 @@ jobs:
 
       - run: npm run build
         working-directory: client
-        env:
-          VITE_API_URL: https://example.invalid
