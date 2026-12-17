@@ -1,7 +1,7 @@
 import { INK, SLATE, RULE, OK, BAD } from '../theme.js';
 
 const rows = (health) => [
-  ['API base URL', import.meta.env.VITE_API_URL ?? window.location.origin],
+  ['API base URL', import.meta.env.VITE_API_URL || window.location.origin],
   ['Database', health?.db ?? 'unknown'],
   ['Uptime', health ? `${health.uptimeSeconds}s` : '—'],
   ['Poll interval', '1000 ms'],

@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
@@ -19,6 +20,7 @@ export function createApp({
   receiverSecret = 'test-secret',
   slowDelayMs = 5000,
   receiverUrl = null,
+  clientDist = null,
 }) {
   const app = express();
 
@@ -47,6 +49,29 @@ export function createApp({
     }),
   );
   app.use('/receiver', createReceiverRouter({ secret: receiverSecret, slowDelayMs }));
+
+  // One-service deployment: when a built client sits beside the API, serve it
+  // from the same origin. Unknown API paths still fall through to the JSON 404.
+  if (clientDist) {
+    app.use(
+      express.static(clientDist, {
+        index: false,
+        setHeaders(res, filePath) {
+          // Vite fingerprints everything under /assets, so it can be cached forever.
+          if (filePath.includes(`${join(clientDist, 'assets')}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
+      }),
+    );
+    app.use((req, res, next) => {
+      const isApiPath = /^\/(api|receiver|health)(\/|$)/.test(req.path);
+      if ((req.method !== 'GET' && req.method !== 'HEAD') || isApiPath) return next();
+      // index.html must never be cached, or a new deploy would not be picked up.
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(join(clientDist, 'index.html'));
+    });
+  }
 
   app.use(notFound);
   app.use(errorHandler);

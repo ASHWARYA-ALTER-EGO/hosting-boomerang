@@ -23,3 +23,6 @@ Thumbs.db
 
 # local env
 .env.local
+
+# built client copied in for local one-service runs
+server/public/

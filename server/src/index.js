@@ -1,13 +1,21 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 import { env } from './config/env.js';
 import { createApp } from './app.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { createWorker } from './worker/index.js';
+
+// The one-service Docker image copies the built client to ./public next to src.
+// Locally that folder is absent, so the server stays API-only.
+const clientDir = fileURLToPath(new URL('../public', import.meta.url));
 
 async function start() {
   await connectDb(env.MONGO_URI);
 
   const app = createApp({
     clientOrigin: env.CLIENT_ORIGIN,
+    clientDist: existsSync(clientDir) ? clientDir : null,
     receiverSecret: env.RECEIVER_SECRET,
     // Slow mode must outlast the delivery timeout, or it would not be slow.
     slowDelayMs: env.DELIVERY_TIMEOUT_MS * 2,

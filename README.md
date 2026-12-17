@@ -304,6 +304,12 @@ Stated plainly, because an unstated limitation is a defect.
   Changing it on the host after a build has no effect; the site must be rebuilt.
   A build made without it says so on screen rather than quietly calling
   localhost.
+- **One-service deployment.** The root `Dockerfile` builds the client and copies
+  it into the API image, so a single service serves the UI and the API from one
+  origin. That build sets `VITE_SAME_ORIGIN=true`, which is why it needs no
+  `VITE_API_URL` and no CORS. Locally there is no `server/public` folder, so the
+  server stays API-only. The separate `client/` and `server/` Dockerfiles still
+  work for hosting the two apart.
 
 ---
 

@@ -1,5 +1,9 @@
 const configured = import.meta.env.VITE_API_URL;
 
+// The one-service build serves this client from the API itself, so an empty
+// base URL (same origin) is intended there rather than a mistake.
+const sameOrigin = import.meta.env.VITE_SAME_ORIGIN === 'true';
+
 /**
  * Where the API lives.
  *
@@ -11,7 +15,7 @@ const configured = import.meta.env.VITE_API_URL;
  * fail in a way that looks like a backend outage, so the mistake is reported
  * instead of hidden.
  */
-export const apiMisconfigured = !configured && import.meta.env.PROD;
+export const apiMisconfigured = !configured && import.meta.env.PROD && !sameOrigin;
 
 const BASE_URL = configured ?? (import.meta.env.PROD ? '' : 'http://localhost:4000');
 

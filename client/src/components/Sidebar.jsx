@@ -155,7 +155,7 @@ export default function Sidebar({ route, onNavigate, connected, loading, collaps
               {loading ? 'Connecting…' : connected ? 'Connected' : 'Unreachable'}
             </p>
             <p className="figure m-0 mt-1 truncate text-[11.5px]" style={{ color: SLATE }}>
-              {new URL(import.meta.env.VITE_API_URL ?? window.location.origin).host}
+              {new URL(import.meta.env.VITE_API_URL || window.location.origin).host}
             </p>
           </div>
         </div>
