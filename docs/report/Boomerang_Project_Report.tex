@@ -1,10 +1,10 @@
-\documentclass[12pt,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 
 \usepackage[T1]{fontenc}
 \usepackage{tgpagella}
 \usepackage{tgheros}
 \renewcommand{\familydefault}{\sfdefault}
-\usepackage[left=3cm,right=3cm,top=2.8cm,bottom=2.8cm]{geometry}
+\usepackage[left=2.4cm,right=2.4cm,top=2.3cm,bottom=2.3cm]{geometry}
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage{graphicx}
@@ -13,34 +13,38 @@
 \usepackage{titlesec}
 \usepackage{enumitem}
 \usepackage{needspace}
+\usepackage{float}
+\usepackage{fancyhdr}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
-\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
 
-\definecolor{ink}{HTML}{16232A}
-\definecolor{teal}{HTML}{087F78}
+% Frigga Cloud Labs navy and blue
+\definecolor{ink}{HTML}{0B2148}
+\definecolor{accent}{HTML}{2F6BFF}
 \color{ink}
 
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{10pt}
-\linespread{1.15}
+\setlength{\parskip}{6pt}
+\linespread{1.1}
 
-% headings: serif, dark, left-aligned, unnumbered
+% headings: serif, navy, underlined with a blue rule
 \newcommand{\serif}{\fontfamily{qpl}\selectfont}
 \titleformat{\section}{\serif\LARGE\bfseries}{}{0pt}{}
-\titlespacing*{\section}{0pt}{26pt}{8pt}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
 \titleformat{\subsection}{\serif\Large\bfseries}{}{0pt}{}
-\titlespacing*{\subsection}{0pt}{16pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt}{6pt}
 \setcounter{secnumdepth}{0}
 
-\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.2em}
+\setlist[itemize]{itemsep=2pt,topsep=2pt,parsep=0pt,leftmargin=1.3em,label={\color{accent}\textbullet}}
 
-% only a page number at the foot, none on the cover
-\usepackage{fancyhdr}
+% small corner text on every page but the cover
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
-\cfoot{\small\thepage}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[L]{\small\color{accent}Boomerang project report}
+\fancyfoot[R]{\small\thepage}
 
 \newcommand{\code}[1]{{\fontfamily{lmtt}\selectfont\small #1}}
 \newcommand{\link}[2]{\href{#1}{#2}}
@@ -49,11 +53,11 @@
 
 % ------------------------------------------------------------------ cover
 \thispagestyle{empty}
-\vspace*{3.2cm}
+\vspace*{3cm}
 
 {\serif\fontsize{46}{50}\selectfont\bfseries Boomerang\par}
 \vspace{6pt}
-{\color{teal}\rule{5.5cm}{2.2pt}}\par
+{\color{accent}\rule{5.5cm}{2.4pt}}\par
 \vspace{10pt}
 {\serif\Large\itshape Failed events come back. Duplicates don't.\par}
 
@@ -66,7 +70,6 @@
 
 \vspace{1.6cm}
 
-\normalsize
 \renewcommand{\arraystretch}{2}
 \begin{tabular}{@{}p{3.7cm}l@{}}
 Live app & \link{https://hosting-boomerang-production.up.railway.app}{hosting-boomerang-production.up.railway.app}\\
@@ -74,71 +77,89 @@ GitHub repository & \link{https://github.com/pradhanashwarya2122/boomerang}{gith
 GitHub profile & \link{https://github.com/pradhanashwarya2122}{github.com/pradhanashwarya2122}\\
 LinkedIn & \link{https://www.linkedin.com/in/ashwarya-pradhan-b94345451/}{linkedin.com/in/ashwarya-pradhan-b94345451}\\
 \end{tabular}
+\renewcommand{\arraystretch}{1.25}
 
 \clearpage
 
 % ------------------------------------------------------------------ body
 \section{The problem}
 
-When a shop takes a payment, the payment provider tells the shop's server about it with a webhook, which is just an HTTP request. Two things go wrong.
+When a shop takes a payment, the payment provider tells the shop's server with a webhook, which is just an HTTP request. Two things go wrong:
 
-The server may be down or slow when the request arrives, and then the order is lost. Or the server does the work and the reply gets lost on the way back. The provider can't tell the difference, so it sends the event again, and the customer is charged twice.
+\begin{itemize}
+  \item The server is down or slow when the request arrives, and the order is lost.
+  \item The server does the work but the reply gets lost. The provider can't tell, so it sends the event again, and the customer is charged twice.
+\end{itemize}
 
 \section{What Boomerang does}
 
-A sender posts an event to a private Boomerang address. Boomerang saves it first, then delivers it to the destination. If delivery fails, it waits a little longer each time and tries again, up to five times. Every try carries the same event ID, so a receiver that checks the ID can tell a repeat from a new payment.
+\begin{itemize}
+  \item A sender posts an event to a private Boomerang address.
+  \item Boomerang saves it first, then delivers it to the destination.
+  \item If delivery fails, it waits a little longer each time and tries again, up to five times.
+  \item Every try carries the same event ID, so a receiver that checks the ID can tell a repeat from a new payment.
+\end{itemize}
 
-It does not promise exactly-once delivery. No system can. It promises at-least-once delivery and gives the receiver what it needs to act only once.
+It does not promise exactly-once delivery, because no system can. It promises at-least-once delivery and gives the receiver what it needs to act only once.
 
 \subsection{Features}
 
-Every visitor gets a private endpoint without signing up, and it is deleted after 24 hours of inactivity. \code{POST /in/:token} returns 202 for a new event and 200 for a repeat, even when two copies arrive at the same instant. Retries use exponential backoff with jitter. Network errors, timeouts and 5xx answers are retried; a 4xx answer is final. Deliveries are signed with HMAC-SHA256.
+\begin{itemize}
+  \item A private endpoint for every visitor, with no signup, deleted after 24 hours of inactivity.
+  \item \code{POST /in/:token} returns 202 for a new event and 200 for a repeat, even if two copies arrive at the same instant.
+  \item Retries with exponential backoff and jitter. Network errors, timeouts and 5xx answers are retried. A 4xx answer is final.
+  \item Deliveries signed with HMAC-SHA256.
+  \item Cancel an event mid-retry, or replay one that failed.
+  \item Deliver to any public URL. Private addresses are refused.
+  \item A built-in test receiver that can be broken on purpose, with or without an ID check.
+  \item A proof page that runs six scenarios and counts what the receiver stored.
+\end{itemize}
 
-You can cancel an event in the middle of its retries or replay one that failed. The destination can be any public URL, and private addresses are refused. A built-in test receiver can be broken on purpose, with or without an ID check. A proof page runs six scenarios and counts what the receiver actually stored.
-
-\Needspace{13cm}
 \section{Using it}
 
-\subsection{An outage and the recovery}
-Pick \emph{Server down} on the Relay page and send five payments. They wait for their retry. Switch the receiver to \emph{Working} and they go through.
+\begin{itemize}
+  \item \textbf{Outage and recovery.} Pick \emph{Server down}, send five payments, and they wait for their retry. Switch to \emph{Working} and they go through.
+  \item \textbf{The double charge.} Pick \emph{Network drops} and untick \emph{Receiver ignores repeats}. The page reports a customer charged twice. Tick the box and the second request is ignored.
+  \item \textbf{Your own server.} Choose \emph{My own URL}, save your address and send a test event to see your server's real reply.
+  \item \textbf{The proof page.} Six real-life scenarios, each on a fresh receiver, with recorded and expected numbers side by side.
+\end{itemize}
 
-\begin{center}\vspace{-4pt}
-\includegraphics[width=0.8\textwidth]{../screenshots/01-relay-outage.jpg}
+\begin{center}
+\includegraphics[width=0.485\textwidth]{../screenshots/01-relay-outage.jpg}\hfill
+\includegraphics[width=0.485\textwidth]{../screenshots/02-double-charge.jpg}\\[3pt]
+{\small Left: five payments waiting after an outage. Right: a customer charged twice.}
 \end{center}
 
-\Needspace{14cm}
-\subsection{The double charge}
-Pick \emph{Network drops} and untick \emph{Receiver ignores repeats}. The receiver does the work, the reply is lost, Boomerang retries, and the page says a customer was charged twice. Tick the box again and the second request is ignored.
-
-\begin{center}\vspace{-4pt}
-\includegraphics[width=0.8\textwidth]{../screenshots/02-double-charge.jpg}
-\end{center}
-
-\subsection{Your own server}
-Choose \emph{My own URL}, save your address and send a test event. The page shows your server's real status code and reply. From a terminal, copy the \code{curl} command on the page and post to your private endpoint.
-
-\Needspace{11cm}
-\subsection{The proof page}
-Six scenarios that go wrong in real life, each on a fresh receiver. The numbers the receiver recorded are shown next to the ones expected.
-
-\begin{center}\vspace{-4pt}
-\includegraphics[width=0.8\textwidth]{../screenshots/03-proof.jpg}
+\begin{center}
+\includegraphics[width=0.5\textwidth]{../screenshots/03-proof.jpg}\\[3pt]
+{\small The proof page, six of six scenarios passing.}
 \end{center}
 
 \section{Stack}
 
-MongoDB with Mongoose, Express 5, React 19 with Vite and Tailwind 4, and Node 24. JavaScript only. Zod validates requests and environment variables. Jest, Supertest and mongodb-memory-server test the server, and Node's test runner tests the client. There are no WebSockets: the page asks for updates once a second.
+\begin{itemize}
+  \item MongoDB with Mongoose for the data.
+  \item Express 5 on Node 24 for the API and the delivery worker.
+  \item React 19 with Vite and Tailwind 4 for the interface.
+  \item Zod for input checks. Jest and Supertest for server tests, Node's test runner for the client.
+  \item JavaScript only, no WebSockets: the page asks for updates once a second.
+\end{itemize}
 
-\Needspace{12cm}
 \section{How it is built}
 
-One Node process runs the API and a worker. The worker claims a due event with a short lease, so two workers can never deliver the same one, sends the signed request and records every try. Duplicates are stopped by a unique index on hook token and event ID.
+\begin{itemize}
+  \item One Node process runs the API and a worker.
+  \item The worker claims a due event with a short lease, so two workers can never deliver the same one.
+  \item It sends the signed request and records every try.
+  \item A unique index on hook token and event ID stops duplicates.
+\end{itemize}
 
-\begin{center}
-\begin{tikzpicture}[
-  node distance=0.95cm and 1.2cm,
-  box/.style={draw=ink, thick, rectangle, minimum width=2.9cm, minimum height=0.95cm, align=center, fill=white, font=\small},
-  store/.style={draw=teal, very thick, rectangle, minimum width=2.9cm, minimum height=0.95cm, align=center, font=\small},
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.8, transform shape,
+  node distance=0.8cm and 1.1cm,
+  box/.style={draw=ink, thick, rectangle, minimum width=2.8cm, minimum height=0.9cm, align=center, fill=white, font=\small},
+  store/.style={draw=accent, very thick, rectangle, minimum width=2.8cm, minimum height=0.9cm, align=center, font=\small},
   arr/.style={-{Stealth[length=2.6mm]}, thick, color=ink}
 ]
   \node[box] (ui) {React app\\polls every second};
@@ -147,8 +168,8 @@ One Node process runs the API and a worker. The worker claims a due event with a
   \node[box, above=of api] (snd) {Any sender\\POST /in/:token};
   \node[store, below=of svc] (db) {MongoDB\\hooks, events,\\attempts, hits};
   \node[box, below=of api] (wrk) {Worker\\claims due events};
-  \node[box, below left=0.95cm and 0.2cm of wrk] (cat) {Built-in test\\receiver};
-  \node[box, below right=0.95cm and 0.2cm of wrk] (ext) {Your server};
+  \node[box, below left=0.8cm and 0.2cm of wrk] (cat) {Built-in test\\receiver};
+  \node[box, below right=0.8cm and 0.2cm of wrk] (ext) {Your server};
   \draw[arr] (ui) -- (api);
   \draw[arr] (snd) -- (api);
   \draw[arr] (api) -- (svc);
@@ -157,17 +178,17 @@ One Node process runs the API and a worker. The worker claims a due event with a
   \draw[arr] (wrk) -- (cat);
   \draw[arr] (wrk) -- (ext);
 \end{tikzpicture}
-\end{center}
+\end{figure}
 
-\Needspace{10cm}
+\Needspace{7cm}
 \subsection{API}
 
-{\small\begin{tabularx}{\textwidth}{@{}p{6.6cm}X@{}}
+{\small\begin{tabularx}{\textwidth}{@{}p{6.4cm}X@{}}
 \toprule
 Request & Purpose\\
 \midrule
 \code{POST /api/hooks} & Create a private endpoint\\
-\code{PATCH /api/hooks/:token} & Change the destination or the test receiver\\
+\code{PATCH /api/hooks/:token} & Change the destination or test receiver\\
 \code{POST /in/:token} & Send an event: 202 new, 200 repeat\\
 \code{GET /api/hooks/:token/events} & List events and how the last try ended\\
 \code{GET /api/hooks/:token/events/:id} & One event with every attempt\\
@@ -181,21 +202,29 @@ Request & Purpose\\
 
 \subsection{Validation and errors}
 
-Every route checks its input with a Zod schema, and bad input returns 400 with the fields that failed. All errors use one shape, \code{\{ error: \{ code, message, details \} \}}, including malformed JSON, a body over 32 KB, an unknown route and a refused destination. Environment variables are checked at startup, and the server will not start with a lease shorter than the delivery timeout.
-
-Destination addresses are checked when saved and again on every connection. Redirects are not followed and reply size is capped. Endpoint creation, writes and the proof run are rate-limited, and each endpoint holds at most 500 events. When the API can't be reached, the page shows an offline banner.
+\begin{itemize}
+  \item Every route checks its input with a Zod schema. Bad input returns 400 and names the fields that failed.
+  \item All errors share one shape, \code{\{ error: \{ code, message, details \} \}}: bad JSON, a body over 32 KB, an unknown route, a refused destination.
+  \item Environment variables are checked at startup. The server won't start with a lease shorter than the delivery timeout.
+  \item Destination addresses are checked when saved and on every connection. Redirects are not followed and reply size is capped.
+  \item Endpoint creation, writes and the proof run are rate-limited. Each endpoint holds at most 500 events.
+  \item The page shows an offline banner when the API can't be reached.
+\end{itemize}
 
 \section{Testing}
 
-There are 120 server tests in 6 suites and 17 client tests. Both linters are clean and 6 of 6 proof scenarios pass. The server tests run against a real in-memory MongoDB, not a mock, so the duplicate check and the lease logic are tested on the real thing. The repository's test report lists what is not covered.
+\begin{itemize}
+  \item 120 server tests in 6 suites and 17 client tests, all passing, with both linters clean.
+  \item The server tests use a real in-memory MongoDB, not a mock, so the duplicate check and the lease logic are tested on the real thing.
+  \item The proof page passes six of six scenarios. The repository's test report lists what is not covered.
+\end{itemize}
 
 \section{Running it}
 
-The app is deployed on Railway as one service. A single Docker image builds the React client, and Express serves the page and the API from the same address.
-
-\link{https://hosting-boomerang-production.up.railway.app}{hosting-boomerang-production.up.railway.app}
-
-To run it locally you need Node 24 or newer. \code{dev:memory} starts a temporary MongoDB, so nothing else has to be installed. Run these, then open \code{localhost:5173}.
+\begin{itemize}
+  \item \textbf{Online:} \link{https://hosting-boomerang-production.up.railway.app}{hosting-boomerang-production.up.railway.app}. It runs on Railway as one service: one Docker image builds the React app and Express serves both the page and the API.
+  \item \textbf{Locally:} Node 24 or newer. \code{dev:memory} starts a temporary MongoDB, so nothing else needs installing. Then open \code{localhost:5173}.
+\end{itemize}
 
 \begin{quote}\small\ttfamily
 git clone https://github.com/pradhanashwarya2122/boomerang\\
@@ -207,28 +236,25 @@ cd ../client \&\& npm install \&\& npm run dev
 
 I built this project with AI tools, Claude Code and the Code0 extension, and treated everything they wrote as a draft to read, run and check. These are the five places I used Code0.
 
-\subsection{Deploying on Railway}
-Code0 guided me through the deploy and explained which settings and dependencies Railway needed. I confirmed it worked by opening the live site and its health check.
+\begin{itemize}
+  \item \textbf{Deploying on Railway.} It guided me through the deploy and which settings and dependencies were needed. I confirmed it worked by opening the live site and its health check.
+  \item \textbf{The duplicate-entries bug.} It helped me find and fix a bug where the app accepted duplicates. I checked the fix by running the tests.
+  \item \textbf{Explaining the retry logic.} Its answer matched the code I read myself, and it noticed something I had missed: after a replay, the retry delay did not start over. That was a real bug.
+  \item \textbf{Fixing the replay delay.} It made a one-line fix and added a test. I ran the whole suite, then put the old line back myself to confirm the new test fails.
+  \item \textbf{Correcting a wrong description.} A comment and a design note called the backoff ``full jitter'', but the code waits between half and all of the delay. It fixed both and changed nothing else. I read the diff and ran the tests.
+\end{itemize}
 
-\subsection{The duplicate-entries bug}
-Code0 helped me find and fix a bug where the app accepted duplicate entries. I checked the fix by running the tests.
+Code0 saved me time on the deploy and found a bug in code I thought was finished. Each time I still read the change and ran the tests before keeping it, and I turned down one refactor it suggested. That is how I plan to work from here: Code0 in my regular code and tasks, with me checking what it produces. I'm excited to work on projects like this one.
 
-\subsection{Explaining the retry logic}
-I asked Code0 to explain how a failed attempt is retried. I read the two files myself and its answer matched. It also noticed something I had missed: after a replay, the retry delay did not start over. That was a real bug.
-
-\subsection{Fixing the replay delay}
-I had Code0 make the one-line fix and add a test. I ran the whole test suite, then put the old line back myself to check that the new test fails. It does, so the test is doing its job.
-
-\subsection{Correcting a wrong description}
-A code comment and a design note called the backoff ``full jitter'', but the code waits between half and all of the delay. Code0 fixed both and changed nothing else. I read the diff and ran the tests.
-
-\subsection{What it gave me}
-Code0 saved me time on the deploy, and it found a bug in code I thought was finished. Each time I still read the change and ran the tests before keeping it, and I turned down one refactor it suggested. That is how I plan to work from here: Code0 in my regular code and tasks, with me checking what it produces. I'm excited to work on projects like this one.
-
-The bugs I found are in \code{docs/BUGS.md}, and the full notes for each Code0 task are in \code{docs/CODE0\_TASKS.md}.
+The bugs I found are in \code{docs/BUGS.md}, and the full notes for each task are in \code{docs/CODE0\_TASKS.md}.
 
 \section{Limits}
 
-Delivery is at-least-once, not exactly-once, so stopping a repeat is the receiver's job. One process runs both the API and the worker. Updates come by polling, not a socket. Endpoints are anonymous and expire after 24 hours.
+\begin{itemize}
+  \item Delivery is at-least-once, not exactly-once, so stopping a repeat is the receiver's job.
+  \item One process runs both the API and the worker.
+  \item Updates come by polling, not a socket.
+  \item Endpoints are anonymous and expire after 24 hours.
+\end{itemize}
 
 \end{document}
