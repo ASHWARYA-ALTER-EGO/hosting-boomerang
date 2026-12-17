@@ -1,189 +1,142 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[10.5pt,a4paper]{article}
 
-\usepackage[margin=2.3cm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage{tgpagella}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[left=2.6cm,right=2.6cm,top=2.4cm,bottom=2.4cm]{geometry}
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{enumitem}
 \usepackage{titlesec}
-\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{needspace}
 \usepackage{tikz}
-\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
-
 \usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
 
+\definecolor{ink}{HTML}{16232A}
 \definecolor{teal}{HTML}{087F78}
-\definecolor{ink}{HTML}{14262E}
-\definecolor{soft}{HTML}{E8F3F1}
+\color{ink}
 
-\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.6em}{}
-\titleformat{\subsection}{\large\bfseries\color{teal}}{\thesubsection}{0.6em}{}
-\setlist{itemsep=2pt,topsep=4pt}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{6pt}
+\setlength{\parskip}{7pt}
+\linespread{1.08}
 
+% headings: serif, dark, left-aligned, unnumbered
+\newcommand{\serif}{\fontfamily{qpl}\selectfont}
+\titleformat{\section}{\serif\LARGE\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{18pt}{4pt}
+\titleformat{\subsection}{\serif\Large\bfseries}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{12pt}{3pt}
+\setcounter{secnumdepth}{0}
+
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.2em}
+
+% only a page number at the foot, none on the cover
+\usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
-\lhead{\small Boomerang}
-\rhead{\small Project report}
+\renewcommand{\headrulewidth}{0pt}
 \cfoot{\small\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
 
-\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\code}[1]{{\fontfamily{lmtt}\selectfont\small #1}}
+\newcommand{\link}[2]{\href{#1}{#2}}
 
 \begin{document}
 
-% ---------------------------------------------------------------- title
-\begin{center}
-  {\fontsize{34}{40}\selectfont\bfseries\color{ink} Boomerang}\\[6pt]
-  {\Large\itshape Failed events come back. Duplicates don't.}\\[14pt]
-  {\large Project report}\\[4pt]
-  Ashwarya Pradhan\\
-  Software Developer Intern assignment, Frigga Cloud Labs
-\end{center}
+% ------------------------------------------------------------------ cover
+\thispagestyle{empty}
+\vspace*{3.2cm}
 
+{\serif\fontsize{46}{50}\selectfont\bfseries Boomerang\par}
 \vspace{6pt}
-\begin{center}
-\fcolorbox{teal}{soft}{%
-\begin{minipage}{0.94\textwidth}
-\vspace{6pt}
-\renewcommand{\arraystretch}{1.5}
-\begin{tabular}{@{}p{4.1cm}l@{}}
-\textbf{Live app} & \url{https://hosting-boomerang-production.up.railway.app}\\
-\textbf{GitHub repository} & \url{https://github.com/pradhanashwarya2122/boomerang}\\
-\textbf{Author} & Ashwarya Pradhan, Manipal University Jaipur\\
-\textbf{GitHub profile} & \url{https://github.com/pradhanashwarya2122}\\
-\textbf{LinkedIn} & \url{https://www.linkedin.com/in/ashwarya-pradhan-b94345451/}\\
+{\color{teal}\rule{5.5cm}{2.2pt}}\par
+\vspace{10pt}
+{\serif\Large\itshape Failed events come back. Duplicates don't.\par}
+
+\vspace{2.2cm}
+
+{\large Project report}\\
+{\large Ashwarya Pradhan}\\[3pt]
+Manipal University Jaipur\\
+Software Developer Intern assignment, Frigga Cloud Labs
+
+\vspace{1.4cm}
+
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{@{}p{4.2cm}l@{}}
+Live app & \link{https://hosting-boomerang-production.up.railway.app}{hosting-boomerang-production.up.railway.app}\\
+GitHub repository & \link{https://github.com/pradhanashwarya2122/boomerang}{github.com/pradhanashwarya2122/boomerang}\\
+GitHub profile & \link{https://github.com/pradhanashwarya2122}{github.com/pradhanashwarya2122}\\
+LinkedIn & \link{https://www.linkedin.com/in/ashwarya-pradhan-b94345451/}{linkedin.com/in/ashwarya-pradhan-b94345451}\\
 \end{tabular}
-\vspace{6pt}
-\end{minipage}}
-\end{center}
-
-\vspace{6pt}
-\begin{center}
-\includegraphics[width=0.92\textwidth]{../screenshots/00-landing.jpg}
-\end{center}
 
 \clearpage
-\tableofcontents
-\clearpage
 
-% ---------------------------------------------------------------- 1
-\section{What the project is, in one minute}
+% ------------------------------------------------------------------ body
+\section{The problem}
 
-When a shop takes a payment, it tells your own system about it by sending a message over the internet. That message is called a \emph{webhook}. Networks are not perfectly reliable, so two things go wrong all the time:
+When a shop takes a payment, the payment provider tells the shop's server about it with a webhook, which is just an HTTP request. Two things go wrong.
 
-\begin{itemize}
-  \item \textbf{Your server is down or slow} at the moment the message arrives. The message is lost and nobody notices. An order is never created.
-  \item \textbf{Your server does the work, but the reply gets lost on the way back.} The sender cannot tell, so it sends the message again. The customer is charged twice.
-\end{itemize}
+The server may be down or slow when the request arrives, and then the order is lost. Or the server does the work and the reply gets lost on the way back. The provider can't tell the difference, so it sends the event again, and the customer is charged twice.
 
-\textbf{Boomerang} sits in the middle and fixes both. A sender posts an event to a private Boomerang address. Boomerang saves it first, then delivers it to the destination. If delivery fails, Boomerang keeps the event, waits a little longer each time, and tries again. Every try carries the same event ID, so a receiver that checks the ID can see that a repeat is a repeat and act only once.
+\section{What Boomerang does}
 
-The idea is easy to remember: \emph{a failed event comes back like a boomerang, and a duplicate does not get through twice.}
+A sender posts an event to a private Boomerang address. Boomerang saves it first, then delivers it to the destination. If delivery fails, it waits a little longer each time and tries again, up to five times. Every try carries the same event ID, so a receiver that checks the ID can tell a repeat from a new payment.
 
-\subsection*{What it does not claim}
-No system can promise that a message is delivered exactly once. Boomerang promises that it is delivered \emph{at least once}, and it gives the receiver the event ID it needs to make the second half true. This is stated openly in the project's design notes.
+It does not promise exactly-once delivery. No system can. It promises at-least-once delivery and gives the receiver what it needs to act only once.
 
-% ---------------------------------------------------------------- 2
-\section{The practical problem it solves}
+\subsection{Features}
 
-Think of an online shop that sells a course. A student pays. The payment provider sends the shop's server a message: ``order 1001 is paid''.
+Every visitor gets a private endpoint without signing up, and it is deleted after 24 hours of inactivity. \code{POST /in/:token} returns 202 for a new event and 200 for a repeat, even when two copies arrive at the same instant. Retries use exponential backoff with jitter. Network errors, timeouts and 5xx answers are retried; a 4xx answer is final. Deliveries are signed with HMAC-SHA256.
 
-\begin{center}
-\begin{tabularx}{\textwidth}{@{}p{3.6cm}X X@{}}
-\toprule
-\textbf{Situation} & \textbf{Without Boomerang} & \textbf{With Boomerang}\\
-\midrule
-Server is restarting during the payment & The message is lost. The student paid and gets nothing. & The event is saved, retried with growing delays, and delivered once the server is back.\\
-\addlinespace
-Server worked but the reply was lost & The provider resends, and the student is charged or shipped to twice. & The retry carries the same ID. The receiver ignores the repeat.\\
-\addlinespace
-The same event arrives twice at the same instant & Two copies are processed. & The second copy is recognised and not queued again.\\
-\addlinespace
-Something is wrong and nobody knows why & No record of what was sent or what came back. & Every try is stored with the answer it got and how long it took.\\
-\bottomrule
-\end{tabularx}
+You can cancel an event in the middle of its retries or replay one that failed. The destination can be any public URL, and private addresses are refused. A built-in test receiver can be broken on purpose, with or without an ID check. A proof page runs six scenarios and counts what the receiver actually stored.
+
+\Needspace{11.5cm}
+\section{Using it}
+
+\subsection{An outage and the recovery}
+Pick \emph{Server down} on the Relay page and send five payments. They wait for their retry. Switch the receiver to \emph{Working} and they go through.
+
+\begin{center}\vspace{-4pt}
+\includegraphics[width=0.74\textwidth]{../screenshots/01-relay-outage.jpg}
 \end{center}
 
-% ---------------------------------------------------------------- 3
-\section{Core features}
+\Needspace{9.5cm}
+\subsection{The double charge}
+Pick \emph{Network drops} and untick \emph{Receiver ignores repeats}. The receiver does the work, the reply is lost, Boomerang retries, and the page says a customer was charged twice. Tick the box again and the second request is ignored.
 
-\begin{itemize}
-  \item \textbf{Private endpoints.} Every visitor gets their own endpoint instantly, with no signup. It is deleted after 24 hours without use.
-  \item \textbf{Safe ingest.} Sending an event to \code{POST /in/:token} answers \code{202} for a new event and \code{200} for a repeat. A repeat is never queued twice, even when two copies arrive at the same moment.
-  \item \textbf{Retries with backoff.} The wait between tries grows exponentially with a little random jitter. Up to five tries. Network errors, timeouts and server errors (5xx) are retried. A client error (4xx) is final, because retrying will not help.
-  \item \textbf{Signed deliveries.} Each delivery carries an HMAC-SHA256 signature so the receiver can verify it came from Boomerang.
-  \item \textbf{Cancel and replay.} Stop an event that is mid-retry, or bring a failed one back with a fresh set of retries.
-  \item \textbf{Your own destination.} Deliver to any public URL. Private and internal addresses are refused so the tool cannot be used to attack a network.
-  \item \textbf{A built-in test receiver} that you can break on purpose: server down, network drops, very slow, refuses everything, a 10-second power cut, with or without an ID check.
-  \item \textbf{A live map} where each dot is a real stored event, plus a delivery log, per-try details and a record of what the receiver kept.
-  \item \textbf{A proof run} that executes six scenarios against the real engine and counts what the receiver actually stored.
-\end{itemize}
-
-% ---------------------------------------------------------------- 4
-\section{User workflows}
-
-\subsection{Watch a failure and the recovery}
-Open the \emph{Relay} page, choose \emph{Server down}, and press \emph{Send 5 at once}. Five events wait below Boomerang for their retry. Switch the receiver to \emph{Working} and they travel through to \emph{delivered}.
-
-\begin{center}
-\includegraphics[width=0.9\textwidth]{../screenshots/01-relay-outage.jpg}
+\begin{center}\vspace{-4pt}
+\includegraphics[width=0.74\textwidth]{../screenshots/02-double-charge.jpg}
 \end{center}
 
-\subsection{See the double charge, then prevent it}
-Choose \emph{Network drops}, untick \emph{Receiver ignores repeats}, and send a payment. The receiver did the work, the reply was lost, Boomerang retried, and the page reports that a customer was charged twice. Tick the box and repeat: the second request is ignored.
+\subsection{Your own server}
+Choose \emph{My own URL}, save your address and send a test event. The page shows your server's real status code and reply. From a terminal, copy the \code{curl} command on the page and post to your private endpoint.
 
-\begin{center}
-\includegraphics[width=0.9\textwidth]{../screenshots/02-double-charge.jpg}
+\Needspace{9.5cm}
+\subsection{The proof page}
+Six scenarios that go wrong in real life, each on a fresh receiver. The numbers the receiver recorded are shown next to the ones expected.
+
+\begin{center}\vspace{-4pt}
+\includegraphics[width=0.74\textwidth]{../screenshots/03-proof.jpg}
 \end{center}
 
-\subsection{Use it with your own server}
-Choose \emph{My own URL}, save your address, and send a test event. The page shows your server's real status code and reply. From code or a terminal, copy the \code{curl} command from the page and post to your private endpoint.
+\section{Stack}
 
-\subsection{Check it for yourself}
-The \emph{Proof} page runs six situations that go wrong in real life, each on a fresh throwaway receiver, and shows the numbers the receiver recorded next to the numbers that were expected.
+MongoDB with Mongoose, Express 5, React 19 with Vite and Tailwind 4, and Node 24. JavaScript only. Zod validates requests and environment variables. Jest, Supertest and mongodb-memory-server test the server, and Node's test runner tests the client. There are no WebSockets: the page asks for updates once a second.
 
-\begin{center}
-\includegraphics[width=0.9\textwidth]{../screenshots/03-proof.jpg}
-\end{center}
-
-% ---------------------------------------------------------------- 5
-\section{Technology: the MERN stack}
-
-\begin{center}
-\begin{tabularx}{\textwidth}{@{}l X@{}}
-\toprule
-\textbf{Layer} & \textbf{What is used}\\
-\midrule
-\textbf{M}ongoDB & MongoDB with Mongoose. A unique index on \code{\{hookToken, eventId\}} does the duplicate check, and a sparse unique index does the receiver's check.\\
-\textbf{E}xpress & Express 5 with helmet, cors and express-rate-limit.\\
-\textbf{R}eact & React 19, built with Vite, styled with Tailwind CSS 4, animation with Framer Motion and SVG.\\
-\textbf{N}ode.js & Node 24. One process runs the API and the delivery worker.\\
-Validation & Zod, for request bodies, query strings and environment variables.\\
-Testing & Jest, Supertest and mongodb-memory-server on the server; Node's built-in test runner on the client.\\
-Language & JavaScript only.\\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-The app deliberately uses no WebSockets (the page asks for updates once a second, which is simpler and heals itself if a request is dropped), no login, and no third-party AI service.
-
-% ---------------------------------------------------------------- 6
-\clearpage
 \section{How it is built}
 
-\subsection{Architecture}
+One Node process runs the API and a worker. The worker claims a due event with a short lease, so two workers can never deliver the same one, sends the signed request and records every try. Duplicates are stopped by a unique index on hook token and event ID.
 
 \begin{center}
 \begin{tikzpicture}[
-  node distance=1.0cm and 1.3cm,
-  box/.style={draw=ink, thick, rectangle, minimum width=2.9cm, minimum height=1.0cm, align=center, fill=white, font=\small},
-  store/.style={draw=teal, very thick, rectangle, minimum width=2.9cm, minimum height=1.0cm, align=center, fill=soft, font=\small},
+  node distance=0.95cm and 1.2cm,
+  box/.style={draw=ink, thick, rectangle, minimum width=2.9cm, minimum height=0.95cm, align=center, fill=white, font=\small},
+  store/.style={draw=teal, very thick, rectangle, minimum width=2.9cm, minimum height=0.95cm, align=center, font=\small},
   arr/.style={-{Stealth[length=2.6mm]}, thick, color=ink}
 ]
   \node[box] (ui) {React app\\polls every second};
@@ -192,9 +145,8 @@ The app deliberately uses no WebSockets (the page asks for updates once a second
   \node[box, above=of api] (snd) {Any sender\\POST /in/:token};
   \node[store, below=of svc] (db) {MongoDB\\hooks, events,\\attempts, hits};
   \node[box, below=of api] (wrk) {Worker\\claims due events};
-  \node[box, below left=1.0cm and 0.2cm of wrk] (cat) {Built-in test\\receiver};
-  \node[box, below right=1.0cm and 0.2cm of wrk] (ext) {Your server};
-
+  \node[box, below left=0.95cm and 0.2cm of wrk] (cat) {Built-in test\\receiver};
+  \node[box, below right=0.95cm and 0.2cm of wrk] (ext) {Your server};
   \draw[arr] (ui) -- (api);
   \draw[arr] (snd) -- (api);
   \draw[arr] (api) -- (svc);
@@ -205,127 +157,56 @@ The app deliberately uses no WebSockets (the page asks for updates once a second
 \end{tikzpicture}
 \end{center}
 
-\subsection{What happens to one event}
+\Needspace{9cm}
+\subsection{API}
 
-\begin{enumerate}
-  \item The sender posts the event. Boomerang saves it first and answers \code{202 Accepted}. Nothing is lost from this point on.
-  \item A background worker claims the event with a short exclusive \emph{lease}, so two workers can never deliver the same event at once.
-  \item The worker sends a signed request to the destination with the same event ID on every try.
-  \item If the destination answers well, the event is \emph{delivered}. If it fails in a way that may pass, the try is recorded and the next one is scheduled with a longer wait. After five tries, or a final answer such as 400, the event is marked \emph{failed} and can be replayed by hand.
-\end{enumerate}
-
-\subsection{Project structure}
-
-\begin{center}
-\begin{tabularx}{\textwidth}{@{}l X@{}}
+\begin{tabularx}{\textwidth}{@{}p{6.2cm}X@{}}
 \toprule
-\textbf{Folder} & \textbf{Contents}\\
+Request & Purpose\\
 \midrule
-\code{server/src/routes} & HTTP routes: endpoints, events, proof run.\\
-\code{server/src/middleware} & Zod validation, rate limits, one shared error format.\\
-\code{server/src/models} & Mongoose models: Hook, Event, Attempt, Hit.\\
-\code{server/src/services} & The logic: relay, delivery, backoff, address safety checks, proof.\\
-\code{server/src/worker} & Polls for due events and delivers them.\\
-\code{server/src/receiver} & The built-in test receiver you can break on purpose.\\
-\code{server/tests} & Jest and Supertest tests against a real in-memory MongoDB.\\
-\code{client/src/pages} & How it works, Relay, Proof, About.\\
-\code{client/src/components} & Navigation, hero animation, map and panels.\\
-\code{client/src/hooks}, \code{map}, \code{api} & Polling, layout logic with tests, one small file per API area.\\
-\code{docs} & Design decisions, bugs found, test report, demo guide.\\
+\code{POST /api/hooks} & Create a private endpoint\\
+\code{PATCH /api/hooks/:token} & Change the destination or the test receiver\\
+\code{POST /in/:token} & Send an event: 202 new, 200 repeat\\
+\code{GET /api/hooks/:token/events} & List events and how the last try ended\\
+\code{GET /api/hooks/:token/events/:id} & One event with every attempt\\
+\code{POST .../events/:id/cancel} & Cancel an event\\
+\code{POST .../events/:id/replay} & Replay a failed event\\
+\code{GET /api/proof}, \code{POST /api/proof/:id} & List and run the proof scenarios\\
+\code{GET /health} & Health and database state\\
 \bottomrule
 \end{tabularx}
-\end{center}
 
-\subsection{API handling}
+\subsection{Validation and errors}
 
-\begin{center}
-\begin{tabularx}{\textwidth}{@{}l X@{}}
-\toprule
-\textbf{Request} & \textbf{Purpose}\\
-\midrule
-\code{POST /api/hooks} & Create a private endpoint.\\
-\code{PATCH /api/hooks/:token} & Change the destination or the test receiver's behaviour.\\
-\code{POST /in/:token} & Send an event. \code{202} new, \code{200} repeat.\\
-\code{GET /api/hooks/:token/events} & List events and how the latest try ended.\\
-\code{GET /api/hooks/:token/events/:id} & One event with every attempt.\\
-\code{POST .../events/:id/cancel} & Cancel an event.\\
-\code{POST .../events/:id/replay} & Replay a failed event.\\
-\code{GET /api/proof}, \code{POST /api/proof/:id} & List and run the proof scenarios.\\
-\code{GET /health} & Health and database state.\\
-\bottomrule
-\end{tabularx}
-\end{center}
+Every route checks its input with a Zod schema, and bad input returns 400 with the fields that failed. All errors use one shape, \code{\{ error: \{ code, message, details \} \}}, including malformed JSON, a body over 32 KB, an unknown route and a refused destination. Environment variables are checked at startup, and the server will not start with a lease shorter than the delivery timeout.
 
-\subsection{Validation and error handling}
+Destination addresses are checked when saved and again on every connection. Redirects are not followed and reply size is capped. Endpoint creation, writes and the proof run are rate-limited, and each endpoint holds at most 500 events. When the API can't be reached, the page shows an offline banner.
 
-\begin{itemize}
-  \item Every route checks its input with a Zod schema in one shared middleware. A bad request gets \code{400} with the list of problems and which field each belongs to.
-  \item Every error leaves the API in one shape: \code{\{ error: \{ code, message, details \} \}}. Malformed JSON, a body over 32~KB, an unknown route, an unknown token and a refused destination each have their own code.
-  \item Environment variables are validated when the server starts. It exits with a readable message when one is missing, and refuses a lease shorter than the delivery timeout.
-  \item Destination addresses are checked when saved and again on every connection. Redirects are not followed and the size of a reply is capped, which defends against server-side request forgery.
-  \item Endpoint creation, writes and the proof run are rate-limited, and each endpoint holds at most 500 events.
-  \item The page shows an offline banner when the API cannot be reached, and each action reports its own failure next to its button.
-\end{itemize}
-
-% ---------------------------------------------------------------- 7
 \section{Testing}
 
-\begin{center}
-\begin{tabular}{@{}ll@{}}
-\toprule
-\textbf{Suite} & \textbf{Result}\\
-\midrule
-Server (Jest, Supertest, in-memory MongoDB) & 119 tests, 6 suites, all passing\\
-Client (Node test runner) & 17 tests, all passing\\
-Linting (ESLint, Oxlint) & clean\\
-In-app proof run & 6 of 6 scenarios pass\\
-\bottomrule
-\end{tabular}
-\end{center}
+There are 119 server tests in 6 suites and 17 client tests. Both linters are clean and 6 of 6 proof scenarios pass. The server tests run against a real in-memory MongoDB, not a mock, so the duplicate check and the lease logic are tested on the real thing. The repository's test report lists what is not covered.
 
-The database is a real MongoDB started in memory, not a mock, so the duplicate protection and the lease logic are tested against the real thing. The repository's test report lists what is not covered.
-
-% ---------------------------------------------------------------- 8
 \section{Running it}
 
-\subsection{Online}
-Open \url{https://hosting-boomerang-production.up.railway.app}. The app is deployed on Railway as one service: a single Docker image builds the React client, and Express serves both the page and the API from the same address.
+The app is deployed on Railway as one service. A single Docker image builds the React client, and Express serves the page and the API from the same address:
+\link{https://hosting-boomerang-production.up.railway.app}{hosting-boomerang-production.up.railway.app}.
 
-\subsection{On your own computer}
-Node 24 or newer is needed.
+To run it locally you need Node 24 or newer. \code{dev:memory} starts a temporary MongoDB, so nothing else has to be installed.
 
-\begin{center}
-\begin{minipage}{0.9\textwidth}
-\small\ttfamily
+\begin{quote}\small\ttfamily
 git clone https://github.com/pradhanashwarya2122/boomerang\\
 cd boomerang/server \&\& npm install \&\& npm run dev:memory\\
-cd ../client \&\& npm install \&\& npm run dev\\[4pt]
-\rmfamily then open http://localhost:5173
-\end{minipage}
-\end{center}
+cd ../client \&\& npm install \&\& npm run dev
+\end{quote}
 
-\code{dev:memory} starts a temporary MongoDB for you, so nothing else needs to be installed. In development the client forwards its API calls to the server automatically.
+Then open \code{http://localhost:5173}.
 
-% ---------------------------------------------------------------- 9
-\section{How AI was used}
+\section{How I used AI}
 
-AI tools were used as a coding assistant while building this project: Claude Code, and the Code0 extension tasks listed in the repository. Everything the assistant produced was treated as a draft: it was run, tested, read and, where wrong, corrected. Real mistakes it made, which were found by tests or by hand, are recorded in the repository's bug log (for example a replay setting that was written but never declared on the database schema). The five Code0 tasks and the checks for each are in \code{docs/CODE0\_TASKS.md}.
+I used AI tools while building this, Claude Code and the Code0 extension, and treated what they wrote as a draft to run, test and correct. The mistakes I found are in \code{docs/BUGS.md}. The Code0 task results are in \code{docs/CODE0\_TASKS.md}.
 
-% ---------------------------------------------------------------- 10
-\section{Limits, and what would come next}
+\section{Limits}
 
-\begin{itemize}
-  \item At-least-once, not exactly-once: stopping a repeat is the receiver's job, which Boomerang makes possible but cannot do for it.
-  \item One server process runs the API and the worker. Leases make several workers safe, but only one has been run.
-  \item Updates come by polling once a second rather than a live socket: slightly less instant, much simpler.
-  \item Endpoints are anonymous and expire after 24 hours. Accounts, API keys and per-team endpoints would be the next step.
-\end{itemize}
-
-\vfill
-\begin{center}
-\small
-Live app: \url{https://hosting-boomerang-production.up.railway.app}\quad
-Code: \url{https://github.com/pradhanashwarya2122/boomerang}
-\end{center}
+Delivery is at-least-once, not exactly-once, so stopping a repeat is the receiver's job. One process runs both the API and the worker. Updates come by polling, not a socket. Endpoints are anonymous and expire after 24 hours.
 
 \end{document}
