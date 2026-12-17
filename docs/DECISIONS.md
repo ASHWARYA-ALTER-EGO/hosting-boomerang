@@ -155,15 +155,16 @@ LEASE_MS (1000) must be greater than DELIVERY_TIMEOUT_MS (3000)
 
 ---
 
-## 7. Exponential backoff with full jitter, as a pure function
+## 7. Exponential backoff with equal jitter, as a pure function
 
 **Decision.** `backoffDelayMs(attempt, config, random = Math.random)` takes its
 randomness as an argument.
 
 **Why jitter.** Plain exponential backoff synchronises retries. If a receiver
 goes down and a hundred events fail together, they all retry at the same
-moment, hammering a service that is trying to recover. Full jitter spreads them
-across the window.
+moment, hammering a service that is trying to recover. Equal jitter spreads them
+across the upper half of the window: each retry waits between 50% and 100% of
+the capped delay.
 
 **Why inject `random`.** A function that calls `Math.random()` internally can
 only be tested loosely. Passing it in makes the function pure and lets the

@@ -5,7 +5,7 @@ export function backoffDelayMs(attempt, config, random = Math.random) {
   const raw = baseMs * Math.pow(factor, attempt - 1);
   const capped = Math.min(raw, maxMs);
 
-  // Full jitter: anywhere in [50%, 100%] of the capped delay.
+  // Equal jitter: anywhere in [50%, 100%] of the capped delay.
   const jittered = capped * (0.5 + 0.5 * random());
 
   return Math.round(Math.min(jittered, maxMs));
