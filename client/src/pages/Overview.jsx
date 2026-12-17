@@ -48,7 +48,7 @@ export default function Overview({ ledger, events, onNavigate, onChanged }) {
       <p className="m-0 mt-5 max-w-[58ch] text-[17px] leading-[1.5]" style={{ color: SLATE }}>
         When a receiver does the work but its reply is lost, the sender cannot tell success from
         silence. It must retry. Whether the customer pays once or twice is then decided by the
-        receiver — never by the system doing the retrying.
+        receiver, never by the system doing the retrying.
       </p>
 
       {/* The comparison, at the size it deserves. */}

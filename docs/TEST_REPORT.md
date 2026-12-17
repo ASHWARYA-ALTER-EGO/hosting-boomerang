@@ -11,7 +11,7 @@ Nothing here is estimated. If a command is not listed, it was not run.
 
 | Suite | Command | Result |
 | --- | --- | --- |
-| Server unit + integration | `cd server && npm test` | **39 passed, 6 suites** |
+| Server unit + integration | `cd server && npm test` | **45 passed, 7 suites** |
 | Client unit | `cd client && npm test` | **12 passed** |
 | End-to-end smoke | `cd server && npm run smoke` | **5/5 checks passed** |
 | Server lint | `cd server && npx eslint src tests` | clean, exit 0 |
@@ -22,19 +22,19 @@ Nothing here is estimated. If a command is not listed, it was not run.
 
 ---
 
-## Server suite — 39 tests
+## Server suite, 45 tests
 
 ```
-Test Suites: 6 passed, 6 total
-Tests:       39 passed, 39 total
+Test Suites: 7 passed, 7 total
+Tests:       45 passed, 45 total
 Snapshots:   0 total
-Time:        25.522 s
+Time:        28.864 s
 ```
 
 Tests run with `--runInBand` against `mongodb-memory-server`, so each suite
 gets a real MongoDB with real indexes. No database call is mocked.
 
-### `backoff.test.js` — the retry delay is a pure function
+### `backoff.test.js`: the retry delay is a pure function
 
 Randomness is injected as an argument, so jitter is tested instead of hoped for.
 
@@ -43,7 +43,7 @@ Randomness is injected as an argument, so jitter is tested instead of hoped for.
 - never exceeds the cap, however many attempts have passed
 - always lands between half the cap and the cap once saturated
 
-### `ingest.test.js` — storing an event exactly once
+### `ingest.test.js`: storing an event exactly once
 
 - stores a new event and answers 201
 - answers 200 and keeps one record when the same eventId is sent twice
@@ -58,7 +58,7 @@ The concurrent test is the one that matters: it fires 50 simultaneous ingests
 of the same id and asserts one stored record. A read-then-write check passes
 the single-request test and fails this one.
 
-### `delivery.test.js` — retrying without charging twice
+### `delivery.test.js`: retrying without charging twice
 
 - delivers on 2xx, fails on 4xx, retries on 5xx until the cap
 - delivers in one attempt and charges once
@@ -76,7 +76,7 @@ The two bolded tests are the product's whole claim, asserted in code.
 The three lease tests cover what happens when a worker dies mid-delivery or
 two workers race for the same event.
 
-### `delivery.test.js` — replay
+### `delivery.test.js`: replay
 
 - **keeps the attempt count and the attempt rows in agreement**
 - gives a replayed event a fresh allowance of retries
@@ -86,7 +86,7 @@ the attempt rows stayed, so an event reported fewer attempts than it had
 records for, and two different attempts shared a number. Recorded as bug 7 in
 [BUGS.md](BUGS.md).
 
-### `ledger.test.js` — counting business effects
+### `ledger.test.js`: counting business effects
 
 - reports in sync when each event produced one effect
 - counts a second effect for one event as a duplicate
@@ -96,7 +96,7 @@ records for, and two different attempts shared a number. Recorded as bug 7 in
 - stores one event from 50 concurrent ingests
 - clears data and restores healthy with protection on
 
-### `proofRun.test.js` — the report cannot lie
+### `proofRun.test.js`: the report cannot lie
 
 - reports one charge when the reply is lost and the receiver is idempotent
 - reports two charges when the receiver is not idempotent
@@ -122,7 +122,16 @@ four tests and fail this one.
 
 ---
 
-## Client suite — 12 tests
+### `static.test.js`: one service serves the UI and the API
+
+- serves index.html at / and refuses to cache it
+- falls back to index.html for client-side routes
+- caches fingerprinted assets for a year
+- keeps unknown API paths as JSON 404s, not the HTML page
+- still answers /health as JSON
+- stays API-only when there is no built client
+
+## Client suite, 12 tests
 
 ```
 ℹ tests 12
@@ -153,31 +162,31 @@ never counted as a completed stop.
 
 ---
 
-## End-to-end smoke — 5/5
+## End-to-end smoke, 5/5
 
 `npm run smoke` boots the **real** server as a child process against a
 temporary database and drives it over HTTP, exactly as a browser would.
 
 ```
-PASS  healthy delivers in one attempt — status=delivered attempts=1
-PASS  rejects fails without retrying — status=failed attempts=1
-PASS  reply lost with protection on charges once — attempts=2 duplicates=0
-PASS  same eventId returns 200 with duplicateCount 1 — status=200 duplicateCount=1
-PASS  negative amount rejected with 400 — status=400 code=INVALID_PAYLOAD
+PASS  healthy delivers in one attempt, status=delivered attempts=1
+PASS  rejects fails without retrying, status=failed attempts=1
+PASS  reply lost with protection on charges once, attempts=2 duplicates=0
+PASS  same eventId returns 200 with duplicateCount 1, status=200 duplicateCount=1
+PASS  negative amount rejected with 400, status=400 code=INVALID_PAYLOAD
 
 5/5 smoke checks passed
 ```
 
 **This run first failed, and the failure was real.** The script hardcoded port
 4555, which a development server already held, so the spawned server could not
-bind and every request reached the other process and its different database —
+bind and every request reached the other process and its different database:
 reporting `duplicates=1` for code that was correct. The script now asks the
 operating system for a free port, which makes that class of false result
 impossible. Recorded as bug 6 in [BUGS.md](BUGS.md).
 
 ---
 
-## Proof run — executed in the browser
+## Proof run, executed in the browser
 
 Pressing **Run proof** on 16 December 2026 against the running stack produced
 **4 of 4 scenarios passed**:
@@ -195,22 +204,22 @@ that difference is ₹500.
 
 ---
 
-## The ten demo scenarios — 10/10
+## The ten demo scenarios, 10/10
 
 `npm run verify` boots its own server on a free port and drives the scenarios
 an evaluator is expected to try, against a real database.
 
 ```
-PASS  1  Healthy delivery — status=delivered attempts=1 charged=50000 dups=0
-PASS  2  Offline, then recovers — whileOffline=1 final=delivered attempts=2 charged=50000
-PASS  3  Reply lost, protection ON — attempts=2 charged=50000 dups=0
-PASS  4  Reply lost, protection OFF — attempts=2 charged=100000 dups=1
-PASS  5  Rejects, never retried — status=failed attempts=1 charged=0
-PASS  6  Slow receiver times out and retries — attempts=3 timeoutRecorded=true
-PASS  7  Same event id sent twice — first=201 second=200 duplicateCount=1 stored=1
-PASS  8  Storms reconcile — ingest=1 stored/49 dup, receiver=1 charged/49 turned away
-PASS  9  Replay keeps the original history — before=1 after=2 status=delivered rows=2
-PASS  10 Reset restores a known state — events=0 mode=healthy protection=true
+PASS  1  Healthy delivery, status=delivered attempts=1 charged=50000 dups=0
+PASS  2  Offline, then recovers, whileOffline=1 final=delivered attempts=2 charged=50000
+PASS  3  Reply lost, protection ON, attempts=2 charged=50000 dups=0
+PASS  4  Reply lost, protection OFF, attempts=2 charged=100000 dups=1
+PASS  5  Rejects, never retried, status=failed attempts=1 charged=0
+PASS  6  Slow receiver times out and retries, attempts=3 timeoutRecorded=true
+PASS  7  Same event id sent twice, first=201 second=200 duplicateCount=1 stored=1
+PASS  8  Storms reconcile, ingest=1 stored/49 dup, receiver=1 charged/49 turned away
+PASS  9  Replay keeps the original history, before=1 after=2 status=delivered rows=2
+PASS  10 Reset restores a known state, events=0 mode=healthy protection=true
 
 10/10 scenarios verified
 ```
@@ -218,31 +227,31 @@ PASS  10 Reset restores a known state — events=0 mode=healthy protection=true
 Scenario 2 was flaky at first, passing and failing on identical code. The
 script slept four seconds before restoring the receiver, and with a short
 backoff the event could spend all five attempts inside that window and be
-permanently failed — correct behaviour, but not the scenario under test. It now
+permanently failed, correct behaviour, but not the scenario under test. It now
 waits for a real failed attempt and restores the receiver immediately. Three
 consecutive runs then reported 10/10.
 
 ---
 
-## Production preflight — 7/7
+## Production preflight, 7/7
 
 `npm run preflight` starts the server the way a host would, with
 `NODE_ENV=production` and a strict `CLIENT_ORIGIN`.
 
 ```
 PASS  Server starts in production mode
-PASS  Health endpoint reports a connected database — status=ok db=connected
-PASS  CORS never reflects the caller back — constant, not reflected
+PASS  Health endpoint reports a connected database, status=ok db=connected
+PASS  CORS never reflects the caller back, constant, not reflected
 PASS  Security headers are set and the framework is not advertised
-PASS  A delivery completes end to end in production mode — delivered, 1 attempt
-PASS  Errors use the standard shape and leak no internals — 404 EVENT_NOT_FOUND
-PASS  A pending retry survives a restart — before=pending/2 after=delivered/3 rows=3
+PASS  A delivery completes end to end in production mode, delivered, 1 attempt
+PASS  Errors use the standard shape and leak no internals, 404 EVENT_NOT_FOUND
+PASS  A pending retry survives a restart, before=pending/2 after=delivered/3 rows=3
 
 7/7 preflight checks passed
 ```
 
 The restart check is the valuable one: the server is killed with an event
-mid-retry, started again, and the event still completes — because the schedule
+mid-retry, started again, and the event still completes, because the schedule
 lives in MongoDB, not in process memory.
 
 ---

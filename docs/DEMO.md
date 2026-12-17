@@ -11,7 +11,7 @@ proof**. It takes about fifteen seconds and does everything below automatically.
 
 ## The five-minute version
 
-### 1. The headline case — a retry that does not charge twice
+### 1. The headline case, a retry that does not charge twice
 
 1. **Simulation Lab** → Receiver mode **Reply Lost**, Duplicate protection **ON**.
 2. Press **New** for a fresh event id, then **Send event**.
@@ -52,7 +52,7 @@ can turn that into exactly one charge.
 | 9 | Make an event fail, then **Replay this event** | A new attempt appears. The failure stays on the record |
 | 10 | **Reset demo data** (confirms first) | Everything cleared, Healthy, protection ON |
 
-Scenarios 1–10 are also run automatically by `npm run verify`, which boots its
+Scenarios 1 to 10 are also run automatically by `npm run verify`, which boots its
 own server and checks each one. It reports **10/10**.
 
 ---
@@ -61,7 +61,7 @@ own server and checks each one. It reports **10/10**.
 
 **An offline event gives up after 5 attempts.** If you leave the receiver on
 Offline for roughly half a minute, the event exhausts its retries and is marked
-**failed** — which is correct, not a bug. To recover it, select it in Event
+**failed**, which is correct, not a bug. To recover it, select it in Event
 Explorer and press **Replay this event**. The original failures stay in the
 history.
 

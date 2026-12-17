@@ -3,7 +3,7 @@
 > **This file is written by me, not by the AI.**
 >
 > Below are the real moments from building Boomerang that are worth recording.
-> The headings and the factual anchors are accurate — they come from the git
+> The headings and the factual anchors are accurate, they come from the git
 > history and the session. The reflections marked **[fill in]** are mine to
 > write, in my own words, and are deliberately left blank until I do.
 
@@ -13,7 +13,7 @@
 
 ## How I worked
 
-**[fill in: 3–4 sentences.]** How did you actually use the AI? Did you ask for
+**[fill in: 3 or 4 sentences.]** How did you actually use the AI? Did you ask for
 whole features, or small pieces you checked one at a time? What did you do when
 you did not understand the code it produced? What was your rule for accepting
 something into the repository?
@@ -24,7 +24,7 @@ something into the repository?
 
 **What happened.** The project folder had no `.git`. A `git commit` run from
 inside it walked up the directory tree and found the repository at
-`C:\Users\Hp` — the home directory — which already had 19 unrelated files
+`C:\Users\Hp`, the home directory, which already had 19 unrelated files
 staged, including AppData checkpoints and an unrelated submodule. The commit
 swept in 21 files.
 
@@ -47,7 +47,7 @@ first commit. Recorded as bug 1 in [BUGS.md](BUGS.md).
 
 The panel showed one error message; the cause changed three times. First a
 stale `PATH` in VS Code, fixed by restarting it. Then the panel claimed Claude
-Code was "too old" — but `claude update` reported `2.1.348 is already latest`,
+Code was "too old", but `claude update` reported `2.1.348 is already latest`,
 so that diagnosis was simply wrong. The real cause was the empty repository
 from item 1; the error cleared once a real repository existed.
 
@@ -83,7 +83,7 @@ implied Boomerang enforces idempotency, when idempotency must be enforced by
 the receiving application.
 
 Checking the code showed `dedupeKey` appears only in `receiver/index.js` and
-the `Effect` model — the worker never writes an effect — so the architecture
+the `Effect` model, the worker never writes an effect, so the architecture
 was already correct. But the *diagram* placed the gate on Boomerang's track,
 which did imply the wrong thing. The label was changed to "Receiver checks id".
 
@@ -92,7 +92,7 @@ That was not true of the running app; a test named *"shows the next attempt as
 a ghost stop with a countdown"* already asserted the opposite.
 
 **[fill in]** Which parts of that critique did you accept, which did you reject,
-and how did you decide? This is the most useful entry in this log — an
+and how did you decide? This is the most useful entry in this log, an
 evaluator wants to see you judging AI output, not following it.
 
 ---
@@ -112,7 +112,7 @@ Recorded as bug 6 in [BUGS.md](BUGS.md).
 ## What I would not have learned without building it
 
 **[fill in: the most important section.]** Name two or three things you
-understand now that you did not before — for example why a read-then-write
+understand now that you did not before, for example why a read-then-write
 duplicate check is unsafe under concurrency, why a lease has to outlast a
 delivery timeout, or why exactly-once delivery is not achievable. Explain each
 in your own words, the way you would in an interview. If you cannot explain it

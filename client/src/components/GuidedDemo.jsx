@@ -183,8 +183,8 @@ export default function GuidedDemo({ onChanged }) {
 
       <p className="m-0 mt-4 text-[13.5px]" style={{ color: SLATE }}>
         Scenario three is the one to look at. It uses the same receiver mode and takes the same two
-        attempts as scenario two, and differs only in whether the receiver checks the event id —
-        which is the difference between ₹500 and ₹1,000.
+        attempts as scenario two, and differs only in whether the receiver checks the event id.
+        That is the difference between ₹500 and ₹1,000.
       </p>
     </section>
   );

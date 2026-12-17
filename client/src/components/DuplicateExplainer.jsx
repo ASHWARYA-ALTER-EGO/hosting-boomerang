@@ -193,7 +193,7 @@ export default function DuplicateExplainer() {
       <p className="m-0 mt-4 text-[14.5px]" style={{ color: SLATE }}>
         The retry behaviour is identical in both rows. Boomerang guarantees{' '}
         <strong style={{ color: INK }}>at-least-once delivery</strong> and cannot prevent the second
-        charge by itself — only the receiver can, by checking the id before it does the work.
+        charge by itself. Only the receiver can, by checking the id before it does the work.
       </p>
     </section>
   );

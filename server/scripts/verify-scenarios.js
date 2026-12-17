@@ -65,7 +65,7 @@ const ledger = async () =>
 const results = [];
 const check = (name, pass, detail) => {
   results.push({ name, pass });
-  console.log(`${pass ? 'PASS' : 'FAIL'}  ${name} — ${detail}`);
+  console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}: ${detail}`);
 };
 
 const id = (tag) => `evt_v_${tag}_${Date.now().toString(36)}`;

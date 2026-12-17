@@ -16,7 +16,7 @@ function noteFor(attempt) {
 
 /** Seconds waited before this attempt, measured from the previous one. */
 function delayFor(attempts, index) {
-  if (index === 0) return '–';
+  if (index === 0) return 'n/a';
   const gap = new Date(attempts[index].startedAt) - new Date(attempts[index - 1].startedAt);
   return `${Math.max(0, Math.round(gap / 1000))}s`;
 }
@@ -99,7 +99,7 @@ export default function EventDetail({ event, onChanged }) {
                   <td className="pr-3">
                     <StatusBadge status={RESULT[attempt.outcome] ?? 'pending'} size="sm" />
                   </td>
-                  <td className="mono pr-3">{attempt.httpStatus ?? '–'}</td>
+                  <td className="mono pr-3">{attempt.httpStatus ?? 'n/a'}</td>
                   <td className="mono pr-3">{delayFor(attempts, index)}</td>
                   <td className="mono" style={{ color: RULE }}>
                     {noteFor(attempt)}

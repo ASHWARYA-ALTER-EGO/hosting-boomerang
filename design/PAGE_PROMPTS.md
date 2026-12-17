@@ -41,7 +41,7 @@ generated mockup can be compared against the running app.
 
 ---
 
-## 1. Delivery Proof — THE hero screen
+## 1. Delivery Proof. THE hero screen
 
 Design this one first. It is the whole argument.
 
@@ -54,17 +54,17 @@ Design this one first. It is the whole argument.
 >
 > A table, columns: Scenario, Idempotent, Expected, Charged, Attempts, Result.
 > Rows, using exactly these values:
-> 1. "Healthy receiver" — ON — ₹500 — ₹500 — 1 — green ✓ Pass
-> 2. "Receiver rejects (4xx)" — ON — ₹0 — ₹0 — 1 — green ✓ Pass
-> 3. "Reply lost, receiver idempotent" — ON — ₹500 — ₹500 — **2** — ✓ Pass
-> 4. "Reply lost, receiver NOT idempotent" — OFF — ₹1,000 — ₹1,000 — **2** — ✓ Pass
+> 1. "Healthy receiver", ON, ₹500, ₹500, 1, green ✓ Pass
+> 2. "Receiver rejects (4xx)", ON, ₹0, ₹0, 1, green ✓ Pass
+> 3. "Reply lost, receiver idempotent", ON, ₹500, ₹500, **2**, ✓ Pass
+> 4. "Reply lost, receiver NOT idempotent", OFF, ₹1,000, ₹1,000, **2**, ✓ Pass
 >
 > Each scenario name has a small slate sub-line explaining it, e.g. "Two
 > deliveries, but the receiver refuses the second, so one charge."
 >
 > **Make rows 3 and 4 visually rhyme**, because they differ only in the
 > Idempotent column: same mode, same 2 attempts, double the money. Draw the eye
-> to that contrast — it is the point of the product. Row 4's ₹1,000 in red.
+> to that contrast, it is the point of the product. Row 4's ₹1,000 in red.
 
 ---
 
@@ -78,12 +78,12 @@ A teaching graphic, not a screen. This is what you show first in a demo.
 > A small hatched gate sits **at the receiver**, labelled "Receiver checks
 > event id".
 >
-> **Row A — receiver is idempotent.** Two trains travel the line. The first
+> **Row A, receiver is idempotent.** Two trains travel the line. The first
 > reaches the receiver and a green tick appears. The second is stopped at the
-> receiver's gate with a red-outlined chip "Already processed — no second
+> receiver's gate with a red-outlined chip "Already processed, no second
 > charge". Caption: "2 delivery attempts · 1 charge · ₹500".
 >
-> **Row B — receiver is not idempotent.** The same two trains both reach the
+> **Row B, receiver is not idempotent.** The same two trains both reach the
 > receiver. A red chip reads "Charged again: +₹500". Caption in red:
 > "2 delivery attempts · 2 charges · ₹1,000".
 >
@@ -94,7 +94,7 @@ A teaching graphic, not a screen. This is what you show first in a demo.
 
 ---
 
-## 3. Event Explorer — the main working screen
+## 3. Event Explorer, the main working screen
 
 > A three-part working screen.
 >
@@ -103,7 +103,7 @@ A teaching graphic, not a screen. This is what you show first in a demo.
 > small uppercase slate labels over monospace values: EVENT ID `evt_9f3a2b7c`,
 > ORDER ID `ORD-1001`, EXPECTED `₹500`, CHARGED `₹500`, DUPLICATES `0`.
 >
-> Middle, split in two. **Left (55%)**: a compact metro map — Sender (hollow
+> Middle, split in two. **Left (55%)**: a compact metro map. Sender (hollow
 > circle, sublabel "Payment service") → teal line → Boomerang (pill, sublabel
 > "Capture · Retry · Replay") → line → hatched gate labelled "Receiver checks
 > id" → Receiver (solid green circle, white tick, sublabel "Your app"). A
@@ -119,7 +119,7 @@ A teaching graphic, not a screen. This is what you show first in a demo.
 
 ---
 
-## 4. Simulation Lab — the controls
+## 4. Simulation Lab, the controls
 
 > A control strip and form for provoking failures.
 >
@@ -146,13 +146,13 @@ A teaching graphic, not a screen. This is what you show first in a demo.
 > A sheet of four small states, stacked, each one short metro line with a label
 > chip on the left.
 >
-> A. **Delivered first time** — straight line, green tick, no detour.
-> B. **Retried then delivered** — dashed detour with two stops "R1 +2s",
+> A. **Delivered first time**, straight line, green tick, no detour.
+> B. **Retried then delivered**, dashed detour with two stops "R1 +2s",
 >    "R2 +4s", then a green tick.
-> C. **Waiting in the depot** — line stops after Boomerang and runs dashed into
->    a depot building icon labelled "Depot — 1 event waiting". A small dashed
+> C. **Waiting in the depot**, line stops after Boomerang and runs dashed into
+>    a depot building icon labelled "Depot, 1 event waiting". A small dashed
 >    circle with "in 6s" shows the next scheduled attempt.
-> D. **Rejected, not retried** — line ends at a red cross at the receiver, with
+> D. **Rejected, not retried**, line ends at a red cross at the receiver, with
 >    "HTTP 400 · final, no retry · nothing charged".
 >
 > State C must make clear the next attempt has **not happened yet**: dashed
@@ -175,19 +175,19 @@ A teaching graphic, not a screen. This is what you show first in a demo.
 
 ---
 
-## 7. Architecture diagram — for the README
+## 7. Architecture diagram, for the README
 
 Not a UI mockup. A technical diagram, same palette and type.
 
 > A system diagram on paper background.
 >
-> Left: "Browser — Cloudflare Pages" box. An arrow labelled "REST, polls every
+> Left: "Browser. Cloudflare Pages" box. An arrow labelled "REST, polls every
 > 1s" points right to a large rounded container labelled "Railway, one
 > instance" holding three stacked boxes: "Express API", "Delivery worker
 > (claims one due event, leased)", and "Receiver simulator".
 >
 > A curved arrow from the worker to the receiver simulator, labelled
-> "HTTP POST /receiver/webhook — real network call over 127.0.0.1".
+> "HTTP POST /receiver/webhook, real network call over 127.0.0.1".
 >
 > From the container, an arrow down to a cylinder labelled "MongoDB" listing
 > four collections: events, attempts, effects, settings. Mark `events.eventId`

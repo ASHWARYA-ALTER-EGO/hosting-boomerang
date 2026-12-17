@@ -4,8 +4,8 @@ import StatusBadge from './StatusBadge.jsx';
 export default function StatRow({ event, ledgerRow }) {
   const cells = [
     { label: 'Attempts', value: event?.attemptCount ?? 0 },
-    { label: 'Expected', value: ledgerRow?.expectedLabel?.replace(' charged', '') ?? '—' },
-    { label: 'Charged', value: ledgerRow?.actualLabel?.replace(' charged', '') ?? '—' },
+    { label: 'Expected', value: ledgerRow?.expectedLabel?.replace(' charged', '') ?? 'n/a' },
+    { label: 'Charged', value: ledgerRow?.actualLabel?.replace(' charged', '') ?? 'n/a' },
     {
       label: 'Duplicates',
       value: ledgerRow?.duplicates ?? 0,

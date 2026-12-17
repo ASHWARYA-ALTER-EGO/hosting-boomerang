@@ -68,7 +68,7 @@ try {
 }
 ```
 
-**Why.** The obvious approach — `findOne`, and insert if absent — has a gap
+**Why.** The obvious approach, `findOne`, and insert if absent, has a gap
 between the read and the write. Two concurrent requests both read "absent" and
 both insert. The window is small, which makes the bug rare, intermittent, and
 very hard to reproduce.
@@ -80,7 +80,7 @@ There is no window.
 ingests arrive at once"*, and `ledger.test.js` → *"makes one payment from 50
 concurrent receiver calls with protection on"*.
 
-**Cost of being wrong.** Duplicate charges under load — the exact failure the
+**Cost of being wrong.** Duplicate charges under load, the exact failure the
 product exists to prevent.
 
 ---
@@ -93,7 +93,7 @@ never assigned `null`.
 **Why.** The index is `unique` **and** `sparse`. A sparse index skips documents
 that lack the field, so any number of unprotected effects can coexist. If the
 field were set to `null`, those documents would all share the value `null`, the
-unique index would apply, and the second unprotected effect would be rejected —
+unique index would apply, and the second unprotected effect would be rejected:
 silently making protection look like it was on.
 
 **Consequence.** `effect.dedupeKey = ...` sits inside the `if (settings.protection)`
@@ -124,7 +124,7 @@ await Event.findOneAndUpdate(
 expired, so another worker recovers it.
 
 *A worker that stalls, loses its lease, then wakes up* would otherwise
-overwrite the result of whichever worker took over — reporting a stale outcome
+overwrite the result of whichever worker took over, reporting a stale outcome
 over a fresh one. Filtering the write on the token means the stalled worker's
 update matches nothing and is discarded. `recordAttempt` returns `null` in that
 case rather than pretending it succeeded.
@@ -142,7 +142,7 @@ result written by a worker that lost its lease"*.
 **Why.** If the lease expires before a slow delivery times out, a second worker
 claims the event and delivers it *while the first delivery is still in flight*.
 The result is a duplicate delivery caused by the configuration, not by any
-failure — and it would appear only under slow-receiver conditions, which is
+failure, and it would appear only under slow-receiver conditions, which is
 precisely when it is hardest to diagnose.
 
 **Why at startup.** This is a misconfiguration, not a runtime condition. Failing
@@ -178,7 +178,7 @@ tests pin jitter to its minimum and maximum and assert exact numbers.
 **Decision.** `decideOutcome` retries on timeout, connection failure and 5xx.
 A 4xx fails immediately with no retry.
 
-**Why.** A 4xx means the receiver understood the request and rejected it — a
+**Why.** A 4xx means the receiver understood the request and rejected it, a
 malformed payload, an unknown order. Retrying cannot change the outcome; it
 only wastes attempts and delays the failure being surfaced. A 5xx or a timeout
 means the receiver could not answer *this time*, which is exactly what retries
@@ -195,7 +195,7 @@ retries or charges"*.
 and returns geometry. The component renders its output and computes nothing.
 
 **Why.** A diagram that draws itself from component state can drift from the
-data — showing a retry that has not happened, or a status the database does not
+data, showing a retry that has not happened, or a status the database does not
 hold. Deriving the drawing from the records makes that drift impossible, and
 makes the drawing unit-testable without a browser.
 
@@ -234,7 +234,7 @@ report describes the system's actual output.
 
 **Why `finally`.** The proof run changes the receiver mode and the protection
 toggle. If a scenario throws, a restore at the end of the happy path never
-runs, and the demo is left in whatever state the failure occurred in — with
+runs, and the demo is left in whatever state the failure occurred in, with
 protection possibly off. `finally` runs on both paths.
 
 **Enforced by.** `proofRun.test.js` → *"counts effects from stored records, not
@@ -252,8 +252,8 @@ inside the time available, and it keeps the demo reachable at one URL.
 
 **What this costs.** The worker competes with the API for the event loop, and a
 restart pauses delivery until the process is back. The lease mechanism means no
-event is lost or delivered twice by that restart — an expired lease is simply
-reclaimed — but delivery is delayed.
+event is lost or delivered twice by that restart, an expired lease is simply
+reclaimed, but delivery is delayed.
 
 **What would change at scale.** The worker would move to its own process and
 scale horizontally. The lease design already supports this; it is tested with

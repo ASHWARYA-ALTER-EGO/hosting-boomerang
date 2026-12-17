@@ -19,11 +19,11 @@ and whose reply is lost**:
 
 1. Boomerang delivers the event. The receiver charges ₹500. HTTP 200.
 2. The reply never arrives. Boomerang cannot tell "never received" from
-   "received, reply lost" — both look like silence.
+   "received, reply lost", both look like silence.
 3. Boomerang retries. This is correct behaviour; it has no other option.
 4. The same event reaches the receiver a second time.
 
-What happens next decides whether the customer is charged ₹500 or ₹1,000 — and
+What happens next decides whether the customer is charged ₹500 or ₹1,000, and
 it is decided **by the receiver**, not by Boomerang.
 
 ### What Boomerang claims, and what it does not
@@ -116,10 +116,10 @@ Reasoning for each is in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Tech stack
 
-**Backend** — Node 24 LTS, Express 5, MongoDB with Mongoose 9, Zod 4 for
+**Backend**: Node 24 LTS, Express 5, MongoDB with Mongoose 9, Zod 4 for
 validation, helmet, cors, express-rate-limit, dotenv.
-**Frontend** — React 19, Vite 8, Tailwind 4, Framer Motion.
-**Tests** — Jest 30, Supertest and mongodb-memory-server on the server; Node's
+**Frontend**: React 19, Vite 8, Tailwind 4, Framer Motion.
+**Tests**: Jest 30, Supertest and mongodb-memory-server on the server; Node's
 built-in test runner on the client.
 
 JavaScript throughout, ES modules throughout.
@@ -128,7 +128,7 @@ JavaScript throughout, ES modules throughout.
 
 ## Running it locally
 
-**Requires** Node 24+ and npm 11+. A local MongoDB is optional — see below.
+**Requires** Node 24+ and npm 11+. A local MongoDB is optional, see below.
 
 ```bash
 git clone https://github.com/pradhanashwarya2122/boomerang.git
@@ -161,7 +161,7 @@ npm run dev              # http://localhost:5173
 
 ### Environment variables
 
-Server (`server/.env`) — all validated by Zod at startup; the process exits
+Server (`server/.env`), all validated by Zod at startup; the process exits
 with a readable message if any are missing or inconsistent:
 
 | Variable | Meaning |
@@ -175,7 +175,7 @@ with a readable message if any are missing or inconsistent:
 | `MAX_ATTEMPTS` | Attempts before an event is marked failed |
 | `BACKOFF_BASE_MS` / `BACKOFF_MAX_MS` | Backoff window |
 
-Client (`client/.env`): `VITE_API_URL` — read at **build** time, not runtime.
+Client (`client/.env`): `VITE_API_URL`, read at **build** time, not runtime.
 
 `.env` is git-ignored and no secret is committed.
 
@@ -201,11 +201,11 @@ Client (`client/.env`): `VITE_API_URL` — read at **build** time, not runtime.
 
 Five sections, in a left rail:
 
-- **Overview** — the claim, the live figures, and the duplicate explainer.
-- **Event Explorer** — one event's journey, its attempts, and what it cost.
-- **Simulation Lab** — receiver modes, the protection switch, sending and storms.
-- **Proof run** — four scenarios executed against the backend, with a report.
-- **Settings** — which API the client is talking to, and the current mode.
+- **Overview**: the claim, the live figures, and the duplicate explainer.
+- **Event Explorer**: one event's journey, its attempts, and what it cost.
+- **Simulation Lab**: receiver modes, the protection switch, sending and storms.
+- **Proof run**: four scenarios executed against the backend, with a report.
+- **About**: who built it, with links to GitHub and LinkedIn.
 
 Routing is by URL hash, hand written rather than taken from a library. It needs
 no dependency, and because a hash is never sent to the server, refreshing or
@@ -260,7 +260,7 @@ The scenario worth seeing takes about thirty seconds:
 3. Read the ledger: **expected ₹500, charged ₹1,000, duplicates 1.**
    The customer has been charged twice.
 4. Press **Reset**, turn **Duplicate protection ON**, and send it again.
-5. Two delivery attempts again — but **charged ₹500, duplicates 0**.
+5. Two delivery attempts again, but **charged ₹500, duplicates 0**.
 
 The retry behaviour did not change. The receiver did.
 
@@ -315,14 +315,14 @@ Stated plainly, because an unstated limitation is a defect.
 
 ## Documentation
 
-- [docs/DECISIONS.md](docs/DECISIONS.md) — every significant decision, the
+- [docs/DECISIONS.md](docs/DECISIONS.md): every significant decision, the
   alternatives rejected, and the cost of being wrong
-- [docs/TEST_REPORT.md](docs/TEST_REPORT.md) — real output, and coverage gaps
-- [docs/DEMO.md](docs/DEMO.md) — a walkthrough an evaluator can follow unaided
-- [docs/BUGS.md](docs/BUGS.md) — eight real bugs, including two caused by my own
+- [docs/TEST_REPORT.md](docs/TEST_REPORT.md): real output, and coverage gaps
+- [docs/DEMO.md](docs/DEMO.md): a walkthrough an evaluator can follow unaided
+- [docs/BUGS.md](docs/BUGS.md): eight real bugs, including two caused by my own
   tooling, one failing test that was not about the code, and one flaky test
-- [docs/CODE0_LOG.md](docs/CODE0_LOG.md) — how AI was used, and where it was wrong
-- [design/](design/) — the design system and reference-image prompts
+- [docs/CODE0_LOG.md](docs/CODE0_LOG.md): how AI was used, and where it was wrong
+- [design/](design/): the design system and reference-image prompts
 
 ---
 

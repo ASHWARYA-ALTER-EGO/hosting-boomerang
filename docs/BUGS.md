@@ -88,14 +88,14 @@ overwrote anything passed in.
 
 ---
 
-## Bug 6 — a hardcoded port made the smoke test report a failure that was not real
+## Bug 6, a hardcoded port made the smoke test report a failure that was not real
 
 **Found:** 16 December 2026, while gathering output for the test report.
 
 **Symptom.** `npm run smoke` reported:
 
 ```
-FAIL  reply lost with protection on charges once — attempts=2 duplicates=1
+FAIL  reply lost with protection on charges once, attempts=2 duplicates=1
 4/5 smoke checks passed
 ```
 
@@ -106,7 +106,7 @@ changed. The obvious reading was a regression in duplicate protection.
 server started earlier was already listening on 4555. The server the smoke
 script spawned therefore failed to bind, and every HTTP request in the script
 reached the *other* process, which had a different in-memory database holding
-leftovers from an earlier proof run — including a deliberate duplicate.
+leftovers from an earlier proof run, including a deliberate duplicate.
 
 So the script tested a server it had not started, against data it had not
 created, and reported the result as if it were about this code.
@@ -124,14 +124,14 @@ After the fix: `5/5 smoke checks passed`, with `duplicates=0`.
 
 **What this cost and what it teaches.** Nearly a wrong entry in the test
 report. A failing test is evidence about *something*, but not necessarily
-about the code it names — the first question is whether the test measured what
+about the code it names, the first question is whether the test measured what
 it claims to measure. A fixed port is a shared global: it makes a test depend
 on what else happens to be running, which is exactly the hidden coupling the
 rest of this project avoids by giving every test its own database.
 
 ---
 
-## Bug 7 — replay reset the attempt count while the attempt rows stayed
+## Bug 7, replay reset the attempt count while the attempt rows stayed
 
 **Found:** 16 December 2026, by `npm run verify` scenario 9.
 
@@ -142,7 +142,7 @@ two attempt records existed for it.
 **Cause.** `replayEvent` set `attemptCount = 0` so the event could be retried
 again, but the `Attempt` rows were deliberately kept to preserve history. The
 two then disagreed. Worse, attempt *numbering* restarted, so two different
-attempts both called themselves number 1 — which also gave the timeline two
+attempts both called themselves number 1, which also gave the timeline two
 React children with the same key.
 
 **Fix.** `attemptCount` is now the lifetime total and never decreases. A new
@@ -161,12 +161,12 @@ allowance.
 **What it teaches.** A derived field and the records it describes are two
 copies of one fact, and any write that updates only one of them will eventually
 make the system contradict itself. The interface would have shown "1 attempt"
-beside a list of two — the kind of small inconsistency that destroys trust in
+beside a list of two, the kind of small inconsistency that destroys trust in
 every other number on the screen.
 
 ---
 
-## Bug 8 — a four-second sleep made a verification flaky
+## Bug 8, a four-second sleep made a verification flaky
 
 **Found:** 16 December 2026, running the full gate twice and getting 10/10 then
 9/10 from unchanged code.

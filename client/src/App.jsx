@@ -6,7 +6,6 @@ import { useCollapsed } from './hooks/useCollapsed.js';
 import { listEvents, getEvent } from './api/events.js';
 import { getSettings } from './api/settings.js';
 import { getLedger } from './api/ledger.js';
-import { getHealth } from './api/health.js';
 import { apiMisconfigured } from './api/client.js';
 
 import TopBar from './components/TopBar.jsx';
@@ -15,7 +14,7 @@ import Overview from './pages/Overview.jsx';
 import EventExplorer from './pages/EventExplorer.jsx';
 import SimulationLab from './pages/SimulationLab.jsx';
 import ProofRun from './components/ProofRun.jsx';
-import SettingsPage from './pages/SettingsPage.jsx';
+import AboutPage from './pages/AboutPage.jsx';
 import { BAD, RULE } from './theme.js';
 
 export default function App() {
@@ -28,7 +27,6 @@ export default function App() {
   const events = usePolling(() => listEvents({ limit: 25 }), 1000);
   const settings = usePolling(getSettings, 1000);
   const ledger = usePolling(getLedger, 1000);
-  const health = usePolling(getHealth, 5000);
 
   const list = events.data?.events ?? [];
 
@@ -131,13 +129,7 @@ export default function App() {
             </div>
           )}
 
-          {route === 'settings' && (
-            <SettingsPage
-              health={health.data}
-              settings={settings.data?.settings}
-              connected={!disconnected}
-            />
-          )}
+          {route === 'about' && <AboutPage />}
         </main>
       </div>
     </div>

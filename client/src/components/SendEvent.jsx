@@ -8,7 +8,7 @@ import { createEvent } from '../api/events.js';
  */
 const FIELD_LABELS = {
   orderId: 'Order ID',
-  amountPaise: 'Amount (paise — 50000 is ₹500)',
+  amountPaise: 'Amount (in paise, so 50000 is ₹500)',
   item: 'Item',
   recipient: 'Recipient',
   message: 'Message',
@@ -60,7 +60,7 @@ export default function SendEvent({ onSent }) {
       onSent?.();
     } catch (err) {
       const detail = err.details?.issues?.map((i) => `${i.path}: ${i.message}`).join('; ');
-      setError(detail ? `${err.message} — ${detail}` : err.message);
+      setError(detail ? `${err.message}: ${detail}` : err.message);
     } finally {
       setBusy(false);
     }

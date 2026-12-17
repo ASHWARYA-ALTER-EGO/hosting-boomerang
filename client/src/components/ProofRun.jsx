@@ -23,7 +23,7 @@ function downloadReport(report) {
         rupees(r.actualCharge),
         r.attempts,
         r.status,
-        r.pass ? 'PASS' : `FAIL — ${r.failureReason}`,
+        r.pass ? 'PASS' : `FAIL: ${r.failureReason}`,
       ].join('\t')
     ),
   ];

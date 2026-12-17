@@ -69,7 +69,7 @@ export default function ProofPanel({ row }) {
             <span aria-hidden>{clean ? '✓' : '✕'}</span>
             {clean
               ? 'No duplicate charge'
-              : `${duplicates} duplicate ${duplicates === 1 ? 'charge' : 'charges'} — the customer paid twice`}
+              : `${duplicates} duplicate ${duplicates === 1 ? 'charge' : 'charges'}: the customer paid twice`}
           </p>
         </>
       )}

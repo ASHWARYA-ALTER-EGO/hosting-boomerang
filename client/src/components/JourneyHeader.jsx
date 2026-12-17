@@ -48,19 +48,19 @@ export default function JourneyHeader({ event, ledgerRow, retries = 0 }) {
   // once a single row of identical cells, which made a headline about a ₹500
   // delivery sit beside a ₹2,000 total and read as a contradiction.
   const identity = [
-    { label: 'Event ID', value: event?.eventId ?? '—', mono: true, truncate: true },
-    { label: 'Order ID', value: event?.payload?.orderId ?? '—', mono: true },
+    { label: 'Event ID', value: event?.eventId ?? 'n/a', mono: true, truncate: true },
+    { label: 'Order ID', value: event?.payload?.orderId ?? 'n/a', mono: true },
   ];
 
   const totals = [
     {
       label: 'Expected',
-      value: ledgerRow?.expectedLabel?.replace(/ (charged|shipped|sent)$/, '') ?? '—',
+      value: ledgerRow?.expectedLabel?.replace(/ (charged|shipped|sent)$/, '') ?? 'n/a',
       mono: true,
     },
     {
       label: 'Charged',
-      value: ledgerRow?.actualLabel?.replace(/ (charged|shipped|sent)$/, '') ?? '—',
+      value: ledgerRow?.actualLabel?.replace(/ (charged|shipped|sent)$/, '') ?? 'n/a',
       mono: true,
       alarm: ledgerRow && !ledgerRow.inSync,
     },
@@ -89,11 +89,11 @@ export default function JourneyHeader({ event, ledgerRow, retries = 0 }) {
 
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-5">
-      <h1 className="display m-0 max-w-[20ch] text-[40px] md:text-[52px]">
+      <h1 className="display m-0 max-w-[24ch] text-[38px] md:text-[48px]">
         {lead}{' '}
         {emphasis && (
           <span
-            className="box-decoration-clone px-2"
+            className="whitespace-nowrap px-2"
             style={{ background: highlight, color: highlightInk }}
           >
             {emphasis}

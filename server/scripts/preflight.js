@@ -1,8 +1,8 @@
 /**
  * Production preflight.
  *
- * Starts the server exactly as a host would — NODE_ENV=production, a real
- * PORT, a strict CLIENT_ORIGIN — and checks the things that only break once
+ * Starts the server exactly as a host would (NODE_ENV=production, a real
+ * PORT, a strict CLIENT_ORIGIN) and checks the things that only break once
  * deployed: CORS, security headers, the error shape, and whether a pending
  * event survives a restart.
  *
@@ -18,7 +18,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 const check = (name, pass, detail) => {
   results.push({ name, pass });
-  console.log(`${pass ? 'PASS' : 'FAIL'}  ${name} — ${detail}`);
+  console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}: ${detail}`);
 };
 
 function freePort() {

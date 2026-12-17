@@ -395,7 +395,7 @@ export default function TransitMap({ event, attempts = [], settings = {}, stale 
             <dt style={{ color: RULE }}>Started</dt>
             <dd className="mono">{new Date(openStop.startedAt).toLocaleTimeString()}</dd>
             <dt style={{ color: RULE }}>HTTP</dt>
-            <dd className="mono">{openStop.httpStatus ?? '—'}</dd>
+            <dd className="mono">{openStop.httpStatus ?? 'n/a'}</dd>
             <dt style={{ color: RULE }}>Took</dt>
             <dd className="mono">{openStop.durationMs}ms</dd>
             <dt style={{ color: RULE }}>Trigger</dt>

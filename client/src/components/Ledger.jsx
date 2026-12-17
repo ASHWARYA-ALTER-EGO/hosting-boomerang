@@ -52,7 +52,7 @@ export default function Ledger({ ledger, receipts }) {
       {receipts?.length > 0 && (
         <details className="mt-2">
           <summary className="cursor-pointer py-2 text-[14px]" style={{ color: RULE }}>
-            Fare receipt — {receipts.length} real effect{receipts.length === 1 ? '' : 's'}
+            Fare receipt: {receipts.length} real effect{receipts.length === 1 ? '' : 's'}
           </summary>
           <ul className="mono m-0 mt-1 list-none p-0 text-[13px]">
             {receipts.map((receipt, index) => (

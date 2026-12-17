@@ -9,7 +9,7 @@ developer tool, and then your recommendation. Do not write code.
 
 ## The product
 
-**Boomerang** — tagline: *failed events come back, duplicates don't.*
+**Boomerang**, tagline: *failed events come back, duplicates don't.*
 
 When an app is down, webhook events like "payment completed" get lost. Retrying
 fixes that but creates a worse risk: charging the same customer twice. Boomerang
@@ -50,7 +50,7 @@ idea, not three palettes of the same layout. For each:
 
 1. **The idea in one sentence.** What is the organising metaphor, and why does
    it suit a tool about proof and duplicate safety?
-2. **Palette.** 4–6 colours with hex values and a stated role for each. Name
+2. **Palette.** 4 to 6 colours with hex values and a stated role for each. Name
    the exact red and green and say where they are forbidden.
 3. **Typography.** Two specific typefaces available on Google Fonts, with
    weights, and the rule for when each is used. Say what makes the pairing

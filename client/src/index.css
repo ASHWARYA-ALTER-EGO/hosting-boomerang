@@ -25,9 +25,9 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   /* Three faces, three jobs, never mixed up:
-     display — page titles and hero figures, Satoshi at its heaviest
-     sans    — interface, labels, navigation
-     mono    — anything a machine produced: ids, amounts, codes, timings
+     display: page titles and hero figures, Satoshi at its heaviest
+     sans: interface, labels, navigation
+     mono: anything a machine produced: ids, amounts, codes, timings
 
      One family carrying display and interface, separated by weight rather
      than by a second typeface. Satoshi runs 300 to 900, so the contrast
@@ -41,9 +41,9 @@
 /* A page title. Heavy, tight, and never more than one per screen. */
 .display {
   font-family: var(--font-display);
-  font-weight: 900;
-  letter-spacing: -0.035em;
-  line-height: 0.96;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
 }
 
 /* The small uppercase labels that name a section or a column. */

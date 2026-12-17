@@ -71,7 +71,7 @@ export default function EventTable({ events, selectedId, onSelect }) {
                   </button>
                 </td>
                 <td className="figure hidden max-w-[190px] truncate pr-3 sm:table-cell">
-                  <CopyId value={event.payload?.orderId ?? '—'} />
+                  <CopyId value={event.payload?.orderId ?? 'n/a'} />
                 </td>
                 <td className="figure pr-3 text-right text-[15px] font-semibold">
                   {rupees(event.payload?.amountPaise)}
