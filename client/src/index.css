@@ -286,3 +286,23 @@ header:hover .boomerang-mark,
 button:not(:disabled):active {
   transform: scale(0.98);
 }
+
+/* Small card loops on the first page. Each cycles in about 3 seconds and
+   replays when the card is hovered. */
+@keyframes slide-in {
+  0% { transform: translateX(0); opacity: 1; }
+  60%, 100% { transform: translateX(130px); opacity: 1; }
+}
+@keyframes grow-bar {
+  0%, 10% { transform: scaleX(0.05); }
+  55%, 100% { transform: scaleX(1); }
+}
+@keyframes ticket-in {
+  0%, 15% { transform: translateY(8px); opacity: 0; }
+  40%, 100% { transform: translateY(0); opacity: 1; }
+}
+.loop .send-a, .loop .send-b { animation: slide-in 3s ease-in-out infinite; }
+.loop .send-b { animation-delay: 0.25s; }
+.loop .bar { transform-box: fill-box; transform-origin: left center; animation: grow-bar 3.2s ease-out infinite; }
+.loop .ticket { animation: ticket-in 3s ease-out infinite; }
+.lift:hover .send-a, .lift:hover .send-b, .lift:hover .bar, .lift:hover .ticket { animation-play-state: running; }

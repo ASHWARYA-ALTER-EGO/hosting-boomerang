@@ -99,7 +99,7 @@ export default function Story() {
         ))}
       </div>
 
-      <svg viewBox="0 0 560 210" className="mt-5 block h-auto w-full" role="img" aria-label="Animated story of a payment travelling to a server">
+      <svg viewBox="0 0 560 210" className="mx-auto mt-5 block h-auto w-full max-w-[640px]" role="img" aria-label="Animated story of a payment travelling to a server">
         <path d="M 100 110 L 250 110" stroke="#087f78" strokeWidth="5" strokeLinecap="round" />
         <path d="M 310 110 L 460 110" stroke={frame.fail && frame.at !== 'back' ? '#c62828' : '#087f78'} strokeWidth="5" strokeLinecap="round" strokeDasharray={frame.fail ? '8 8' : undefined} />
         <Stop x={70} label="The shop" tone="#182a36" />
