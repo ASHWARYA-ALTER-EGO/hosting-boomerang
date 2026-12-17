@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 
 import { useOrientation } from '../hooks/useOrientation.js';
@@ -17,10 +18,10 @@ const LAYOUTS = {
   },
   vertical: {
     box: '0 60 360 740',
-    A: [100, 200], B: [100, 650], C: [100, 380], bend: [-40, 515],
-    shop: [170, 70], desk: [190, 340], server: [200, 600],
-    labels: { shop: [245, 224], desk: [260, 444], server: [260, 774] },
-    stamps: { sent: [255, 282], refused: [250, 552], kept: [250, 478], delivered: [250, 552] },
+    A: [100, 200], B: [100, 650], C: [100, 395], bend: [-40, 525],
+    shop: [170, 70], desk: [190, 355], server: [200, 600],
+    labels: { shop: [245, 224], desk: [260, 459], server: [260, 774] },
+    stamps: { sent: [255, 272], refused: [250, 558], kept: [250, 497], delivered: [250, 558] },
     ground: false,
   },
 };
@@ -38,33 +39,52 @@ const point = (a, control, b, t) => [
   (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * control[1] + t ** 2 * b[1],
 ];
 
+const clamp = (n) => Math.min(1, Math.max(0, n));
 const ease = (t) => t * t * (3 - 2 * t);
-const line = (a, b) => (s) => [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s];
-const curve = (a, control, b) => (s) => point(a, control, b, s);
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
-// One leg of the trip: many small steps whose spacing follows the ease, so the
-// letter speeds up and slows down instead of moving at one flat speed.
-const leg = (from, to, at, steps = 36) =>
-  Array.from({ length: steps + 1 }, (_, i) => [from + ((to - from) * i) / steps, at(ease(i / steps))]);
-
-// The letter's whole trip as [moment from 0 to 1, position].
-function journey({ A, B, C, bend }) {
-  return [[0, A], ...leg(0.04, 0.3, line(A, B)), ...leg(0.36, 0.56, curve(B, bend, C), 48), ...leg(0.62, 0.86, line(C, B)), [1, B]];
+// Where the letter is at a moment of the loop (0 to 1), and how far it leans.
+// Each leg eases in and out, so it speeds up and settles instead of sliding.
+function letterAt(p, { A, B, C, bend }) {
+  const leg = (from, to) => ease(clamp((p - from) / (to - from)));
+  if (p < 0.3) return { at: mix(A, B, leg(0.04, 0.3)), lean: 0 };
+  if (p < 0.62) {
+    const t = leg(0.36, 0.56);
+    return { at: point(B, bend, C, t), lean: Math.sin(t * Math.PI) * -14 };
+  }
+  return { at: mix(C, B, leg(0.62, 0.86)), lean: 0 };
 }
 
-// Shows its children from one moment of the loop to another.
+// 0 before `from`, 1 between `from` and `to`, then back to 0, each change smooth.
+const visible = (p, from, to) => ease(clamp((p - from) / 0.04)) * (1 - ease(clamp((p - to) / 0.03)));
+
+// Runs one clock for the whole drawing and calls `draw` with the loop position.
+function useLoop(seconds, active, draw) {
+  const latest = useRef(draw);
+  useEffect(() => {
+    latest.current = draw;
+  });
+
+  useEffect(() => {
+    if (!active) return undefined;
+    let frame;
+    let start;
+    const tick = (now) => {
+      start ??= now;
+      latest.current(((now - start) / 1000 / seconds) % 1);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [seconds, active]);
+}
+
+// Marks a part that shows from one moment of the loop to another. The clock finds it by these attributes.
 function Between({ from, to, still, children }) {
   if (still) return <g>{children}</g>;
   return (
-    <g opacity="0">
+    <g opacity="0" data-from={from} data-to={to} style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
       {children}
-      <animate
-        attributeName="opacity"
-        values="0;0;1;1;0;0"
-        keyTimes={`0;${from};${from + 0.03};${to};${to + 0.03};1`}
-        dur={`${LOOP_SECONDS}s`}
-        repeatCount="indefinite"
-      />
     </g>
   );
 }
@@ -139,11 +159,26 @@ export default function ReturnedMail() {
   const still = useReducedMotion();
   const layout = LAYOUTS[useOrientation(1024)];
   const { A, B, C, bend, stamps, labels } = layout;
-  const trip = journey(layout);
-  const letter = still ? B : A;
+  const svg = useRef(null);
+  const letterRef = useRef(null);
+
+  useLoop(LOOP_SECONDS, !still, (p) => {
+    const { at, lean } = letterAt(p, layout);
+    letterRef.current.setAttribute('transform', `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) rotate(${lean.toFixed(1)})`);
+    letterRef.current.setAttribute('opacity', (1 - ease(clamp((p - 0.97) / 0.02))).toFixed(3));
+
+    svg.current.querySelectorAll('[data-from]').forEach((part) => {
+      const shown = visible(p, Number(part.dataset.from), Number(part.dataset.to));
+      part.setAttribute('opacity', shown.toFixed(3));
+      part.style.transform = `scale(${(1 + 0.12 * (1 - shown)).toFixed(3)})`;
+    });
+  });
+
+  const rest = still ? B : A;
 
   return (
     <svg
+      ref={svg}
       viewBox={layout.box}
       className={`block h-auto w-full ${layout.ground ? '' : 'mx-auto max-w-[420px]'}`}
       role="img"
@@ -166,18 +201,12 @@ export default function ReturnedMail() {
       <Between from={0.55} to={0.97} still={still}><Stamp at={stamps.kept} tone="warn" title="Kept safe" time="00:03" turn={3} /></Between>
       <Between from={0.87} to={0.97} still={still}><Stamp at={stamps.delivered} tone="ok" title="Delivered once" time="00:07" turn={-3} /></Between>
 
-      <g transform={`translate(${letter[0]} ${letter[1]})`}>
+      <g ref={letterRef} transform={`translate(${rest[0]} ${rest[1]})`}>
         <g transform="translate(-23 -16)" className="fill-surface stroke-ink" strokeWidth="2.5" strokeLinejoin="miter">
           <path d="M0 0 H46 V32 H0 Z" />
           <path d="M0 0 L23 18 L46 0" fill="none" />
           <path d="M33 4 H42 V13 H33 Z" className="stroke-route fill-none" strokeWidth="1.8" />
         </g>
-        {!still && (
-          <>
-            <animateTransform attributeName="transform" type="translate" values={trip.map(([, p]) => p.map((n) => n.toFixed(1)).join(' ')).join(';')} keyTimes={trip.map(([t]) => t.toFixed(4)).join(';')} dur={`${LOOP_SECONDS}s`} repeatCount="indefinite" />
-            <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.97;0.99;1" dur={`${LOOP_SECONDS}s`} repeatCount="indefinite" />
-          </>
-        )}
       </g>
     </svg>
   );

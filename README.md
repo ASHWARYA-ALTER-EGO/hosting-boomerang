@@ -170,8 +170,7 @@ npm run dev:memory        # API, worker and a temporary MongoDB on port 4555
 
 cd ../client
 npm install
-cp .env.example .env      # then set VITE_API_URL=http://localhost:4555
-npm run dev               # http://localhost:5173
+npm run dev               # http://localhost:5173, forwards API calls to port 4555
 ```
 
 **With your own MongoDB.**
@@ -184,8 +183,7 @@ npm run dev               # http://localhost:4000
 
 cd ../client
 npm install
-cp .env.example .env      # VITE_API_URL=http://localhost:4000
-npm run dev
+API_PROXY=http://127.0.0.1:4000 npm run dev
 ```
 
 | Server variable | Meaning |
@@ -196,7 +194,7 @@ npm run dev
 | `MAX_ATTEMPTS`, `BACKOFF_BASE_MS`, `BACKOFF_FACTOR`, `BACKOFF_MAX_MS` | Retry behaviour |
 | `ALLOW_PRIVATE_DESTINATIONS` | Local development only. The server will not start with this on in production. |
 
-`VITE_API_URL` is read when the client is built, not when it is served.
+In development the client calls its own address and Vite forwards `/api`, `/in`, `/catch` and `/health` to the server, so no client settings are needed. Set `API_PROXY` if the server is not on port 4555.
 
 ### Tests
 

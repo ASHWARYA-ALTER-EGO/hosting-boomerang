@@ -142,3 +142,21 @@ button:not(:disabled):active {
     scroll-behavior: auto !important;
   }
 }
+
+/* The logo mark wheels once when the pointer is over the header, then settles back. */
+.boomerang-mark {
+  transform-origin: 54% 52%;
+  transition: transform 700ms cubic-bezier(0.34, 1.2, 0.4, 1);
+}
+
+header:hover .boomerang-mark {
+  transform: rotate(360deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boomerang-mark,
+  header:hover .boomerang-mark {
+    transition: none;
+    transform: none;
+  }
+}

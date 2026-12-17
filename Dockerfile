@@ -6,8 +6,6 @@ WORKDIR /client
 COPY client/package.json client/package-lock.json ./
 RUN npm ci
 COPY client ./
-# Tells the client that "same origin" is the intended API address.
-ENV VITE_SAME_ORIGIN=true
 RUN npm run build
 
 FROM node:24-alpine

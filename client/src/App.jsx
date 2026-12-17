@@ -1,7 +1,6 @@
 import { useHashRoute } from './hooks/useHashRoute.js';
 import { usePolling } from './hooks/usePolling.js';
 import { getHealth } from './api/health.js';
-import { apiMisconfigured } from './api/client.js';
 
 import TopNav from './components/TopNav.jsx';
 import RelayPage from './pages/RelayPage.jsx';
@@ -23,8 +22,7 @@ export default function App() {
   return (
     <>
       <TopNav route={route} onNavigate={navigate} connected={connected} />
-      {apiMisconfigured && <Banner>This build has no API address. Rebuild it with VITE_API_URL set.</Banner>}
-      {!connected && !apiMisconfigured && <Banner>Connection lost. Nothing updates until the API is reachable again.</Banner>}
+      {!connected && <Banner>Connection lost. Nothing updates until the API is reachable again.</Banner>}
       <main>
         {route === 'how' && <HowItWorks onNavigate={navigate} />}
         {route === 'relay' && <RelayPage />}
