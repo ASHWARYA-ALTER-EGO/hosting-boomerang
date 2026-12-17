@@ -203,9 +203,29 @@ cd boomerang/server \&\& npm install \&\& npm run dev:memory\\
 cd ../client \&\& npm install \&\& npm run dev
 \end{quote}
 
-\section{How I used AI}
+\section{How I used Code0}
 
-I used AI tools while building this, Claude Code and the Code0 extension, and treated what they wrote as a draft to run, test and correct. Code0 guided me through the Railway deploy and helped me fix a bug where the app accepted duplicate entries. I also asked it to explain the retry logic. I checked its answer against the code, and it pointed out that the retry delay did not restart after a replay. I confirmed that, had it fix the line and add a test, ran the full suite, and checked that the test fails without the fix. A later Code0 task corrected a comment and a design note that wrongly called the backoff ``full jitter''. The mistakes I found are in \code{docs/BUGS.md}, and the Code0 notes are in \code{docs/CODE0\_TASKS.md}.
+I built this project with AI tools, Claude Code and the Code0 extension, and treated everything they wrote as a draft to read, run and check. These are the five places I used Code0.
+
+\subsection{Deploying on Railway}
+Code0 guided me through the deploy and explained which settings and dependencies Railway needed. I confirmed it worked by opening the live site and its health check.
+
+\subsection{The duplicate-entries bug}
+Code0 helped me find and fix a bug where the app accepted duplicate entries. I checked the fix by running the tests.
+
+\subsection{Explaining the retry logic}
+I asked Code0 to explain how a failed attempt is retried. I read the two files myself and its answer matched. It also noticed something I had missed: after a replay, the retry delay did not start over. That was a real bug.
+
+\subsection{Fixing the replay delay}
+I had Code0 make the one-line fix and add a test. I ran the whole test suite, then put the old line back myself to check that the new test fails. It does, so the test is doing its job.
+
+\subsection{Correcting a wrong description}
+A code comment and a design note called the backoff ``full jitter'', but the code waits between half and all of the delay. Code0 fixed both and changed nothing else. I read the diff and ran the tests.
+
+\subsection{What it gave me}
+Code0 saved me time on the deploy, and it found a bug in code I thought was finished. Each time I still read the change and ran the tests before keeping it, and I turned down one refactor it suggested. That is how I plan to work from here: Code0 in my regular code and tasks, with me checking what it produces. I'm excited to work on projects like this one.
+
+The bugs I found are in \code{docs/BUGS.md}, and the full notes for each Code0 task are in \code{docs/CODE0\_TASKS.md}.
 
 \section{Limits}
 
