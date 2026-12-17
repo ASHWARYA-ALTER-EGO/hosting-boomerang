@@ -239,13 +239,13 @@ Five tasks to run in Code0 against this repository. Each has a prompt and someth
 | 4. Add a stats route | `GET /api/hooks/:token/stats` | Do the tests pass, does `curl` work, what did I change in the diff |
 | 5. Simplify `relayLayout.js` | A simpler version of the file | Do the 17 client tests still pass |
 
-The results of each run go in `docs/CODE0_TASKS.md` once I have run it, and only what actually happened.
+So far I have used Code0 to guide the Railway deploy and to fix the duplicate-entries bug. I have not run these five tasks yet, so their results in `docs/CODE0_TASKS.md` say so. Each one is filled in only after I run it.
 
 ### What I did myself
 
 - Worked on simplifying the architecture, so the project is one Node process and one deployed service rather than several pieces.
-- Deployed it on Railway, and worked out which dependencies and settings Railway needed and installed them through it.
-- Fixed a bug where the app accepted duplicate entries.
+- Deployed it on Railway with Code0's guidance, and worked out which dependencies and settings Railway needed and installed them through it.
+- Fixed a bug where the app accepted duplicate entries, with help from Code0.
 
 ## More documentation
 

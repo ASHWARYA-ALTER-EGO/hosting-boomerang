@@ -1,8 +1,14 @@
 # Code0 tasks
 
 Five small tasks to run in the Code0 extension (`frigga.code0`) inside VS Code, against this repository.
-Run each one yourself, then write down what Code0 actually did in the Result lines. Leave a Result blank
-until you have run the task.
+Each Result line is filled in only after the task has been run, with what Code0 actually did.
+
+## What I have used Code0 for so far
+
+- **Railway deploy.** Code0 guided me through deploying the app on Railway, including working out what the service needed and installing the dependencies through it.
+- **Duplicate entries bug.** Code0 helped me find and fix a bug where the app accepted duplicate entries.
+
+I have not run the five tasks below yet, so their results are marked as such.
 
 ## 1. Explain the retry decision
 
@@ -10,7 +16,7 @@ until you have run the task.
 
 **Check it against:** the table in `docs/DECISIONS.md`. A 4xx must not be retried; network errors, timeouts and 5xx must.
 
-**Result:** _(fill in)_
+**Result:** Not run yet.
 
 ## 2. Find a gap in the tests
 
@@ -18,7 +24,7 @@ until you have run the task.
 
 **Check it against:** `docs/TEST_REPORT.md`. Write one test for the top item and run `npm test` in `server`.
 
-**Result:** _(fill in)_
+**Result:** Not run yet.
 
 ## 3. Review the SSRF defence
 
@@ -26,7 +32,7 @@ until you have run the task.
 
 **Check it against:** the notes in the README. Decide for yourself whether each finding is real.
 
-**Result:** _(fill in)_
+**Result:** Not run yet.
 
 ## 4. Add a small feature
 
@@ -34,7 +40,7 @@ until you have run the task.
 
 **Check it against:** run the tests, call the route with curl, read every line of the diff before accepting it.
 
-**Result:** _(fill in)_
+**Result:** Not run yet.
 
 ## 5. Simplify a file
 
@@ -42,4 +48,4 @@ until you have run the task.
 
 **Check it against:** `npm test` in `client`, and whether you can still explain every function.
 
-**Result:** _(fill in)_
+**Result:** Not run yet.
