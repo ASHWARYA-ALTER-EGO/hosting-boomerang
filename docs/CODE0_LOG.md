@@ -7,7 +7,7 @@
 > history and the session. The reflections marked **[fill in]** are mine to
 > write, in my own words, and are deliberately left blank until I do.
 
-**Tools used:** Code0 (`frigga.code0`) in VS Code, with Claude Code as the agent.
+**Tools used:** Claude Code as the coding agent. The Code0 extension tasks are listed in [CODE0_TASKS.md](CODE0_TASKS.md), with results to be filled in once they are run.
 
 ---
 
@@ -145,6 +145,6 @@ This part states what happened, taken from the commit history and the working se
 - The map's text was drawn at about 7px once scaled to the page, so it looked missing. Found when I said most of the text was not visible.
 - A test of mine sent three events to three destinations in a row and got one result, because the destination is read at delivery time. The behaviour was right, the test was wrong.
 
-**What was checked by running it.** 141 server tests and 13 client tests pass. The proof run, cancel, replay, the power cut and the double-charge case were each driven through the real interface in a browser. Two example URLs were delivered to over the real internet. See [TEST_REPORT.md](TEST_REPORT.md).
+**What was checked by running it.** 119 server tests and 17 client tests pass. The proof run, cancel, replay, the power cut and the double-charge case were each driven through the real interface in a browser. Two example URLs were delivered to over the real internet. See [TEST_REPORT.md](TEST_REPORT.md).
 
 **Safety limits I set.** The agent was not allowed to run `npx skills add` or any install of third-party code for me, so I ran those commands myself.

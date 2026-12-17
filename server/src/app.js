@@ -5,12 +5,7 @@ import cors from 'cors';
 
 import { dbState } from './config/db.js';
 import { errorHandler, notFound } from './middleware/errors.js';
-import { eventsRouter } from './routes/events.js';
-import { settingsRouter } from './routes/settings.js';
-import { ledgerRouter } from './routes/ledger.js';
-import { createDemoRouter } from './routes/demo.js';
 import { proofRouter } from './routes/proof.js';
-import { createReceiverRouter } from './receiver/index.js';
 import { createCatcherRouter } from './receiver/catcher.js';
 import { createHooksRouter, createIngestRouter } from './routes/hooks.js';
 
@@ -19,9 +14,7 @@ import { createHooksRouter, createIngestRouter } from './routes/hooks.js';
  */
 export function createApp({
   clientOrigin,
-  receiverSecret = 'test-secret',
   slowDelayMs = 5000,
-  receiverUrl = null,
   clientDist = null,
   // Local development only: lets the relay reach a server on the same machine.
   allowPrivateDestinations = false,
@@ -51,18 +44,7 @@ export function createApp({
     });
   });
 
-  app.use('/api/events', eventsRouter);
-  app.use('/api/settings', settingsRouter);
-  app.use('/api/ledger', ledgerRouter);
   app.use('/api/proof', proofRouter);
-  app.use(
-    '/api/demo',
-    createDemoRouter({
-      receiverUrl: receiverUrl ?? `http://127.0.0.1:${process.env.PORT ?? 4000}/receiver/webhook`,
-      secret: receiverSecret,
-    }),
-  );
-  app.use('/receiver', createReceiverRouter({ secret: receiverSecret, slowDelayMs }));
 
   // The relay: private endpoints, the public URL events are posted to, and the
   // built-in destination for anyone without a server of their own.
@@ -85,7 +67,7 @@ export function createApp({
       }),
     );
     app.use((req, res, next) => {
-      const isApiPath = /^\/(api|receiver|health)(\/|$)/.test(req.path);
+      const isApiPath = /^\/(api|in|catch|health)(\/|$)/.test(req.path);
       if ((req.method !== 'GET' && req.method !== 'HEAD') || isApiPath) return next();
       // index.html must never be cached, or a new deploy would not be picked up.
       res.setHeader('Cache-Control', 'no-cache');

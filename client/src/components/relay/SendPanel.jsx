@@ -10,7 +10,7 @@ function Action({ onClick, disabled, title, note, primary }) {
     <button
       onClick={onClick}
       disabled={disabled}
-      className="lift w-full rounded-[8px] border px-4 py-3 text-left disabled:opacity-40"
+      className="lift w-full border px-4 py-3 text-left disabled:opacity-40"
       style={{
         borderColor: primary ? '#087f78' : '#d8dad5',
         background: primary ? '#087f78' : 'transparent',

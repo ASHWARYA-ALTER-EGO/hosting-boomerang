@@ -27,24 +27,6 @@ export async function claimDueEvent({ now = new Date(), leaseMs }) {
   );
 }
 
-/** What to send and where, for the built-in demo receiver. */
-export function legacyTarget({ event, receiverUrl, secret }) {
-  return {
-    url: receiverUrl,
-    headers: { 'Content-Type': 'application/json', 'x-receiver-secret': secret },
-    body: JSON.stringify({
-      eventId: event.eventId,
-      type: event.type,
-      payload: event.payload,
-      attempt: event.attemptCount + 1,
-    }),
-    // The demo receiver lives on this same server, so loopback is expected.
-    allowPrivate: true,
-    label: null,
-    recordHeaders: null,
-  };
-}
-
 /** Posts the event to its target, giving up after timeoutMs. */
 export function callTarget({ target, timeoutMs }) {
   return postJson({
@@ -133,9 +115,8 @@ export async function recordAttempt({ event, result, trigger, config, target = n
 }
 
 /** One full delivery: */
-export async function deliverEvent({ event, receiverUrl, secret, target, config, trigger = 'auto' }) {
-  const resolved = target ?? legacyTarget({ event, receiverUrl, secret });
-  const result = await callTarget({ target: resolved, timeoutMs: config.timeoutMs });
+export async function deliverEvent({ event, target, config, trigger = 'auto' }) {
+  const result = await callTarget({ target, timeoutMs: config.timeoutMs });
 
-  return recordAttempt({ event, result, trigger, config, target: resolved });
+  return recordAttempt({ event, result, trigger, config, target });
 }

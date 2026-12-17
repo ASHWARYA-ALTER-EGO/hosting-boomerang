@@ -1,5 +1,4 @@
 import mongoose from 'mongoose';
-import { eventTypeNames } from '../config/eventTypes.js';
 import { RELAY_TYPE } from '../config/relay.js';
 
 export const EVENT_STATUSES = ['pending', 'delivering', 'delivered', 'failed', 'cancelled'];
@@ -9,9 +8,9 @@ const eventSchema = new mongoose.Schema(
     // Supplied by the sender. Unique within a hook (see the index below), not
     // across the whole database, because two visitors can both send "evt_1".
     eventId: { type: String, required: true },
-    // Which visitor's hook owns this event. null means the built-in demo.
-    hookToken: { type: String, default: null },
-    type: { type: String, required: true, enum: [...eventTypeNames, RELAY_TYPE] },
+    // Which visitor's endpoint owns this event.
+    hookToken: { type: String, required: true },
+    type: { type: String, default: RELAY_TYPE },
     payload: { type: mongoose.Schema.Types.Mixed, required: true },
 
     status: { type: String, required: true, enum: EVENT_STATUSES, default: 'pending' },

@@ -26,11 +26,11 @@ const PROBLEMS = [
 
 function Choice({ active, icon, title, note, badge, onClick }) {
   return (
-    <button onClick={onClick} aria-pressed={active} className="relative w-full rounded-xl border-2 p-3 text-left" style={{ borderColor: active ? TEAL : HAIR, background: active ? '#f1f9f8' : '#fff' }}>
+    <button onClick={onClick} aria-pressed={active} className="relative w-full border-2 p-3 text-left" style={{ borderColor: active ? TEAL : HAIR, background: active ? '#f1f9f8' : '#fff' }}>
       <span className="flex items-center gap-2.5">
         <span style={{ color: active ? TEAL : INK }}><Icon name={icon} /></span>
         <span className="text-[15px] font-bold">{title}</span>
-        {badge && <span className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold text-white" style={{ background: TEAL }}>{badge}</span>}
+        {badge && <span className="ml-auto px-2 py-0.5 text-[11px] font-bold text-white" style={{ background: TEAL }}>{badge}</span>}
       </span>
       <span className="mt-0.5 block pl-[30px] text-[13px]" style={{ color: SLATE }}>{note}</span>
     </button>
@@ -102,7 +102,7 @@ export default function DestinationPanel({ hook, onUpdate, onSent }) {
             {PROBLEMS.map(([mode, icon, title, note, tone]) => {
               const active = hook.catcherMode === mode;
               return (
-                <button key={mode} onClick={() => apply({ catcherMode: mode })} disabled={busy || secondsLeft > 0} aria-pressed={active} className="rounded-lg border p-2.5 text-left disabled:opacity-60" style={{ borderColor: active ? tone : HAIR, background: active ? `${tone}14` : '#fff' }}>
+                <button key={mode} onClick={() => apply({ catcherMode: mode })} disabled={busy || secondsLeft > 0} aria-pressed={active} className=" border p-2.5 text-left disabled:opacity-60" style={{ borderColor: active ? tone : HAIR, background: active ? `${tone}14` : '#fff' }}>
                   <span className="flex items-center gap-1.5" style={{ color: tone }}><Icon name={icon} size={18} /><span className="text-[14px] font-bold" style={{ color: INK }}>{title}</span></span>
                   <span className="mt-0.5 block text-[12px] leading-tight" style={{ color: SLATE }}>{note}</span>
                 </button>
@@ -110,7 +110,7 @@ export default function DestinationPanel({ hook, onUpdate, onSent }) {
             })}
           </div>
 
-          <button onClick={powerCut} disabled={busy || secondsLeft > 0} className="lift relative overflow-hidden rounded-lg border-2 p-3 text-left disabled:opacity-100" style={{ borderColor: '#b7791f', background: secondsLeft > 0 ? '#fbf1de' : '#fff' }}>
+          <button onClick={powerCut} disabled={busy || secondsLeft > 0} className="lift relative overflow-hidden border-2 p-3 text-left disabled:opacity-100" style={{ borderColor: '#b7791f', background: secondsLeft > 0 ? '#fbf1de' : '#fff' }}>
             <span className="flex items-center gap-2 text-[15px] font-bold" style={{ color: '#8a5a12' }}>
               <Icon name="bolt" /> {secondsLeft > 0 ? `Power is out. Back in ${secondsLeft}s` : 'Simulate a power cut'}
             </span>
@@ -136,16 +136,16 @@ export default function DestinationPanel({ hook, onUpdate, onSent }) {
         <>
           <form onSubmit={(e) => { e.preventDefault(); apply({ destinationUrl: url }); }} className="flex flex-col gap-2">
             <label htmlFor="destination-url" className="text-[13px] font-bold">Your server&rsquo;s address</label>
-            <input id="destination-url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://your-server.com/webhook" inputMode="url" autoComplete="off" spellCheck={false} className="mono min-h-11 rounded-lg border-2 px-3 text-[14px]" style={{ borderColor: error ? '#c62828' : TEAL }} />
-            <button type="submit" disabled={busy || url.trim() === ''} className="min-h-11 rounded-lg border-2 text-[14.5px] font-bold disabled:opacity-40" style={{ borderColor: INK }}>{busy ? 'Checking…' : 'Save address'}</button>
+            <input id="destination-url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://your-server.com/webhook" inputMode="url" autoComplete="off" spellCheck={false} className="mono min-h-11 border-2 px-3 text-[14px]" style={{ borderColor: error ? '#c62828' : TEAL }} />
+            <button type="submit" disabled={busy || url.trim() === ''} className="min-h-11 border-2 text-[14.5px] font-bold disabled:opacity-40" style={{ borderColor: INK }}>{busy ? 'Checking…' : 'Save address'}</button>
           </form>
 
-          {error && <p role="alert" className="m-0 rounded-lg px-3 py-2 text-[13px]" style={{ background: '#fdeceb', color: '#c62828' }}>{error}</p>}
+          {error && <p role="alert" className="m-0 px-3 py-2 text-[13px]" style={{ background: '#fdeceb', color: '#c62828' }}>{error}</p>}
           {hook.destinationUrl && <OwnUrlTester token={hook.token} host={hostOf(hook.destinationUrl)} onSent={onSent} />}
 
           <p className="m-0 text-[13px] font-bold">No server? Click one to try:</p>
           {EXAMPLES.map(([address, note]) => (
-            <button key={address} onClick={() => pickExample(address)} disabled={busy} className="rounded-lg border p-2.5 text-left" style={{ borderColor: HAIR }}>
+            <button key={address} onClick={() => pickExample(address)} disabled={busy} className=" border p-2.5 text-left" style={{ borderColor: HAIR }}>
               <span className="mono block text-[12.5px] font-semibold">{address}</span>
               <span className="block text-[12.5px]" style={{ color: SLATE }}>{note}</span>
             </button>

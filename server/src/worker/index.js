@@ -2,7 +2,7 @@ import { Event } from '../models/Event.js';
 import { claimDueEvent, deliverEvent } from '../services/delivery.js';
 
 /** Polls for due events and delivers them, one at a time. */
-export function createWorker({ receiverUrl, secret, config, resolveTarget = null, intervalMs = 500 }) {
+export function createWorker({ config, resolveTarget, intervalMs = 500 }) {
   let timer = null;
   let running = false;
   let stopped = false;
@@ -17,18 +17,16 @@ export function createWorker({ receiverUrl, secret, config, resolveTarget = null
         const event = await claimDueEvent({ leaseMs: config.leaseMs });
         if (!event) break;
 
-        // Relay events say where to go through their hook; the built-in demo
-        // events have no hook and use the demo receiver.
-        const target = event.hookToken && resolveTarget ? await resolveTarget(event) : undefined;
+        const target = await resolveTarget(event);
 
-        if (event.hookToken && !target) {
-          // The hook was deleted while this event waited. Nowhere to send it.
+        if (target) {
+          await deliverEvent({ event, target, config });
+        } else {
+          // The endpoint was deleted while this event waited. Nowhere to send it.
           await Event.updateOne(
             { _id: event._id, leaseToken: event.leaseToken },
             { $set: { status: 'failed', lastError: 'The endpoint no longer exists', leaseToken: null, leaseUntil: null } },
           );
-        } else {
-          await deliverEvent({ event, receiverUrl, secret, target, config });
         }
         if (stopped) break;
       }

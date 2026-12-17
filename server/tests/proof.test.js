@@ -10,7 +10,7 @@ import { SCENARIOS, runScenario, describeScenarios } from '../src/services/proof
 import { startTestDb, stopTestDb, clearDb } from './setup.js';
 
 const config = { timeoutMs: 300, leaseMs: 1000, maxAttempts: 5, backoff: { baseMs: 40, factor: 2, maxMs: 200 } };
-const app = createApp({ clientOrigin: 'http://localhost:5173', receiverSecret: 'test-secret-value', slowDelayMs: 600 });
+const app = createApp({ clientOrigin: 'http://localhost:5173', slowDelayMs: 600 });
 
 let server;
 let worker;
@@ -22,8 +22,6 @@ beforeAll(async () => {
   });
   // The real worker, delivering over real HTTP to the real catcher.
   worker = createWorker({
-    receiverUrl: 'unused',
-    secret: 'unused',
     config,
     intervalMs: 40,
     resolveTarget: createTargetResolver({ selfBaseUrl: `http://127.0.0.1:${server.address().port}` }),

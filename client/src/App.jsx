@@ -10,7 +10,7 @@ import HowItWorks from './pages/HowItWorks.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 
 const Banner = ({ children }) => (
-  <p role="alert" className="mx-auto mt-4 max-w-[1240px] rounded-lg border-l-4 px-4 py-2 text-[14px]" style={{ borderColor: '#c62828', background: '#fdeceb', color: '#c62828' }}>
+  <p role="alert" className="mx-auto mt-4 max-w-[1240px] border-l-4 px-4 py-2 text-[14px]" style={{ borderColor: '#c62828', background: '#fdeceb', color: '#c62828' }}>
     {children}
   </p>
 );

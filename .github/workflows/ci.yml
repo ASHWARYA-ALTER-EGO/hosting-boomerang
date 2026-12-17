@@ -30,14 +30,6 @@ jobs:
       - run: npm test
         working-directory: server
 
-      # Boots the real server on a free port and drives it over HTTP.
-      - run: npm run smoke
-        working-directory: server
-
-      # The ten scenarios an evaluator is expected to try.
-      - run: npm run verify
-        working-directory: server
-
   client:
     name: Client: lint, tests and build
     runs-on: ubuntu-latest

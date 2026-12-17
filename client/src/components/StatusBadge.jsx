@@ -15,7 +15,7 @@ export default function StatusBadge({ status, size = 'md' }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border font-semibold ${padding}`}
+      className={`inline-flex items-center gap-1.5 border font-semibold ${padding}`}
       style={{ color: state.fg, background: state.bg, borderColor: state.border }}
     >
       <span aria-hidden="true">{state.glyph}</span>

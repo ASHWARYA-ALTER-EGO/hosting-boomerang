@@ -80,8 +80,8 @@ function EventDetails({ token, eventId, onChanged }) {
         <span className="mono text-[15px] font-bold">{event.eventId}</span>
         <StatusBadge status={event.status} size="sm" />
         <span className="ml-auto flex gap-2">
-          <button onClick={() => act(cancelEvent, 'Cancelled. No more tries will be made.')} disabled={!canCancel} className="min-h-10 rounded-lg border px-4 text-[14px] font-semibold disabled:opacity-35" style={{ borderColor: BAD, color: BAD }}>Cancel</button>
-          <button onClick={() => act(replayEvent, 'Queued again with a fresh set of tries.')} disabled={!canReplay} className="min-h-10 rounded-lg border px-4 text-[14px] font-semibold disabled:opacity-35" style={{ borderColor: '#14262f' }}>Replay</button>
+          <button onClick={() => act(cancelEvent, 'Cancelled. No more tries will be made.')} disabled={!canCancel} className="min-h-10 border px-4 text-[14px] font-semibold disabled:opacity-35" style={{ borderColor: BAD, color: BAD }}>Cancel</button>
+          <button onClick={() => act(replayEvent, 'Queued again with a fresh set of tries.')} disabled={!canReplay} className="min-h-10 border px-4 text-[14px] font-semibold disabled:opacity-35" style={{ borderColor: '#14262f' }}>Replay</button>
         </span>
       </div>
       {note && <p role="status" className="m-0 mt-2 text-[13px]" style={{ color: SLATE }}>{note}</p>}
@@ -138,7 +138,7 @@ function ReceiverRecord({ token, builtIn }) {
   return (
     <>
       {ledger?.hasAmounts && (
-        <div className="mb-4 rounded-xl p-4" style={{ background: twice ? '#fdeceb' : '#e8f5ec' }}>
+        <div className="mb-4 p-4" style={{ background: twice ? '#fdeceb' : '#e8f5ec' }}>
           <p className="m-0 text-[17px] font-bold" style={{ color: twice ? BAD : OK }}>{twice ? 'A customer was charged twice.' : 'Every payment was taken once.'}</p>
           <p className="figure m-0 mt-1 text-[14px]">Expected {rupees(ledger.expectedPaise)}. Actually charged {rupees(ledger.actualPaise)}.</p>
         </div>

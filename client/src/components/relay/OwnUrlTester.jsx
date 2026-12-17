@@ -42,9 +42,9 @@ export default function OwnUrlTester({ token, host, onSent }) {
   const [title, meaning, color] = attempt ? OUTCOMES[classifyAttempt(attempt)] : [];
 
   return (
-    <div className="rounded-xl border p-4" style={{ borderColor: '#bfe3df', background: '#f1f9f8' }}>
+    <div className=" border p-4" style={{ borderColor: '#bfe3df', background: '#f1f9f8' }}>
       <p className="m-0 text-[14px] font-bold">Saved. Events now go to <span className="mono">{host}</span></p>
-      <button onClick={runTest} disabled={state.phase === 'waiting'} className="lift mt-3 min-h-11 w-full rounded-lg px-4 text-[15px] font-bold text-white disabled:opacity-60" style={{ background: '#087f78' }}>
+      <button onClick={runTest} disabled={state.phase === 'waiting'} className="lift mt-3 min-h-11 w-full px-4 text-[15px] font-bold text-white disabled:opacity-60" style={{ background: '#087f78' }}>
         {state.phase === 'waiting' ? 'Waiting for your server…' : 'Send a test event to my server'}
       </button>
 

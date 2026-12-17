@@ -88,10 +88,10 @@ function ScenarioCard({ number, scenario, result, running, onRun, disabled }) {
   const badge = running ? 'Running' : result ? (result.pass ? 'Passed' : 'Failed') : 'Not run yet';
 
   return (
-    <li className="card p-5" style={{ borderLeft: `5px solid ${color}` }}>
+    <li className="card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h3 className="m-0 text-[18px] font-bold"><span style={{ color: SLATE }}>{number}.</span> {scenario.name}</h3>
-        <span role="status" className="rounded-full px-3 py-1 text-[13px] font-bold" style={{ color, background: result?.pass ? '#e8f5ec' : result ? '#fdeceb' : '#f1f4f3' }}>{badge}</span>
+        <h3 className="m-0 font-serif text-[24px] font-medium"><span style={{ color: SLATE }}>{number}.</span> {scenario.name}</h3>
+        <span role="status" className="border-2 px-3 py-0.5 font-serif text-[17px] font-bold" style={{ color, borderColor: color, transform: 'rotate(-3deg)' }}>{badge}</span>
       </div>
 
       <dl className="m-0 mt-3 grid gap-x-4 gap-y-1.5 text-[14.5px] sm:grid-cols-[8rem_1fr]">
@@ -103,7 +103,7 @@ function ScenarioCard({ number, scenario, result, running, onRun, disabled }) {
       {running && <Working />}
 
       {result && !running && (
-        <div className="mt-4 rounded-xl p-4" style={{ background: result.pass ? '#eef8f1' : '#fdeceb' }}>
+        <div className="mt-4 p-4" style={{ background: result.pass ? '#eef8f1' : '#fdeceb' }}>
           <p className="m-0 text-[15.5px] font-bold" style={{ color }}>{result.pass ? 'It did exactly that.' : `It did not match: ${result.failureReason}.`}</p>
 
           <p className="m-0 mt-2 text-[13.5px] font-bold">What the receiver recorded</p>
@@ -170,7 +170,7 @@ export default function ProofPage() {
 
   return (
     <div className="mx-auto max-w-[1000px] px-5 py-6 md:px-8 md:py-8">
-      <h1 className="display m-0 text-[30px] md:text-[40px]">Does it really work?</h1>
+      <h1 className="display m-0 text-[clamp(2.2rem,5vw,3.6rem)]">Does it really work?</h1>
       <p className="m-0 mt-2 max-w-[62ch] text-[16px] leading-[1.55]" style={{ color: SLATE }}>
         Six situations that go wrong in real life. Nothing here is faked: each one runs for real, and the result comes from counting what the receiver actually stored.
       </p>
@@ -182,7 +182,7 @@ export default function ProofPage() {
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-4">
-        <button onClick={runAll} disabled={!scenarios || runningId !== null} className="lift min-h-12 rounded-xl px-7 text-[16px] font-bold text-white disabled:opacity-50" style={{ background: TEAL }}>
+        <button onClick={runAll} disabled={!scenarios || runningId !== null} className="lift min-h-12 px-7 text-[16px] font-bold text-white disabled:opacity-50" style={{ background: TEAL }}>
           {runningId ? 'Running…' : 'Run all six'}
         </button>
         {!runningId && finished.length > 0 && (
@@ -190,7 +190,7 @@ export default function ProofPage() {
         )}
       </div>
 
-      {error && <p role="alert" className="m-0 mt-4 rounded-lg border-l-4 px-4 py-2 text-[14px]" style={{ borderColor: BAD, background: '#fdeceb', color: BAD }}>{error}</p>}
+      {error && <p role="alert" className="m-0 mt-4 border-l-4 px-4 py-2 text-[14px]" style={{ borderColor: BAD, background: '#fdeceb', color: BAD }}>{error}</p>}
 
       <ul className="m-0 mt-5 grid list-none gap-4 p-0">
         {(scenarios ?? []).map((scenario, i) => (

@@ -28,8 +28,8 @@ done. Boomerang cannot do this for it.
 ## 2. The receiver enforces idempotency, not Boomerang
 
 **Decision.** The duplicate check lives in the receiving application. In this
-codebase, `dedupeKey` is written only by `src/receiver/index.js`. The delivery
-worker never writes an `Effect`.
+codebase, `dedupeKey` is written only by the built-in catcher
+(`src/receiver/catcher.js`). The delivery worker never writes a `Hit`.
 
 **Why.** Boomerang does not know what a business effect *is*. It sees an HTTP
 status code. Only the receiver knows that "charge ₹500 for order ORD-1001" is
@@ -42,9 +42,9 @@ send an event it has already sent successfully. This fails exactly when it
 matters: if the reply was lost, Boomerang does not know the first delivery
 succeeded. That is the whole scenario.
 
-**Consequence.** The UI labels the gate *"Receiver checks id"* and the ledger
-states that an effect is *"one row the receiver stored"*. An earlier draft drew
-the gate inside Boomerang; that was a labelling error and was corrected.
+**Consequence.** The UI labels the gate *"checks the id"* and sits it next to the
+destination, not inside Boomerang. An earlier draft drew the gate inside
+Boomerang; that was a labelling error and was corrected.
 
 ---
 
@@ -87,8 +87,8 @@ product exists to prevent.
 
 ## 4. The dedupe field is omitted, never set to null
 
-**Decision.** When protection is off, `dedupeKey` is not written at all. It is
-never assigned `null`.
+**Decision.** When the catcher is not checking ids, `dedupeKey` is not written
+at all. It is never assigned `null`.
 
 **Why.** The index is `unique` **and** `sparse`. A sparse index skips documents
 that lack the field, so any number of unprotected effects can coexist. If the
@@ -96,11 +96,11 @@ field were set to `null`, those documents would all share the value `null`, the
 unique index would apply, and the second unprotected effect would be rejected:
 silently making protection look like it was on.
 
-**Consequence.** `effect.dedupeKey = ...` sits inside the `if (settings.protection)`
-branch. This is a one-line detail with a large blast radius, which is why it
+**Consequence.** The key is added to the `Hit` only when the catcher is checking
+ids. This is a one-line detail with a large blast radius, which is why it
 carries a comment in the model.
 
-**Enforced by.** `delivery.test.js` → *"charges twice when protection is off"*.
+**Enforced by.** `relay.test.js` → *"reply lost with protection off: two attempts, two effects"*.
 
 ---
 
@@ -189,26 +189,7 @@ retries or charges"*.
 
 ---
 
-## 9. The map is derived by a pure function from stored records
-
-**Decision.** `buildRoute(event, attempts, settings, options)` takes stored data
-and returns geometry. The component renders its output and computes nothing.
-
-**Why.** A diagram that draws itself from component state can drift from the
-data, showing a retry that has not happened, or a status the database does not
-hold. Deriving the drawing from the records makes that drift impossible, and
-makes the drawing unit-testable without a browser.
-
-**Consequence.** A stop is drawn only for an attempt with outcome `retrying`
-that exists in the database. The *next* attempt is a dashed ghost with a
-countdown and is never counted as a completed stop.
-
-**Enforced by.** `buildRoute.test.js` → *"draws a detour stop only for attempts
-that retried"* and *"shows the next attempt as a ghost stop with a countdown"*.
-
----
-
-## 10. Polling every second, not WebSockets
+## 9. Polling every second, not WebSockets
 
 **Decision.** The client polls. There is no socket.
 
@@ -223,26 +204,25 @@ showing figures that may be minutes old as if they were current.
 
 ---
 
-## 11. The proof run computes from storage, and restores what it found
+## 10. The proof run computes from storage, on throwaway endpoints
 
-**Decision.** `runProof` reads every number back from the database after each
-scenario, and restores the previous settings in a `finally` block.
+**Decision.** Each proof scenario creates its own endpoint, drives it, then reads
+every number back from the database. Nothing is shared between scenarios and
+nothing is left behind.
 
 **Why read back.** A report that decided "pass" from which code path executed
-would be testing the code against itself. Counting stored effects means the
-report describes the system's actual output.
+would be testing the code against itself. Counting stored rows means the report
+describes the system's actual output.
 
-**Why `finally`.** The proof run changes the receiver mode and the protection
-toggle. If a scenario throws, a restore at the end of the happy path never
-runs, and the demo is left in whatever state the failure occurred in, with
-protection possibly off. `finally` runs on both paths.
+**Why throwaway endpoints.** A scenario that changes a shared receiver can leave
+it in a bad state if it throws. A scenario that owns its endpoint cannot.
 
-**Enforced by.** `proofRun.test.js` → *"counts effects from stored records, not
-from the code path"* and *"restores the settings it found when it started"*.
+**Enforced by.** `proof.test.js` → *"leaves nothing behind"* and *"can fail: a wrong
+expectation is reported as a failure"*.
 
 ---
 
-## 12. A single-process deployment, stated as a limitation
+## 11. A single-process deployment, stated as a limitation
 
 **Decision.** One Railway instance runs the API, the delivery worker and the
 receiver simulator.
@@ -261,7 +241,7 @@ two concurrent workers. Nothing in the data model would need to change.
 
 ---
 
-## 13. Each visitor gets a private endpoint, and the token is the whole credential
+## 12. Each visitor gets a private endpoint, and the token is the whole credential
 
 **Decision.** There is no login. Creating an endpoint returns a 36 character hex token (18 random bytes) and a signing secret. Whoever holds the URL can use it. The token is kept in the browser's local storage.
 
@@ -269,13 +249,13 @@ two concurrent workers. Nothing in the data model would need to change.
 
 **Cost of being wrong.** Anyone who learns the URL can send to it and read it. That is the same trade as a webhook testing site, and the endpoint holds nothing valuable. It is bounded: 24 hours idle, 500 events, 30 creations an hour per IP.
 
-## 14. Event ids are unique per endpoint, not globally
+## 13. Event ids are unique per endpoint, not globally
 
 **Decision.** The unique index is `{ hookToken, eventId }`. Two visitors can both send `order-1`.
 
 **Rejected.** A global unique `eventId`: one visitor could block another's ids, and could probe whether an id exists elsewhere. The production database still carried the old global index, so the server runs `syncIndexes()` at startup to drop it.
 
-## 15. Destinations are checked when saved and again on every connection
+## 14. Destinations are checked when saved and again on every connection
 
 **Decision.** A service that POSTs to addresses strangers supply can be aimed at its own network. The address is checked when saved (scheme, ports, internal names, every DNS answer must be public) and again inside the connection's own DNS lookup. Redirects are not followed and responses are read to 500 bytes.
 
@@ -283,19 +263,19 @@ two concurrent workers. Nothing in the data model would need to change.
 
 **Cost of being wrong.** If the filter had a hole, outbound requests could reach internal services. That is why it has 50 tests and a mutation check.
 
-## 16. The destination is read when an attempt runs, not when the event arrives
+## 15. The destination is read when an attempt runs, not when the event arrives
 
 **Decision.** Events store which endpoint they belong to, and the worker looks up that endpoint's current destination for each attempt.
 
 **Why.** If an evaluator pastes a wrong URL, events pile up failing. Fixing the URL then rescues every waiting event, which is what a real operator would want.
 
-## 17. Cancelling
+## 16. Cancelling
 
 **Decision.** A waiting event is cancelled at once. An event mid-delivery cannot have its request recalled, so it is flagged, and when that attempt ends without success it becomes cancelled instead of retrying. A finished event answers 409 with the reason.
 
 **Rejected.** Pretending an in-flight request was stopped. The inspector says "stops when this attempt ends" instead.
 
-## 18. The map is drawn from stored state, and animations come from real attempts
+## 17. The map is drawn from stored state, and animations come from real attempts
 
 **Decision.** Where a packet sits is a pure function of the event's stored status and attempt count. An attempt animates only when the stored attempt count goes up between two polls, and the outcome (delivered, rejected, no answer, refused) comes from the stored attempt. A packet already present when the page opens appears in place.
 

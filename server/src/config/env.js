@@ -9,7 +9,6 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   MONGO_URI: z.string().min(1, 'MONGO_URI is required'),
   CLIENT_ORIGIN: z.string().min(1, 'CLIENT_ORIGIN is required'),
-  RECEIVER_SECRET: z.string().min(8, 'RECEIVER_SECRET must be at least 8 characters'),
 
   // Local development only: lets the relay deliver to a server on this machine.
   // Refused in production, where it would let visitors reach private networks.

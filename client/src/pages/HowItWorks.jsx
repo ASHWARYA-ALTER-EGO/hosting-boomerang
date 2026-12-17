@@ -1,7 +1,5 @@
-import { motion } from 'framer-motion';
-
 import Story from '../components/Story.jsx';
-import HeroJourney from '../components/HeroJourney.jsx';
+import ReturnedMail from '../components/ReturnedMail.jsx';
 import Icon from '../components/Icons.jsx';
 
 const INK = '#14262f';
@@ -62,17 +60,17 @@ function Loop({ kind }) {
   );
 }
 
-const Section = ({ id, tint, children }) => (
-  <section id={id} className={`px-5 py-12 md:px-8 md:py-16 ${tint ? 'glow' : ''}`}>
-    <div className="mx-auto max-w-[1100px]">{children}</div>
+const Section = ({ id, children }) => (
+  <section id={id} className="border-b border-hair px-5 py-10 md:px-8 md:py-14">
+    <div className="mx-auto max-w-[1240px]">{children}</div>
   </section>
 );
 
-const Heading = ({ eyebrow, children }) => (
-  <>
-    <p className="eyebrow m-0">{eyebrow}</p>
-    <h2 className="display m-0 mt-2 max-w-[24ch] text-[32px] md:text-[44px]">{children}</h2>
-  </>
+const Heading = ({ children, note }) => (
+  <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
+    <h2 className="display m-0 max-w-[22ch] text-[clamp(2rem,4.6vw,3.4rem)]">{children}</h2>
+    {note && <p className="m-0 max-w-[52ch] text-[17px] leading-[1.55] text-rule">{note}</p>}
+  </div>
 );
 
 export default function HowItWorks({ onNavigate }) {
@@ -83,102 +81,98 @@ export default function HowItWorks({ onNavigate }) {
 
   return (
     <div>
-      <Section tint>
-        <div className="grid items-center gap-10 md:grid-cols-[1.05fr_1fr]">
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <p className="eyebrow m-0">Reliable webhook delivery</p>
-            <h1 className="display m-0 mt-3 text-[44px] md:text-[68px]">
-              Failed events come back.
-              <br />
-              <span style={{ color: TEAL }}>Duplicates don&rsquo;t.</span>
-            </h1>
-            <p className="m-0 mt-5 max-w-[46ch] text-[19px] leading-[1.55]" style={{ color: SLATE }}>
+      <section className="border-b border-hair px-5 pb-10 pt-8 md:px-8 md:pt-12">
+        <div className="mx-auto max-w-[1240px]">
+          <h1 className="m-0 min-w-0 break-words font-serif text-[clamp(2.6rem,7vw,5.6rem)] font-medium leading-[0.98] tracking-[-0.02em] text-ink">
+            <span className="block [text-wrap:balance]">Failed events come back.</span>
+            <span className="block">Duplicates don&rsquo;t.</span>
+          </h1>
+          <div className="mt-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+            <p className="m-0 max-w-[52ch] text-[18px] leading-[1.55] text-rule">
               When one system tells another that something happened, the message can get lost. Boomerang makes sure it still arrives, and that your customer is charged only once.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <button onClick={() => onNavigate('relay')} className="lift flex min-h-12 items-center gap-2 rounded-xl px-6 text-[16px] font-bold text-white" style={{ background: TEAL }}>
+            <div className="flex flex-wrap gap-3">
+              <button onClick={() => onNavigate('relay')} className="flex min-h-12 items-center gap-2 border-2 border-route bg-route px-6 text-[16px] font-bold text-white hover:bg-ink hover:border-ink">
                 Try the live relay <Icon name="arrow" size={18} />
               </button>
-              <a href="#problem" onClick={toProblem} className="lift inline-flex min-h-12 items-center rounded-xl border px-6 text-[16px] font-bold" style={{ borderColor: INK }}>
+              <a href="#problem" onClick={toProblem} className="inline-flex min-h-12 items-center border-2 border-ink px-6 text-[16px] font-bold text-ink hover:bg-ink hover:text-white">
                 See the problem
               </a>
             </div>
-          </motion.div>
-          <div className="card p-5">
-            <HeroJourney />
+          </div>
+          <div className="mt-8">
+            <ReturnedMail />
           </div>
         </div>
-      </Section>
+      </section>
 
       <Section id="problem">
-        <Heading eyebrow="The problem">What goes wrong, in 30 seconds</Heading>
-        <p className="m-0 mt-3 max-w-[60ch] text-[17px] leading-[1.6]" style={{ color: SLATE }}>
-          A shop takes a payment and tells your server by sending it a message, called a webhook. Networks are unreliable, so two things happen all the time. Pick one and step through it.
-        </p>
-        <div className="mt-6">
+        <Heading note="A shop takes a payment and tells your server by sending it a message, called a webhook. Networks are unreliable, so two things go wrong all the time. Pick one and step through it.">What goes wrong, in 30 seconds</Heading>
+        <div className="mt-8">
           <Story />
         </div>
       </Section>
 
       <Section>
-        <Heading eyebrow="What it fixes">Where this hurts a real business</Heading>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
+        <Heading note="Each of these is something a payment, order or email system does every day.">Where this hurts a real business</Heading>
+        <dl className="m-0 mt-8 border-t-2 border-ink">
           {USE_CASES.map(([icon, title, problem, outcome]) => (
-            <div key={title} className="card lift p-5">
-              <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl" style={{ background: '#e3f1ef', color: TEAL }}>
-                  <Icon name={icon} />
-                </span>
-                <h3 className="m-0 text-[19px] font-bold">{title}</h3>
-              </div>
-              <p className="m-0 mt-3 text-[15.5px] leading-[1.5]"><strong style={{ color: '#c62828' }}>Without it:</strong> {problem}</p>
-              <p className="m-0 mt-2 text-[15.5px] leading-[1.5]"><strong style={{ color: '#187a45' }}>With Boomerang:</strong> {outcome}</p>
+            <div key={title} className="grid gap-x-10 gap-y-3 border-b border-hair py-6 md:grid-cols-[220px_1fr_1fr]">
+              <dt className="flex items-center gap-2 font-serif text-[26px] font-medium leading-tight">
+                <span className="text-route"><Icon name={icon} size={22} /></span>
+                {title}
+              </dt>
+              <dd className="m-0 text-[16px] leading-[1.55]"><strong className="block text-bad">Without it</strong>{problem}</dd>
+              <dd className="m-0 text-[16px] leading-[1.55]"><strong className="block text-ok">With Boomerang</strong>{outcome}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </Section>
 
-      <Section tint>
-        <Heading eyebrow="How it fixes it">Three promises</Heading>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
+      <Section>
+        <Heading>Three promises</Heading>
+        <div className="mt-8 grid gap-6 md:grid-cols-3">
           {PROMISES.map(([kind, title, text]) => (
             <div key={title} className="card lift p-5">
               <Loop kind={kind} />
-              <h3 className="m-0 mt-3 text-[19px] font-bold">{title}</h3>
-              <p className="m-0 mt-2 text-[15px] leading-[1.55]" style={{ color: SLATE }}>{text}</p>
+              <h3 className="m-0 mt-4 font-serif text-[24px] font-medium">{title}</h3>
+              <p className="m-0 mt-2 text-[15.5px] leading-[1.55] text-rule">{text}</p>
             </div>
           ))}
         </div>
-        <p className="m-0 mt-6 max-w-[70ch] rounded-xl p-4 text-[15.5px] leading-[1.55]" style={{ background: '#e3f1ef' }}>
+        <p className="m-0 mt-6 max-w-[72ch] border-l-4 border-warn pl-4 text-[16px] leading-[1.6]">
           <strong>One honest limit.</strong> Boomerang guarantees a message arrives at least once, not exactly once. When a reply is lost nobody can know whether the work was done, so stopping the second charge is the receiver&rsquo;s job, by checking the ID. Boomerang makes that possible.
         </p>
       </Section>
 
       <Section>
-        <Heading eyebrow="What is inside">Everything a webhook platform needs</Heading>
-        <div className="mt-8 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+        <Heading note="Everything an evaluator would look for in a webhook service, and where to see it work.">What is inside</Heading>
+        <dl className="m-0 mt-8 grid border-t-2 border-ink sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map(([icon, title, text]) => (
-            <div key={title} className="card p-4">
-              <span style={{ color: TEAL }}><Icon name={icon} size={22} /></span>
-              <h3 className="m-0 mt-2 text-[16px] font-bold">{title}</h3>
-              <p className="m-0 mt-1 text-[14px] leading-[1.5]" style={{ color: SLATE }}>{text}</p>
+            <div key={title} className="border-b border-hair py-5 sm:pr-6">
+              <dt className="flex items-center gap-2 text-[16px] font-bold">
+                <span className="text-route"><Icon name={icon} size={18} /></span>{title}
+              </dt>
+              <dd className="m-0 mt-1 text-[14.5px] leading-[1.5] text-rule">{text}</dd>
             </div>
           ))}
-        </div>
+        </dl>
+      </Section>
 
-        <div className="card mt-8 flex flex-wrap items-center justify-between gap-5 p-6 md:p-8">
+      <section className="px-5 py-10 md:px-8 md:py-14">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-8 border-2 border-ink p-6 md:p-10">
           <div>
-            <h2 className="display m-0 text-[28px] md:text-[36px]">Now break it yourself.</h2>
-            <p className="m-0 mt-2 max-w-[48ch] text-[16px]" style={{ color: SLATE }}>
+            <h2 className="display m-0 text-[clamp(2rem,4.6vw,3.4rem)]">Now break it yourself.</h2>
+            <p className="m-0 mt-3 max-w-[50ch] text-[17px] leading-[1.55] text-rule">
               Send payments, switch the receiver off, cut the power, or point it at your own server. Every request is real.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <button onClick={() => onNavigate('relay')} className="lift min-h-12 rounded-xl px-7 text-[16px] font-bold text-white" style={{ background: TEAL }}>Open the relay</button>
-            <button onClick={() => onNavigate('proof')} className="lift min-h-12 rounded-xl border px-7 text-[16px] font-bold" style={{ borderColor: INK }}>Run the proof</button>
+            <button onClick={() => onNavigate('relay')} className="min-h-12 border-2 border-route bg-route px-7 text-[16px] font-bold text-white hover:border-ink hover:bg-ink">Open the relay</button>
+            <button onClick={() => onNavigate('proof')} className="min-h-12 border-2 border-ink px-7 text-[16px] font-bold hover:bg-ink hover:text-white">Run the proof</button>
           </div>
         </div>
-      </Section>
+      </section>
     </div>
   );
 }

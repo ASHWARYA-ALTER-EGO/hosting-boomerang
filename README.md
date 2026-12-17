@@ -2,165 +2,246 @@
 
 **Failed events come back. Duplicates don't.**
 
-Boomerang is a webhook relay. You POST an event to your own private endpoint, and it delivers that event to a destination you choose, retrying when the destination fails and refusing to deliver the same event twice to the same place by mistake. Nothing on the page is staged: every packet on the map is a stored event, every attempt is a real HTTP request, and you can point it at your own server.
+**Live app: https://hosting-boomerang-production.up.railway.app** (no login, open to anyone)
 
-Built as a 72 hour take-home for Frigga Cloud Labs by [Ashwarya Pradhan](https://github.com/pradhanashwarya2122).
+Boomerang is a webhook relay. You POST an event to your own private endpoint and Boomerang delivers it to a destination you choose. If the destination is down, slow or loses the reply, Boomerang keeps the event and tries again. It tags every try with the same event ID, so a receiver that checks the ID can tell a retry from a new payment.
 
-![A packet mid-attempt at a destination that is down, with the real signed attempts in the inspector](docs/screenshots/01-outage-and-inspector.jpg)
+Built for Frigga Cloud Labs by [Ashwarya Pradhan](https://github.com/pradhanashwarya2122).
 
-## Try it
+![The landing page: a letter leaves the shop, is refused at the server, and comes back](docs/screenshots/00-landing.jpg)
 
-Open the app. You get a private endpoint straight away, kept in your browser for 24 hours after you last use it. No login.
+## The problem
 
-1. **Send.** Press *Send 1 payment*, *Send 5 at once* or *Send a duplicate*. Or copy the `curl` command under *Send from your own code*.
-2. **Break the receiver.** In *Destination*, pick Server down, Network drops, Very slow or Refuses. *Simulate a power cut* switches the receiver off for 10 seconds and back on, so you can watch the recovery. Or choose *My own URL* and paste a public address (three working examples are one click away).
-3. **Watch.** Dots travel from your system, through Boomerang, to the destination, and back for a retry when a try fails. Click a dot to see each try in plain words, with the technical details one click further.
-4. **Cancel, replay, repeat.** Cancel a payment mid-retry, replay one that gave up, or send a duplicate.
+When a shop takes a payment it tells your server by sending it a webhook, which is an HTTP request. Networks are unreliable, so two things go wrong all the time:
 
-### See the bug this exists to prevent
+- **Your server is down or slow** when the request arrives. Without a retry, the order is lost.
+- **Your server does the work but the reply is lost.** The sender cannot know, so it sends the event again, and the customer is charged twice.
 
-Pick **Network drops**, untick **Receiver ignores repeats**, and send a payment. The receiver did the work, the reply never arrived, so Boomerang sent it again. The page says "A customer was charged twice" and shows the amounts.
+Boomerang covers both. It stores every event before answering, retries failures with a growing delay, and sends the same event ID on every try.
 
-![Reply lost with no id check: charged twice](docs/screenshots/02-double-charge.jpg)
+It does not promise exactly-once delivery, and no system can. It promises at-least-once delivery, and it makes the second half possible: your receiver checks the ID and acts once. [docs/DECISIONS.md](docs/DECISIONS.md) explains why.
 
-Tick the box again and repeat. Two requests still arrive, but the second is ignored and the receiver acts once.
+## Features
 
-## How an event moves
+- **Private endpoints.** Every visitor gets their own endpoint, with no signup. It is deleted after 24 hours of inactivity.
+- **Safe ingest.** `POST /in/:token` returns `202` for a new event and `200` for a repeat. A repeat is never queued twice, even when two copies arrive at the same instant.
+- **Retries.** Exponential backoff with random jitter, up to 5 tries. Network errors, timeouts and 5xx answers are retried. A 4xx answer is final.
+- **Signed deliveries.** Each request carries an HMAC-SHA256 signature the receiver can verify.
+- **Cancel and replay.** Stop an event mid-retry, or bring a failed one back with a fresh allowance of retries.
+- **Your own destination.** Deliver to any public URL. Private and internal addresses are refused.
+- **A built-in test receiver** you can break on purpose: server down, network drops, very slow, refuses everything, with or without an ID check.
+- **A live map** where each dot is a stored event, plus a delivery log, per-try details and a receiver record.
+- **A proof run** that runs six scenarios against the real engine and counts what the receiver stored.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant S as Your system
-    participant B as Boomerang
-    participant W as Worker
-    participant D as Destination
+## User workflows
 
-    S->>B: POST /in/{token}  (Idempotency-Key: order-1)
-    B->>B: store once per key (unique index)
-    B-->>S: 202 Accepted
-    S->>B: same POST again
-    B-->>S: 200 duplicate: true (not queued again)
+**1. Watch a failure and the recovery.** Open the Relay page, pick *Server down*, press *Send 5 at once*. Five events wait below Boomerang for their retry. Switch the receiver to *Working* and they fly through to *delivered*.
 
-    W->>B: claim the event (atomic lease)
-    W->>D: POST with signature and Idempotency-Key
-    D--xW: no answer, or 5xx
-    W->>W: back off with jitter, wait
-    W->>D: attempt 2, same Idempotency-Key
-    D-->>W: 200
-    W->>B: delivered
-```
+![Five payments waiting to retry while the receiver is down](docs/screenshots/01-relay-outage.jpg)
 
-Retries happen on a network error, a timeout or a 5xx. A 4xx is a final answer and is not retried. After five attempts an event is marked failed and kept, so it can be replayed.
+**2. See the double charge, then prevent it.** Pick *Network drops*, untick *Receiver ignores repeats*, send a payment. The receiver did the work, the reply was lost, Boomerang retried, and the page says a customer was charged twice. Tick the box and repeat: the second request is ignored.
 
-## What it promises, and what it does not
+![Reply lost with no ID check: charged twice](docs/screenshots/02-double-charge.jpg)
 
-Boomerang gives you **at-least-once delivery**. It does not claim exactly-once, because no system can promise that over a network: if the destination does the work and the reply is lost, the sender cannot tell that from silence and has to try again.
+**3. Use it with your own server.** Choose *My own URL*, save your address and press *Send a test event to my server*. You see your server's real status code and reply. From your own code, copy the `curl` command and POST to your endpoint.
 
-What makes the customer pay once is the destination checking the `Idempotency-Key` on every delivery, and Boomerang sends the same key on every retry so it can. The Proof run shows both outcomes side by side.
+**4. Check it for yourself.** The Proof page runs six scenarios and shows what the receiver recorded for each, next to what was expected.
 
-## Using your own server
+![The proof run: six of six](docs/screenshots/03-proof.jpg)
 
-Choose **My own URL** and paste any public `https` address. Each delivery carries:
+## Technologies (MERN)
 
-| Header | Meaning |
-| --- | --- |
-| `Idempotency-Key` | The event id. Identical on every retry. Act once per value. |
-| `X-Boomerang-Signature` | `sha256=` HMAC of `<timestamp>.<body>` using your endpoint's secret |
-| `X-Boomerang-Timestamp` | Used in the signature, so old captures can be rejected |
-| `X-Boomerang-Attempt` | 1 for the first try, 2 for the first retry, and so on |
+| Layer | What is used | Where |
+| --- | --- | --- |
+| **M**ongoDB | MongoDB with Mongoose 9. Unique and sparse indexes do the deduplication. | `server/src/models` |
+| **E**xpress | Express 5, with helmet, cors and express-rate-limit. | `server/src/app.js`, `server/src/routes` |
+| **R**eact | React 19, Vite, Tailwind CSS 4, Framer Motion for the map. | `client/src` |
+| **N**ode | Node 24. One process runs the API and the delivery worker. | `server/src/index.js` |
+| Validation | Zod for request bodies, queries and environment variables. | `server/src/middleware/validate.js`, `server/src/config/env.js` |
+| Testing | Jest, Supertest and mongodb-memory-server on the server. `node --test` on the client. | `server/tests`, `client/tests` |
 
-Destination checks, because a service that makes outbound requests for strangers is an SSRF risk:
-
-- Private, loopback, link-local, cloud-metadata and other internal addresses are refused, including IPv4 written in hex, decimal or mapped into IPv6.
-- The check runs when you save the URL **and again on every connection**, so a name that later points somewhere private is still refused.
-- Only http(s), no credentials in the URL, ports 80, 443, 8080 and 8443, no redirects followed, responses read to 500 bytes only.
-- The destination is read when each attempt runs, not when the event arrives. Fix a broken URL and the events waiting on it recover.
-
-## Proof run
-
-Six scenarios, each explained in plain words on the page, each on a throwaway endpoint, through the real worker and over real HTTP. The expected numbers are written in the code before the run, and the page counts the requests the receiver actually stored.
-
-![Proof run: expected against measured](docs/screenshots/03-proof.jpg)
-
-The same scenarios run as automated tests, including one that edits an expectation to something wrong and checks the run reports a failure.
+JavaScript only. No WebSockets (the client polls once a second), no login and no third-party AI service.
 
 ## Architecture
 
-```
-client/   React 19, Vite, Tailwind 4, Framer Motion      the interface and the live map
-server/   Express 5, Mongoose 9, Zod 4                   API, ingest, worker, built-in catcher
-          src/services/relay.js     hooks, ingest, cancel, ledger
-          src/services/delivery.js  one delivery attempt, lease handling, retry decision
-          src/services/netGuard.js  which addresses are public
-          src/services/httpPost.js  outbound POST with a guarded DNS lookup
-          src/worker/               polls for due events and delivers them
-          src/receiver/catcher.js   the built-in destination that can misbehave on purpose
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[React app<br/>polls once a second]
+  end
+  subgraph Server[Node process]
+    API[Express routes<br/>validate, rate limit]
+    SVC[Services<br/>relay, delivery, proof]
+    WRK[Worker<br/>claims due events]
+    CAT[Built-in catcher<br/>/catch/:token]
+  end
+  DB[(MongoDB<br/>hooks, events,<br/>attempts, hits)]
+  EXT[Your server]
+
+  UI -->|/api/hooks, /api/proof| API
+  Sender[Any sender] -->|POST /in/:token| API
+  API --> SVC --> DB
+  WRK --> DB
+  WRK -->|signed POST| CAT
+  WRK -->|signed POST| EXT
+  CAT --> DB
 ```
 
-- **One unique index does the deduplication.** `{ hookToken, eventId }` is unique, and a duplicate-key error is the signal. There is no read-then-write, so two simultaneous copies cannot both get in.
-- **A lease claims each event.** The worker claims with one `findOneAndUpdate`, and result writes are filtered on the lease token, so a slow worker cannot overwrite a newer one. The lease is longer than the delivery timeout.
-- **The map is drawn from data.** The page polls once a second. Where a packet sits comes from the event's stored state, and an attempt animates when the stored attempt count goes up. No sockets.
+One delivery, including a lost reply:
 
-More detail and rejected alternatives: [docs/DECISIONS.md](docs/DECISIONS.md).
+```mermaid
+sequenceDiagram
+  participant S as Sender
+  participant B as Boomerang
+  participant D as Destination
+  S->>B: POST /in/:token (Idempotency-Key: order-1)
+  B->>B: store once (unique on token + event id)
+  B-->>S: 202 Accepted
+  B->>D: try 1 (signed, same event id)
+  D--xB: reply lost (timeout)
+  B->>B: record the attempt, wait with backoff
+  B->>D: try 2 (same event id)
+  D-->>B: 200 (already handled, ignored the repeat)
+  B->>B: mark delivered
+```
+
+### Project structure
+
+```
+server/
+  src/
+    app.js               builds the Express app (no listening, so tests can use it)
+    index.js             starts the database, the API and the worker
+    config/              environment validation, relay limits
+    middleware/          Zod validation, rate limits, one error shape
+    models/              Hook, Event, Attempt, Hit
+    routes/              hooks (endpoints and events), proof
+    services/            relay (endpoints, ingest, cancel), delivery, backoff,
+                         httpPost, netGuard (SSRF defence), proof
+    receiver/catcher.js  the built-in destination you can break
+    worker/              polls for due events and delivers them
+  tests/                 Jest and Supertest against a real in-memory MongoDB
+client/
+  src/
+    pages/               How it works, Relay, Proof, About
+    components/          top nav, hero animation, story, relay/ (map, panels)
+    hooks/               polling, the endpoint, flight detection, routing
+    map/                 pure layout and animation logic, with tests
+    api/                 one small file per API area
+docs/                    decisions, bugs, test report, demo guide, AI notes
+```
+
+### API
+
+| Method and path | Purpose |
+| --- | --- |
+| `POST /api/hooks` | Create a private endpoint |
+| `GET /api/hooks/:token` | Read it |
+| `PATCH /api/hooks/:token` | Change the destination or the test receiver's behaviour |
+| `POST /in/:token` | Send an event (`202` new, `200` repeat) |
+| `GET /api/hooks/:token/events` | List events with how the latest try ended |
+| `GET /api/hooks/:token/events/:eventId` | One event with every attempt |
+| `POST /api/hooks/:token/events/:eventId/cancel` | Cancel |
+| `POST /api/hooks/:token/events/:eventId/replay` | Replay |
+| `GET /api/hooks/:token/hits`, `/ledger` | What the test receiver recorded |
+| `POST /api/hooks/:token/reset` | Clear this endpoint |
+| `GET /api/proof`, `POST /api/proof/:id` | List and run the proof scenarios |
+| `GET /health` | Health and database state |
+
+### Validation and error handling
+
+- Every route validates its input with a Zod schema in one middleware (`validate.js`). A bad request gets `400 VALIDATION_FAILED` with the list of problems and the field each one is about.
+- Every error leaves the API in the same shape: `{ "error": { "code", "message", "details" } }`. Malformed JSON, an oversized body (over 32 KB), an unknown route, an unknown token and a refused destination each have their own code.
+- Environment variables are validated at startup. The server exits with a readable message when one is missing, and refuses a lease shorter than the delivery timeout.
+- Destination URLs are checked when saved and again on every connection, with no redirects followed and the response size capped. See `netGuard.js`.
+- Rate limits: endpoint creation, writes and the proof run each have a limit. Each endpoint holds at most 500 events.
+- The client shows an error banner when the API cannot be reached, and each action reports its own failure next to the button.
 
 ## Run it locally
 
-Needs Node 24+.
+You need Node 24 or newer. MongoDB is optional: the first option below starts a temporary one for you.
+
+**Quickest (no MongoDB install).**
 
 ```bash
 cd server
 npm install
-npm run dev:memory     # API, worker and a temporary in-memory MongoDB
+npm run dev:memory        # API, worker and a temporary MongoDB on port 4555
 
-cd client
+cd ../client
 npm install
-npm run dev            # http://localhost:5173
+cp .env.example .env      # then set VITE_API_URL=http://localhost:4555
+npm run dev               # http://localhost:5173
 ```
 
-With a real MongoDB, copy `server/.env.example` to `server/.env` and run `npm run dev`. Server variables are validated at startup and the process exits with a readable message if one is missing.
+**With your own MongoDB.**
 
-| Variable | Meaning |
+```bash
+cd server
+cp .env.example .env      # set MONGO_URI
+npm install
+npm run dev               # http://localhost:4000
+
+cd ../client
+npm install
+cp .env.example .env      # VITE_API_URL=http://localhost:4000
+npm run dev
+```
+
+| Server variable | Meaning |
 | --- | --- |
 | `MONGO_URI` | MongoDB connection string |
 | `CLIENT_ORIGIN` | Origin allowed by CORS |
-| `RECEIVER_SECRET` | Secret for the legacy receiver |
 | `DELIVERY_TIMEOUT_MS`, `LEASE_MS` | Delivery timeout, and the lease, which must be longer |
-| `MAX_ATTEMPTS`, `BACKOFF_BASE_MS`, `BACKOFF_MAX_MS` | Retry behaviour |
-| `ALLOW_PRIVATE_DESTINATIONS` | Local development only. The server refuses to start with this on in production. |
+| `MAX_ATTEMPTS`, `BACKOFF_BASE_MS`, `BACKOFF_FACTOR`, `BACKOFF_MAX_MS` | Retry behaviour |
+| `ALLOW_PRIVATE_DESTINATIONS` | Local development only. The server will not start with this on in production. |
 
-`VITE_API_URL` is read when the client is **built**, not when it is served.
+`VITE_API_URL` is read when the client is built, not when it is served.
 
-**One service.** The root `Dockerfile` builds the client and the server into one image, and Express serves the interface and the API from one origin.
-
-## Tests
+### Tests
 
 ```bash
-cd server && npm test     # 141 tests, real in-memory MongoDB, nothing mocked at the database
-cd client && npm test     # 13 tests for the map's layout and animation logic
+cd server && npm test      # 119 tests, real in-memory MongoDB, nothing mocked at the database
+cd client && npm test      # 17 tests for the map layout and the live status line
+cd server && npm run lint
+cd client && npm run lint
 ```
 
-Includes a mutation check on the address filter: making it allow everything fails 27 of its 50 tests. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+[docs/TEST_REPORT.md](docs/TEST_REPORT.md) has the output, the checks that can fail on purpose, and what is not covered.
+
+## Deployment
+
+It is deployed on Railway as a single service, so everyone can use it at https://hosting-boomerang-production.up.railway.app. The root `Dockerfile` builds the client, copies it next to the API, and Express serves both from one origin. MongoDB is hosted separately and reached through `MONGO_URI`. `/health` is the health check.
+
+## Reading the code
+
+If you want to check how it works, read in this order and run the tests as you go:
+
+1. `server/src/services/relay.js`: creating endpoints and the ingest path. The duplicate check is a unique index on `{ hookToken, eventId }`, and a duplicate-key error means "already stored".
+2. `server/src/services/delivery.js`: one delivery. `claimDueEvent` takes a lease atomically. `decideOutcome` is a small pure function that says delivered, retrying or failed.
+3. `server/src/services/backoff.js`: the retry delay, also pure.
+4. `server/src/services/netGuard.js`: which addresses count as public.
+5. `client/src/map/relayLayout.js`: where each dot sits, derived from stored data.
+
+To see a test earn its place, break the code on purpose. Make `isPublicAddress` always return `true` and the address tests fail. Remove the unique index and the parallel-ingest test fails.
+
+## AI-assisted development
+
+I built this with an AI coding assistant (Claude Code) and treated what it wrote as a draft I had to understand and check. The honest record of what it did well, what it got wrong, and what was caught by testing is in [docs/CODE0_LOG.md](docs/CODE0_LOG.md). The real bugs found along the way are in [docs/BUGS.md](docs/BUGS.md).
+
+The Code0 extension tasks are in [docs/CODE0_TASKS.md](docs/CODE0_TASKS.md): five tasks to run against this repository, each with what the result should be checked against. The results table in that file is filled in only from tasks that have actually been run.
+
+## More documentation
+
+- [docs/DECISIONS.md](docs/DECISIONS.md): design decisions and what was rejected
+- [docs/TEST_REPORT.md](docs/TEST_REPORT.md): test output and gaps
+- [docs/BUGS.md](docs/BUGS.md): real bugs found while building
+- [docs/DEMO.md](docs/DEMO.md): a walkthrough for an evaluator
+- [docs/CODE0_LOG.md](docs/CODE0_LOG.md) and [docs/CODE0_TASKS.md](docs/CODE0_TASKS.md): AI usage
 
 ## Limits
 
-- **One process** runs the API, the worker and the catcher. A restart pauses delivery; leases mean nothing is lost or delivered twice.
-- **No accounts.** An endpoint is private because its token is long and random (18 random bytes), and anyone holding the URL can use it. Endpoints and their events are deleted after 24 hours idle, 500 events at most, 30 new endpoints an hour per IP.
-- **Ordering is not guaranteed.** A retried event can arrive after a later one.
-- **No load testing.** Concurrency is tested; throughput is not.
-- **Polling, not push.** The map can be up to a second behind.
-- **Cancelling a delivery already in flight** cannot recall that request. The event stops after it, and the inspector says so.
-- **Some older demo code is still in `server/`** (the original single-receiver simulator and its routes). The relay does not use it. It still has its own tests and has not been removed yet.
-
-## AI and Code0
-
-Boomerang was built with an AI coding agent working inside the Code0 extension in VS Code. The honest record of how, including the mistakes it made and what was caught, is in [docs/CODE0_LOG.md](docs/CODE0_LOG.md). Reflections in that file are written by me.
-
-Three to five tasks to run in Code0 against this repository, with what to check each result against, are in [docs/CODE0_TASKS.md](docs/CODE0_TASKS.md).
-
-## Documentation
-
-- [docs/DECISIONS.md](docs/DECISIONS.md): decisions and what was rejected
-- [docs/TEST_REPORT.md](docs/TEST_REPORT.md): test output and gaps
-- [docs/BUGS.md](docs/BUGS.md): real bugs found while building, and what each taught
-- [docs/DEMO.md](docs/DEMO.md): a walkthrough
-- [docs/CODE0_LOG.md](docs/CODE0_LOG.md): how AI was used
+- At-least-once, not exactly-once. Stopping a repeat is the receiver's job.
+- One server process runs the API and the worker. Leases make it safe to run more than one worker, but only one has been run.
+- The client polls once a second instead of using a socket, which is slightly less instant and much simpler.
+- Endpoints are anonymous and expire after 24 hours. There are no accounts.

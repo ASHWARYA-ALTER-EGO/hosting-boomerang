@@ -6,7 +6,8 @@ import { Event } from '../src/models/Event.js';
 import { Attempt } from '../src/models/Attempt.js';
 import { Hook } from '../src/models/Hook.js';
 import { Hit } from '../src/models/Hit.js';
-import { claimDueEvent, deliverEvent } from '../src/services/delivery.js';
+import { claimDueEvent, deliverEvent, decideOutcome } from '../src/services/delivery.js';
+import { replayEvent } from '../src/services/events.js';
 import { createTargetResolver, purgeExpiredHooks, verifySignature } from '../src/services/relay.js';
 import { MAX_EVENTS_PER_HOOK } from '../src/config/relay.js';
 import { startTestDb, stopTestDb, clearDb } from './setup.js';
@@ -14,7 +15,7 @@ import { startTestDb, stopTestDb, clearDb } from './setup.js';
 // allowPrivateDestinations lets these tests aim a hook at a stub on this machine.
 const app = createApp({
   clientOrigin: 'http://localhost:5173',
-  receiverSecret: 'test-secret-value',
+ 
   slowDelayMs: 300,
   allowPrivateDestinations: true,
   hookCreateLimit: 10000,
@@ -129,7 +130,7 @@ describe('endpoints', () => {
   it('limits how many endpoints one address can create', async () => {
     const limited = createApp({
       clientOrigin: 'http://localhost:5173',
-      receiverSecret: 'test-secret-value',
+     
       hookCreateLimit: 2,
     });
 
@@ -596,5 +597,101 @@ describe('cleanup', () => {
     await Event.updateMany({}, { $set: { nextAttemptAt: new Date(0) } });
     const event = await claimDueEvent({ leaseMs: config.leaseMs });
     expect(await resolveTarget(event)).toBeNull();
+  });
+});
+
+describe('retry decisions', () => {
+  it('delivers on 2xx, fails on 4xx, retries on 5xx until the cap', () => {
+    expect(decideOutcome({ httpStatus: 200, attemptNumber: 1, maxAttempts: 5 })).toBe('delivered');
+    expect(decideOutcome({ httpStatus: 400, attemptNumber: 1, maxAttempts: 5 })).toBe('failed');
+    expect(decideOutcome({ httpStatus: 503, attemptNumber: 1, maxAttempts: 5 })).toBe('retrying');
+    expect(decideOutcome({ httpStatus: 503, attemptNumber: 5, maxAttempts: 5 })).toBe('failed');
+    expect(decideOutcome({ httpStatus: null, attemptNumber: 1, maxAttempts: 5 })).toBe('retrying');
+  });
+});
+
+describe('leases', () => {
+  const seed = (overrides = {}) =>
+    Event.create({ eventId: 'evt_1', hookToken: 'a'.repeat(36), payload: { orderId: 'ORD-1' }, ...overrides });
+
+  it('lets only one of two workers claim the same event', async () => {
+    await seed();
+    const claims = await Promise.all([claimDueEvent({ leaseMs: config.leaseMs }), claimDueEvent({ leaseMs: config.leaseMs })]);
+    expect(claims.filter(Boolean)).toHaveLength(1);
+  });
+
+  it('recovers an event whose lease has expired', async () => {
+    await seed({ status: 'delivering', leaseUntil: new Date(Date.now() - 1000), leaseToken: 'stale-token' });
+    const claimed = await claimDueEvent({ leaseMs: config.leaseMs });
+    expect(claimed).not.toBeNull();
+    expect(claimed.leaseToken).not.toBe('stale-token');
+  });
+
+  it('ignores a result written by a worker that lost its lease', async () => {
+    const event = await seed();
+    const stale = { ...event.toObject(), leaseToken: 'no-longer-valid' };
+    const target = { url: 'http://127.0.0.1:1/x', headers: {}, body: '{}', allowPrivate: true, label: null, recordHeaders: null };
+
+    expect(await deliverEvent({ event: stale, target, config })).toBeNull();
+    expect(await Attempt.countDocuments({})).toBe(0);
+  });
+});
+
+describe('replay', () => {
+  const sendAs = (hook, id) => send(hook, { orderId: id, amountPaise: 50000 }, { 'Idempotency-Key': id });
+
+  it('keeps the attempt count and the attempt rows in agreement', async () => {
+    const hook = await makeHook();
+    await setCatcher(hook, { catcherMode: 'rejects' });
+    await sendAs(hook, 'evt_1');
+    await drive();
+    const failed = await Event.findOne({ eventId: 'evt_1' });
+    expect(failed.status).toBe('failed');
+    expect(failed.attemptCount).toBe(1);
+
+    await setCatcher(hook, { catcherMode: 'healthy' });
+    await replayEvent('evt_1', hook.token);
+    await drive();
+
+    const replayed = await Event.findOne({ eventId: 'evt_1' });
+    const rows = await Attempt.find({ eventId: 'evt_1' });
+    // The count is a lifetime total, so it must equal the stored rows.
+    expect(replayed.status).toBe('delivered');
+    expect(replayed.attemptCount).toBe(2);
+    expect(new Set(rows.map((row) => row.number)).size).toBe(rows.length);
+  });
+
+  it('gives a replayed event a fresh allowance of retries', async () => {
+    const hook = await makeHook();
+    await setCatcher(hook, { catcherMode: 'offline' });
+    await sendAs(hook, 'evt_1');
+    await drive();
+    expect((await Event.findOne({ eventId: 'evt_1' })).attemptCount).toBe(config.maxAttempts);
+
+    await setCatcher(hook, { catcherMode: 'healthy' });
+    await replayEvent('evt_1', hook.token);
+    await drive();
+
+    const after = await Event.findOne({ eventId: 'evt_1' });
+    expect(after.status).toBe('delivered');
+    expect(after.attemptCount).toBe(config.maxAttempts + 1);
+  });
+
+  it('keeps retrying a replayed event while the receiver is still down', async () => {
+    const hook = await makeHook();
+    await setCatcher(hook, { catcherMode: 'offline' });
+    await sendAs(hook, 'evt_1');
+    await drive();
+    await replayEvent('evt_1', hook.token);
+
+    const stored = await Event.findOne({ eventId: 'evt_1' }).lean();
+    expect(stored.replayOffset).toBe(config.maxAttempts);
+
+    await Event.updateMany({ status: 'pending' }, { $set: { nextAttemptAt: new Date(0) } });
+    const claimed = await claimDueEvent({ leaseMs: config.leaseMs });
+    const result = await deliverEvent({ event: claimed, target: await resolveTarget(claimed), config });
+
+    expect(result.outcome).toBe('retrying');
+    expect(result.event.status).toBe('pending');
   });
 });

@@ -44,9 +44,9 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-[1000px] px-5 py-8 md:px-8">
       <div className="flex flex-col gap-7 sm:flex-row sm:items-start sm:gap-10">
-        <img src="/ashwarya.webp" alt={`Portrait of ${PROFILE.name}`} width="176" height="176" className="h-44 w-44 shrink-0 rounded-full object-cover" style={{ objectPosition: '50% 18%', boxShadow: `0 0 0 4px #fff, 0 0 0 6px ${TEAL}` }} />
+        <img src="/ashwarya.webp" alt={`Portrait of ${PROFILE.name}`} width="176" height="176" className="h-44 w-44 shrink-0 object-cover" style={{ objectPosition: '50% 18%', boxShadow: `0 0 0 4px #fff, 0 0 0 6px ${TEAL}` }} />
         <div className="min-w-0 flex-1">
-          <h1 className="display m-0 text-[42px]">{PROFILE.name}</h1>
+          <h1 className="display m-0 text-[clamp(2.4rem,5vw,3.6rem)]">{PROFILE.name}</h1>
           <p className="m-0 mt-2 text-[17px]" style={{ color: SLATE }}>Built Boomerang for Frigga Cloud Labs.</p>
           <dl className="m-0 mt-5 max-w-[640px]">
             <Row label="College">{PROFILE.college}</Row>
@@ -62,13 +62,13 @@ export default function AboutPage() {
         <p className="m-0 mt-2 max-w-[64ch] text-[16px] leading-[1.55]" style={{ color: SLATE }}>
           Boomerang stores every webhook event, retries failed deliveries safely, and shows exactly what happened. It guarantees at-least-once delivery and relies on the receiver checking the event ID, which is what stops a retry from charging a customer twice.
         </p>
-        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="lift mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl px-5 text-[15px] font-bold text-white" style={{ background: '#14262f' }}>
+        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="lift mt-4 inline-flex min-h-12 items-center gap-2 px-5 text-[15px] font-bold text-white" style={{ background: '#14262f' }}>
           <Icon name="github" size={20} /> View the source on GitHub
         </a>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {DOCS.map(([title, path, note]) => (
-            <a key={path} href={`${DOCS_URL}/${path}`} target="_blank" rel="noopener noreferrer" className="lift rounded-xl border p-3" style={{ borderColor: '#dfe6e3' }}>
+            <a key={path} href={`${DOCS_URL}/${path}`} target="_blank" rel="noopener noreferrer" className="lift border p-3" style={{ borderColor: '#dfe6e3' }}>
               <span className="block text-[15px] font-bold">{title}</span>
               <span className="block text-[13.5px]" style={{ color: SLATE }}>{note}</span>
             </a>

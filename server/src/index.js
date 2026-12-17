@@ -19,7 +19,6 @@ async function start() {
     clientOrigin: env.CLIENT_ORIGIN,
     clientDist: existsSync(clientDir) ? clientDir : null,
     allowPrivateDestinations: env.ALLOW_PRIVATE_DESTINATIONS,
-    receiverSecret: env.RECEIVER_SECRET,
     // Slow mode must outlast the delivery timeout, or it would not be slow.
     slowDelayMs: env.DELIVERY_TIMEOUT_MS * 2,
   });
@@ -29,10 +28,8 @@ async function start() {
     console.log(`Boomerang API listening on port ${env.PORT}`);
   });
 
-  // The worker delivers to our own receiver over real HTTP, in this process.
+  // The worker delivers over real HTTP, from this same process.
   const worker = createWorker({
-    receiverUrl: `http://127.0.0.1:${env.PORT}/receiver/webhook`,
-    secret: env.RECEIVER_SECRET,
     resolveTarget: createTargetResolver({
       selfBaseUrl: `http://127.0.0.1:${env.PORT}`,
       allowPrivateDestinations: env.ALLOW_PRIVATE_DESTINATIONS,

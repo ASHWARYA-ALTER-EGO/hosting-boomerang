@@ -77,7 +77,7 @@ export default function Story() {
   const packetColor = frame.fail ? '#c62828' : frame.ok ? '#187a45' : '#b7791f';
 
   return (
-    <div className="stage rounded-[14px] p-5 md:p-7">
+    <div className="stage p-5 md:p-7">
       <div className="flex flex-wrap gap-2" role="tablist">
         {Object.entries(STORIES).map(([id, item]) => (
           <button
@@ -85,7 +85,7 @@ export default function Story() {
             role="tab"
             aria-selected={name === id}
             onClick={() => choose(id)}
-            className="min-h-11 rounded-full border px-4 text-[14.5px] font-bold"
+            className="min-h-11 border px-4 text-[14.5px] font-bold"
             style={{ borderColor: name === id ? '#087f78' : '#d8dad5', background: name === id ? '#087f78' : 'transparent', color: name === id ? '#ffffff' : '#182a36' }}
           >
             {item.label}
@@ -125,12 +125,12 @@ export default function Story() {
         )}
 
         <div className="flex gap-2">
-          <button onClick={() => setStep((n) => Math.max(0, n - 1))} disabled={step === 0} className="min-h-11 rounded-[6px] border px-4 font-semibold disabled:opacity-30" style={{ borderColor: '#d8dad5' }}>
+          <button onClick={() => setStep((n) => Math.max(0, n - 1))} disabled={step === 0} className="min-h-11 border px-4 font-semibold disabled:opacity-30" style={{ borderColor: '#d8dad5' }}>
             Back
           </button>
           <button
             onClick={() => (last ? (setStep(0), setPlaying(true)) : (setPlaying(false), setStep((n) => n + 1)))}
-            className="min-h-11 rounded-[6px] px-5 font-bold"
+            className="min-h-11 px-5 font-bold"
             style={{ background: '#087f78', color: '#ffffff' }}
           >
             {last ? 'Replay' : 'Next'}

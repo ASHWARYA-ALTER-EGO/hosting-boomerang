@@ -23,8 +23,8 @@ export default function RelayPage() {
   if (status === 'error') {
     return (
       <div className="px-5 py-10 md:px-8">
-        <p role="alert" className="m-0 rounded-lg border-l-4 px-4 py-2 text-[14px]" style={{ borderColor: '#c62828', background: '#fdeceb', color: '#c62828' }}>Could not create your endpoint: {error}</p>
-        <button onClick={retry} className="mt-4 min-h-11 rounded-lg px-5 font-bold text-white" style={{ background: '#087f78' }}>Try again</button>
+        <p role="alert" className="m-0 border-l-4 px-4 py-2 text-[14px]" style={{ borderColor: '#c62828', background: '#fdeceb', color: '#c62828' }}>Could not create your endpoint: {error}</p>
+        <button onClick={retry} className="mt-4 min-h-11 px-5 font-bold text-white" style={{ background: '#087f78' }}>Try again</button>
       </div>
     );
   }
@@ -62,7 +62,7 @@ function Workspace({ hook, update, startOver }) {
 
   return (
     <div className="mx-auto max-w-[1240px] px-5 py-6 md:px-8 md:py-8">
-      <h1 className="display m-0 text-[30px] md:text-[40px]">Live relay</h1>
+      <h1 className="display m-0 text-[clamp(2.2rem,5vw,3.6rem)]">Live relay</h1>
       <p className="m-0 mt-2 max-w-[62ch] text-[16px]" style={{ color: SLATE }}>
         Send payments, break the receiver, and watch Boomerang bring them back. Every request is real.
       </p>
@@ -78,7 +78,7 @@ function Workspace({ hook, update, startOver }) {
           <div className={orientation === 'vertical' ? 'mx-auto max-w-[420px]' : ''}>
             <RelayMap events={list} hook={hook} flights={flights} selectedId={selectedId} selectedNode={selectedNode} onSelectEvent={pickEvent} onSelectNode={pickNode} orientation={orientation} />
           </div>
-          <p role="status" className="m-0 mt-2 rounded-lg px-3 py-2 text-[14.5px] font-semibold" style={{ background: '#f1f6f5' }}>{liveStatus(hook, list)}</p>
+          <p role="status" className="m-0 mt-2 px-3 py-2 text-[14.5px] font-semibold" style={{ background: '#f1f6f5' }}>{liveStatus(hook, list)}</p>
           <p className="m-0 mt-2 flex items-center gap-2 text-[13.5px] font-semibold" style={{ color: '#087f78' }}>
             <Icon name="eye" size={16} />
             {selectedId ? `Following ${selectedId}. Click another dot to switch.` : 'Tip: click any dot to follow that payment.'}

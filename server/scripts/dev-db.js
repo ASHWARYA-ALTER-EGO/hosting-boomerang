@@ -11,7 +11,6 @@ const server = spawn(process.execPath, ['--watch', 'src/index.js'], {
     PORT: process.env.PORT ?? '4555',
     MONGO_URI: mongo.getUri(),
     CLIENT_ORIGIN: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173',
-    RECEIVER_SECRET: process.env.RECEIVER_SECRET ?? 'local-dev-secret',
     // Overridable, so a demo can be slowed down to watch retries wait.
     DELIVERY_TIMEOUT_MS: process.env.DELIVERY_TIMEOUT_MS ?? '2000',
     LEASE_MS: process.env.LEASE_MS ?? '8000',
