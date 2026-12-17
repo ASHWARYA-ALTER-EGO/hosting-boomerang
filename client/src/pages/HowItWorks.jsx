@@ -1,27 +1,5 @@
 import DuplicateExplainer from '../components/DuplicateExplainer.jsx';
-import GuidedDemo from '../components/GuidedDemo.jsx';
 import { INK, SLATE, RULE, TEAL, OK, BAD, PAPER } from '../theme.js';
-
-const rupees = (paise) => `₹${((paise ?? 0) / 100).toLocaleString('en-IN')}`;
-
-function Stat({ label, value, tone, note }) {
-  return (
-    <div>
-      <p className="eyebrow m-0">{label}</p>
-      <p
-        className="figure m-0 mt-1 text-[30px] font-semibold leading-none"
-        style={{ color: tone ?? INK }}
-      >
-        {value}
-      </p>
-      {note && (
-        <p className="m-0 mt-1 text-[12.5px]" style={{ color: SLATE }}>
-          {note}
-        </p>
-      )}
-    </div>
-  );
-}
 
 /**
  * The landing screen states the problem in one sentence, then shows the two
@@ -29,12 +7,7 @@ function Stat({ label, value, tone, note }) {
  *
  * The two panels are the argument. Everything else on this page supports them.
  */
-export default function Overview({ ledger, events, onNavigate, onChanged }) {
-  const payments = ledger?.find((row) => row.type === 'payment.completed');
-  const total = events?.length ?? 0;
-  const delivered = (events ?? []).filter((e) => e.status === 'delivered').length;
-  const duplicates = payments?.duplicates ?? 0;
-
+export default function HowItWorks({ onNavigate }) {
   return (
     <div className="px-5 py-8 md:px-10">
       <p className="eyebrow m-0">Webhook recovery and duplicate protection</p>
@@ -100,22 +73,6 @@ export default function Overview({ ledger, events, onNavigate, onChanged }) {
         exactly-once, because that cannot be promised over a network.
       </p>
 
-      {/* Live figures, so the claim above is answerable from this machine. */}
-      <div className="rule-heavy mt-10 grid gap-6 pt-5 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Events stored" value={String(total)} note="in this database" />
-        <Stat label="Delivered" value={String(delivered)} note="reached the receiver" />
-        <Stat label="Charged" value={rupees(payments?.actual)} note="effects the receiver kept" />
-        <Stat
-          label="Duplicate charges"
-          value={String(duplicates)}
-          tone={duplicates ? BAD : OK}
-          note={duplicates ? 'someone paid twice' : 'none so far'}
-        />
-      </div>
-
-      <div className="rule-heavy mt-12 pt-7">
-        <GuidedDemo onChanged={onChanged} />
-      </div>
 
       <div className="mt-12">
         <p className="eyebrow m-0">How it happens</p>
@@ -126,11 +83,11 @@ export default function Overview({ ledger, events, onNavigate, onChanged }) {
 
       <div className="rule-mid mt-10 flex flex-wrap gap-3 pt-6">
         <button
-          onClick={() => onNavigate('lab')}
+          onClick={() => onNavigate('relay')}
           className="lift min-h-11 rounded-[6px] px-5 text-[15px] font-semibold"
           style={{ background: INK, color: PAPER }}
         >
-          Try to break it
+          Open the relay
         </button>
         <button
           onClick={() => onNavigate('proof')}

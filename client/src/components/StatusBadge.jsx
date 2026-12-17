@@ -8,6 +8,7 @@ const STATES = {
   delivering: { label: 'Delivering', glyph: '→', fg: '#087f78', bg: '#e6f2f1', border: '#bcdedb' },
   pending: { label: 'Waiting', glyph: '⟳', fg: '#182a36', bg: '#f0efe9', border: '#ddd9cf' },
   retrying: { label: 'Retrying', glyph: '⟳', fg: '#087f78', bg: '#e6f2f1', border: '#bcdedb' },
+  cancelled: { label: 'Cancelled', glyph: '–', fg: '#5d6a73', bg: '#eef0ef', border: '#d8dad5' },
   blocked: { label: 'Blocked', glyph: '⊘', fg: '#182a36', bg: '#f0efe9', border: '#ddd9cf' },
 };
 

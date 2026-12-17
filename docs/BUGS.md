@@ -186,3 +186,34 @@ receiver immediately. Three consecutive runs reported 10/10.
 a way that never gets checked. Waiting for the condition you actually care
 about costs one loop and removes the race. An intermittent failure is also
 worse than a consistent one: it trains you to re-run until it passes.
+
+---
+
+## Bug 9, replay into a receiver that was still down gave up after one attempt
+
+**Found:** 17 December 2026, writing a test for replaying an event while its destination was still offline.
+
+**Symptom.** A replayed event made one attempt, failed, and was marked permanently failed instead of retrying up to five more times.
+
+**Cause.** Replay raises a per-event `replayOffset` so the five-attempt cap applies to each replay round rather than to the event's whole life. The offset was written by the replay code but never declared on the Mongoose schema, and Mongoose silently drops fields a schema does not list. Every replay therefore behaved as if the offset were zero and the cap had already been spent.
+
+**Why the old test missed it.** The earlier replay test only replayed into a receiver that was already healthy, so the first attempt succeeded and the missing offset never mattered.
+
+**Fix.** Declare `replayOffset` on the schema. The new test failed first (`stored.replayOffset` was `undefined`), then passed.
+
+**What it teaches.** A schema that quietly discards unknown fields turns a typo or an omission into a silent behaviour change. A test has to exercise the unhappy path of a feature to catch it, and a test that only passes through the success path tells you almost nothing about the retry logic.
+
+---
+
+## Bug 10, an empty JSON body crashed delivery
+
+**Found:** 17 December 2026, adding a test that posts `{}` to an endpoint.
+
+**Symptom.** The event was accepted, then the worker threw `TypeError` computing the body length, so the event never delivered.
+
+**Cause.** Mongoose's `minimize` option removes empty objects when saving. The stored payload `{}` came back as `undefined`, and `Buffer.byteLength(undefined)` throws.
+
+**Fix.** Set `minimize: false` on the event schema and default the payload to `{}` where it is read.
+
+**What it teaches.** A database layer can change the shape of data on the way in, so the empty case is worth its own test: it is where "nothing" and "missing" get confused.
+

@@ -258,3 +258,46 @@ reclaimed, but delivery is delayed.
 **What would change at scale.** The worker would move to its own process and
 scale horizontally. The lease design already supports this; it is tested with
 two concurrent workers. Nothing in the data model would need to change.
+
+---
+
+## 13. Each visitor gets a private endpoint, and the token is the whole credential
+
+**Decision.** There is no login. Creating an endpoint returns a 36 character hex token (18 random bytes) and a signing secret. Whoever holds the URL can use it. The token is kept in the browser's local storage.
+
+**Rejected.** Accounts: the brief excludes login, and an evaluator should be sending events within seconds. A shared global receiver: two evaluators would see each other's events and break each other's tests.
+
+**Cost of being wrong.** Anyone who learns the URL can send to it and read it. That is the same trade as a webhook testing site, and the endpoint holds nothing valuable. It is bounded: 24 hours idle, 500 events, 30 creations an hour per IP.
+
+## 14. Event ids are unique per endpoint, not globally
+
+**Decision.** The unique index is `{ hookToken, eventId }`. Two visitors can both send `order-1`.
+
+**Rejected.** A global unique `eventId`: one visitor could block another's ids, and could probe whether an id exists elsewhere. The production database still carried the old global index, so the server runs `syncIndexes()` at startup to drop it.
+
+## 15. Destinations are checked when saved and again on every connection
+
+**Decision.** A service that POSTs to addresses strangers supply can be aimed at its own network. The address is checked when saved (scheme, ports, internal names, every DNS answer must be public) and again inside the connection's own DNS lookup. Redirects are not followed and responses are read to 500 bytes.
+
+**Rejected.** Checking only when saved: a name can be re-pointed at a private address after it passes (DNS rebinding). Following redirects: a public address can redirect to a private one. An allowlist of hosts: it would defeat the point of testing your own server.
+
+**Cost of being wrong.** If the filter had a hole, outbound requests could reach internal services. That is why it has 50 tests and a mutation check.
+
+## 16. The destination is read when an attempt runs, not when the event arrives
+
+**Decision.** Events store which endpoint they belong to, and the worker looks up that endpoint's current destination for each attempt.
+
+**Why.** If an evaluator pastes a wrong URL, events pile up failing. Fixing the URL then rescues every waiting event, which is what a real operator would want.
+
+## 17. Cancelling
+
+**Decision.** A waiting event is cancelled at once. An event mid-delivery cannot have its request recalled, so it is flagged, and when that attempt ends without success it becomes cancelled instead of retrying. A finished event answers 409 with the reason.
+
+**Rejected.** Pretending an in-flight request was stopped. The inspector says "stops when this attempt ends" instead.
+
+## 18. The map is drawn from stored state, and animations come from real attempts
+
+**Decision.** Where a packet sits is a pure function of the event's stored status and attempt count. An attempt animates only when the stored attempt count goes up between two polls, and the outcome (delivered, rejected, no answer, refused) comes from the stored attempt. A packet already present when the page opens appears in place.
+
+**Rejected.** Timed animations that run on a button press regardless of the result, which would make the map a cartoon that could disagree with the data.
+

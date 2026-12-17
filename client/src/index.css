@@ -240,3 +240,22 @@ header:hover .boomerang-mark,
     transition: none;
   }
 }
+
+/* An attempt in progress: a soft ring that breathes around the packet. */
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+.breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 1.3s ease-out infinite;
+}

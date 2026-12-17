@@ -145,7 +145,30 @@ export async function listHookEvents(token, { limit = 50 } = {}) {
     Event.find(filter).select('-leaseToken').sort({ createdAt: -1 }).limit(limit).lean(),
     Event.countDocuments(filter),
   ]);
-  return { events, total, limit };
+
+  // How each event's latest attempt ended, so the map can show a delivery and
+  // a bounce differently without fetching every event one by one.
+  const latest = await Attempt.aggregate([
+    { $match: { hookToken: token, eventId: { $in: events.map((event) => event.eventId) } } },
+    { $sort: { number: -1 } },
+    {
+      $group: {
+        _id: '$eventId',
+        number: { $first: '$number' },
+        httpStatus: { $first: '$httpStatus' },
+        error: { $first: '$error' },
+        outcome: { $first: '$outcome' },
+        durationMs: { $first: '$durationMs' },
+      },
+    },
+  ]);
+  const byEvent = new Map(latest.map(({ _id, ...attempt }) => [_id, attempt]));
+
+  return {
+    events: events.map((event) => ({ ...event, lastAttempt: byEvent.get(event.eventId) ?? null })),
+    total,
+    limit,
+  };
 }
 
 export async function getHookEvent(token, eventId) {

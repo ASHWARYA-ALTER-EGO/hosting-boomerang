@@ -19,6 +19,9 @@ export const apiMisconfigured = !configured && import.meta.env.PROD && !sameOrig
 
 const BASE_URL = configured ?? (import.meta.env.PROD ? '' : 'http://localhost:4000');
 
+/** Where the API is, as a full URL, for showing people the address to post to. */
+export const apiOrigin = () => BASE_URL || window.location.origin;
+
 if (apiMisconfigured) {
   console.error(
     'VITE_API_URL was not set when this build was made. Rebuild with VITE_API_URL pointing at the API.'

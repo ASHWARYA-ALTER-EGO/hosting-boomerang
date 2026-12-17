@@ -10,7 +10,9 @@ export const SLATE = '#75818a';
 export const OK = '#187a45';
 export const BAD = '#c62828';
 export const RULE = '#d8dad5';
+export const AMBER = '#b7791f';
 
 export const OK_TINT = '#e8f5ec';
 export const BAD_TINT = '#fdeceb';
 export const TEAL_TINT = '#e6f2f1';
+export const AMBER_TINT = '#fbf1de';

@@ -1,9 +1,4 @@
 import { request } from './client.js';
 
-export function runProof() {
-  return request('/api/proof/run', { method: 'POST' });
-}
-
-export function getProof() {
-  return request('/api/proof');
-}
+export const listScenarios = () => request('/api/proof');
+export const runScenario = (id) => request(`/api/proof/${id}`, { method: 'POST' });

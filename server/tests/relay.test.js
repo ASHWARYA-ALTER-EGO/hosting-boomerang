@@ -231,6 +231,24 @@ describe('ingest', () => {
     expect((await Event.findOne({ eventId: 'empty' })).status).toBe('delivered');
   });
 
+  it('lists each event with how its latest attempt ended', async () => {
+    const hook = await makeHook();
+    await setCatcher(hook, { catcherMode: 'offline' });
+    await send(hook, {}, { 'Idempotency-Key': 'down' });
+    await send(hook, {}, { 'Idempotency-Key': 'fresh' });
+
+    // One delivery attempt for "down" only. "fresh" has not been tried.
+    await Event.updateOne({ eventId: 'fresh' }, { $set: { nextAttemptAt: new Date(Date.now() + 60000) } });
+    await drive(1);
+
+    const { events } = (await request(app).get(`/api/hooks/${hook.token}/events`)).body.data;
+    const down = events.find((e) => e.eventId === 'down');
+    const fresh = events.find((e) => e.eventId === 'fresh');
+
+    expect(down.lastAttempt).toMatchObject({ number: 1, httpStatus: 503, outcome: 'retrying' });
+    expect(fresh.lastAttempt).toBeNull();
+  });
+
   it('does not leak the lease token', async () => {
     const hook = await makeHook();
     await send(hook, {}, { 'Idempotency-Key': 'evt_1' });

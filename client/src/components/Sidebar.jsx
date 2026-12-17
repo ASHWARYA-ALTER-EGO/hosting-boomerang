@@ -2,7 +2,14 @@ import { INK, TEAL, SLATE, RULE, OK, BAD, TEAL_TINT } from '../theme.js';
 
 // One small line icon per option, so the collapsed rail still says what is what.
 const ICONS = {
-  overview: (
+  relay: (
+    <>
+      <circle cx="5" cy="12" r="2.5" />
+      <circle cx="19" cy="12" r="2.5" />
+      <path d="M7.5 12h9M13.5 8.5L17 12l-3.5 3.5" />
+    </>
+  ),
+  how: (
     <>
       <rect x="3" y="3" width="7" height="7" rx="1.5" />
       <rect x="14" y="3" width="7" height="7" rx="1.5" />
@@ -10,13 +17,6 @@ const ICONS = {
       <rect x="14" y="14" width="7" height="7" rx="1.5" />
     </>
   ),
-  explorer: (
-    <>
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-4-4" />
-    </>
-  ),
-  lab: <path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3" />,
   proof: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -32,10 +32,9 @@ const ICONS = {
 };
 
 const ITEMS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'explorer', label: 'Event Explorer' },
-  { id: 'lab', label: 'Simulation Lab' },
+  { id: 'relay', label: 'Relay' },
   { id: 'proof', label: 'Proof run' },
+  { id: 'how', label: 'How it works' },
   { id: 'about', label: 'About' },
 ];
 

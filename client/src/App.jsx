@@ -1,68 +1,35 @@
-import { useCallback, useState } from 'react';
-
-import { usePolling } from './hooks/usePolling.js';
 import { useHashRoute } from './hooks/useHashRoute.js';
 import { useCollapsed } from './hooks/useCollapsed.js';
-import { listEvents, getEvent } from './api/events.js';
-import { getSettings } from './api/settings.js';
-import { getLedger } from './api/ledger.js';
+import { usePolling } from './hooks/usePolling.js';
+import { getHealth } from './api/health.js';
 import { apiMisconfigured } from './api/client.js';
 
 import TopBar from './components/TopBar.jsx';
 import Sidebar from './components/Sidebar.jsx';
-import Overview from './pages/Overview.jsx';
-import EventExplorer from './pages/EventExplorer.jsx';
-import SimulationLab from './pages/SimulationLab.jsx';
-import ProofRun from './components/ProofRun.jsx';
+import RelayPage from './pages/RelayPage.jsx';
+import ProofPage from './pages/ProofPage.jsx';
+import HowItWorks from './pages/HowItWorks.jsx';
 import AboutPage from './pages/AboutPage.jsx';
-import { BAD, RULE } from './theme.js';
+import { BAD } from './theme.js';
 
 export default function App() {
   const [route, navigate] = useHashRoute();
   const [collapsed, toggleCollapsed] = useCollapsed();
-  const [selectedId, setSelectedId] = useState(null);
 
-  // One poll a second for each slice. Every page reads from these, so the
-  // whole interface shows the same moment in time.
-  const events = usePolling(() => listEvents({ limit: 25 }), 1000);
-  const settings = usePolling(getSettings, 1000);
-  const ledger = usePolling(getLedger, 1000);
-
-  const list = events.data?.events ?? [];
-
-  // Nothing picked yet means "the newest one", derived rather than stored.
-  // Writing a default into state during render would start a second render
-  // and would fight the user the moment they chose something else.
-  const activeId = selectedId ?? list[0]?.eventId ?? null;
-
-  const fetchSelected = useCallback(
-    () => (activeId ? getEvent(activeId) : Promise.resolve(null)),
-    [activeId]
-  );
-  const selected = usePolling(fetchSelected, 1000, [activeId]);
-
-  // Awaited, so a control can wait for fresh data before it reports success.
-  const refreshAll = useCallback(async () => {
-    await Promise.all([events.refresh(), settings.refresh(), ledger.refresh(), selected.refresh()]);
-  }, [events, settings, ledger, selected]);
-
-  const disconnected = events.stale && settings.stale;
-  const connecting = events.loading && !events.data;
-  const shown = selected.data?.event ?? null;
-
-  const ledgerRow = ledger.data?.ledger?.find(
-    (row) => row.type === (shown?.type ?? 'payment.completed')
-  );
+  // The only app-wide poll: is the API reachable. Each page polls its own data.
+  const health = usePolling(getHealth, 3000);
+  const connected = !health.stale;
+  const connecting = health.loading && !health.data;
 
   return (
     <div className="min-h-screen">
-      <TopBar connected={!disconnected} loading={connecting} />
+      <TopBar connected={connected} loading={connecting} />
 
       <div className="relative flex flex-col md:flex-row">
         <Sidebar
           route={route}
           onNavigate={navigate}
-          connected={!disconnected}
+          connected={connected}
           loading={connecting}
           collapsed={collapsed}
           onToggle={toggleCollapsed}
@@ -70,65 +37,21 @@ export default function App() {
 
         <main className="min-w-0 flex-1">
           {apiMisconfigured && (
-            <p
-              role="alert"
-              className="m-5 mb-0 border-l-4 px-3 py-2 text-[14px]"
-              style={{ borderColor: BAD, background: '#fdeceb', color: BAD }}
-            >
-              This build has no API address. It was built without VITE_API_URL, which is read when
-              the site is built, not when it is served. Rebuild with that variable set.
+            <p role="alert" className="m-5 mb-0 border-l-4 px-3 py-2 text-[14px]" style={{ borderColor: BAD, background: '#fdeceb', color: BAD }}>
+              This build has no API address. It was built without VITE_API_URL, which is read when the site is built, not when it is
+              served. Rebuild with that variable set.
             </p>
           )}
 
-          {disconnected && !apiMisconfigured && (
-            <p
-              role="alert"
-              className="m-5 mb-0 border-l-4 px-3 py-2 text-[14px]"
-              style={{ borderColor: BAD, background: '#fdeceb', color: BAD }}
-            >
-              Connection lost. Showing the last data received; nothing is updating.
+          {!connected && !apiMisconfigured && (
+            <p role="alert" className="m-5 mb-0 border-l-4 px-3 py-2 text-[14px]" style={{ borderColor: BAD, background: '#fdeceb', color: BAD }}>
+              Connection lost. Nothing is updating until the API is reachable again.
             </p>
           )}
 
-          {connecting && (
-            <p className="px-5 py-8 text-[15px]" style={{ color: RULE }}>
-              Connecting to the backend…
-            </p>
-          )}
-
-          {route === 'overview' && (
-            <Overview
-              ledger={ledger.data?.ledger}
-              events={list}
-              onNavigate={navigate}
-              onChanged={refreshAll}
-            />
-          )}
-
-          {route === 'explorer' && (
-            <EventExplorer
-              events={list}
-              event={shown}
-              ledgerRow={ledgerRow}
-              settings={settings.data?.settings}
-              selectedId={activeId}
-              onSelect={setSelectedId}
-              stale={disconnected}
-              loading={connecting}
-              onChanged={refreshAll}
-            />
-          )}
-
-          {route === 'lab' && (
-            <SimulationLab settings={settings.data?.settings} onChanged={refreshAll} />
-          )}
-
-          {route === 'proof' && (
-            <div className="px-5 py-8 md:px-10">
-              <ProofRun onFinished={refreshAll} />
-            </div>
-          )}
-
+          {route === 'relay' && <RelayPage />}
+          {route === 'proof' && <ProofPage />}
+          {route === 'how' && <HowItWorks onNavigate={navigate} />}
           {route === 'about' && <AboutPage />}
         </main>
       </div>
