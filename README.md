@@ -4,6 +4,8 @@
 
 **Try it live: https://hosting-boomerang-production.up.railway.app** (no login needed)
 
+**Demo videos:** [Demo video 1](https://www.youtube.com/watch?v=81in1AyrXZs) · [Demo video 2](https://www.youtube.com/watch?v=ZiAoobwcpzw)
+
 I'm Ashwarya Pradhan, a student at Manipal University Jaipur. Boomerang is the project I built for the Frigga Cloud Labs Software Developer Intern assessment, using the MERN stack.
 
 ![The home page: a letter leaves the shop, is refused at the server, and comes back](docs/screenshots/00-landing.jpg)
